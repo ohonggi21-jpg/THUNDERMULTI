@@ -1396,9 +1396,7 @@ function startFootballCountdown(list,solo){
  Football.start(list,!!solo,false,true);
  go('F_READY');
  scheduleLoop();
- runFootballTeamIntro([list],false,()=>{
-  runMatchCountdown('KICK OFF!',()=>{if(S!=='F_READY'||!Football.st)return;go('F_MATCH');setM('g',140,.35);sfx('gun');shk=10;say('⚽ 킥오프! 40초 풀타임 경기가 시작됩니다!',2);last=performance.now();scheduleLoop()},'football');
- },'OFFICIAL MATCH','두 팀의 선수단이 입장합니다 · KICK OFF');
+ runMatchCountdown('KICK OFF!',()=>{if(S!=='F_READY'||!Football.st)return;go('F_MATCH');setM('g',140,.35);sfx('gun');shk=10;say('⚽ 킥오프! 40초 풀타임 경기가 시작됩니다!',2);last=performance.now();scheduleLoop()},'football');
 }
 function startFootballMatch(list){startFootballCountdown(list,false)}
 function footballConfirm(reset=false){if(!FB_pair)FB_pair=shuffle(Football.teams()).slice(0,2).map(e=>({name:e.name,col:e.col,e,sp:'football'}));if(reset)FB_prediction={winner:null,score:null,locked:false};MODE='football';go('F_CONFIRM');$('oTX').innerHTML=`<div class="tnh">⚽ FOOTBALL MATCH</div><div class="tag">40초 풀타임 · 승부예측은 선택 사항이에요. 예측하지 않아도 바로 시작할 수 있어요!</div><div class="tcs"><div class="tpc" style="--c:${FB_pair[0].col}"><div class="fl">🛡️</div><h3>${FB_pair[0].name}</h3><p class="sm">${FB_pair[0].e.players.map(p=>p.name).join(' · ')}</p></div><div class="vsx">VS</div><div class="tpc" style="--c:${FB_pair[1].col}"><div class="fl">⚡</div><h3>${FB_pair[1].name}</h3><p class="sm">${FB_pair[1].e.players.map(p=>p.name).join(' · ')}</p></div></div><div class="gc wide"><h4>🎯 승리 팀 예측</h4><div class="vs">${FB_pair.map((t,i)=>`<button class="pc ${FB_prediction.winner===i?'sel':''}" type="button" data-fb="winner" data-v="${i}" style="--c:${t.col}"><i></i><b>${t.name} 승리</b></button>`).join('<em>OR</em>')}</div><h4 style="margin-top:10px">⚽ 예상 스코어 (선택한 승리 팀 기준)</h4><div class="vs" style="flex-wrap:wrap">${['1-0','2-0','2-1','3-0','3-1','3-2','승부차기 승'].map(sc=>`<button class="pc ${FB_prediction.score===sc?'sel':''}" type="button" data-fb="score" data-v="${sc}">${sc==='승부차기 승'?'🥅 승부차기 승':sc.replace('-', ' : ')}</button>`).join('')}</div><p id="fbPredMsg" class="sm" role="status" aria-live="polite">승부예측을 하고 싶다면 승리 팀과 예상 스코어를 선택하세요. 선택하지 않고 바로 시작해도 됩니다.</p></div><div class="b2"><button class="btn" type="button" data-fb="start">⚽ 경기 시작!</button><button class="btn s" type="button" data-fb="reroll">🔄 다른 두 팀 뽑기</button><button class="btn s" type="button" onclick="TM_openHost('single')">📱 친구 예측 QR</button><button class="btn s" type="button" onclick="TM_openHost('live')">📺 실시간 관전·응원 QR</button><button class="btn s" type="button" onclick="TM_openHost('both')">🔗 통합 QR</button><div class="tmFriends"></div><button class="btn s tmScoreShortcut" type="button" onclick="window.TM_showBoard?window.TM_showBoard():alert('친구 점수판을 불러오는 중이에요.')">📊 친구 점수 보기</button><button class="btn s" type="button" data-fb="home">타이틀로</button></div>`;$('oTX').scrollTop=0;if(window.TM_paint)window.TM_paint();}
@@ -1450,10 +1448,11 @@ var paused=0,TN={on:0};
 (function(){
 const SP={horse:{ic:'🏇',nm:'경마',gs:3,d:'4팀 × 경주마 3마리 · 총 12마리'},arena:{ic:'⚔️',nm:'프로게이머',gs:5,d:'4조 × 5인 배틀로얄 · 총 20명'},neon:{ic:'🌀',nm:'네온 팽이',gs:5,d:'4조 × 팽이 5개 · 총 20개'},tennis:{ic:'🎾',nm:'테니스',gs:2,d:'20명 중 8명 추첨 · 4조 × 2명 · 8강 예선'},football:{ic:'⚽',nm:'축구',gs:2,d:'8팀 · 8강 4경기 → 4강 2경기 → 결승 · 팀당 6명'}};
 const rot=c=>String(c).replace(/#(..)(..)(..)/,'#$3$1$2'),shuf=shuffle,A={};
+let footballDrawTimer=0;
 const ds=p=>p.sp=='horse'?p.e[2]:p.sp=='arena'?`${p.e.w} · ${p.e.ab}`:p.sp==='football'?'수비 2 · 공격 3 · 골키퍼 1':(p.e.ab||'');
 const chip=(p,c='',a='',dl=0)=>`<button type="button" class="pc ${c}" ${a} style="--c:${p.col};--dl:${dl}s"><i></i><b>${p.name}</b></button>`;
 const by=n=>TN.parts.find(p=>p.name==n),unit=()=>TN.sp==='horse'?'팀':TN.sp==='football'?'경기':'조';
-function scr(h,keep){const y=$('oTN').scrollTop;stopM();TN.on=1;go('TN');MODE='menu';G=null;HS=[];if(MD!='t')setM('t',108);$('tnw').innerHTML=h;if(TN.sp==='football'&&!$('tnw').querySelector('[data-tm-score-shortcut]')){$('tnw').insertAdjacentHTML('beforeend',`<button class="btn s tmScoreShortcut" type="button" data-tm-score-shortcut onclick="window.TM_showBoard?window.TM_showBoard():alert('친구 점수판을 불러오는 중이에요.')">📊 친구 점수 보기</button>`)}if(window.TM_paint)window.TM_paint();$('oTN').scrollTop=keep?y:0}
+function scr(h,keep){if(footballDrawTimer)clearTimeout(footballDrawTimer);footballDrawTimer=0;const y=$('oTN').scrollTop;stopM();TN.on=1;go('TN');MODE='menu';G=null;HS=[];if(MD!='t')setM('t',108);$('tnw').innerHTML=h;if(TN.sp==='football'&&!$('tnw').querySelector('[data-tm-score-shortcut]')){$('tnw').insertAdjacentHTML('beforeend',`<button class="btn s tmScoreShortcut" type="button" data-tm-score-shortcut onclick="window.TM_showBoard?window.TM_showBoard():alert('친구 점수판을 불러오는 중이에요.')">📊 친구 점수 보기</button>`)}if(window.TM_paint)window.TM_paint();$('oTN').scrollTop=keep?y:0}
 function pool(k){if(k=='horse'){const o=POOL.slice();for(let i=0;i<4;i++){const p=POOL[i];o.push([p[0]+' Ⅱ',rot(p[1]),p[2],p[3]])}return o.map(e=>({name:e[0],col:e[1],e,sp:k}))}
 if(k=='arena')return A_s.CHARS.map(c=>({name:c.n,col:c.c,e:c,sp:k}));
 if(k=='tennis'){const P=shuffle(TX._t.PL).slice(0,20);return P.map((e,i)=>({name:e[0],col:i%2?'#4fc3f7':'#ffd75e',e:TX._t.mkP(e),raw:e,sp:k}))}
@@ -1461,8 +1460,108 @@ if(k==='football')return Football.teams().map(e=>({name:e.name,col:e.col,e,sp:k}
 const NC=N_s.NCH,o=NC.slice();for(let i=0;i<8;i++){const n=NC[i%NC.length];o.push({...n,n:n.n+' Ⅱ',c:rot(n.c)})}return o.map(e=>({name:e.n,col:e.c,e,sp:k}))}
 A.menu=()=>scr(`<div class="tnh">🏆 WORLD CHAMPIONSHIP</div><div class="tag">다섯 종목 중 하나를 선택하세요! 예선 → 4강 → 결승</div><div class="menu">${Object.keys(SP).map(k=>`<button class="mode-btn wc" type="button" data-a="pick" data-v="${k}"><div class="mi">${SP[k].ic}</div><div class="mt">${SP[k].nm} 월드 챔피언십</div><div class="md">${SP[k].d}</div></button>`).join('')}<button class="mode-btn wc" type="button" data-a="rnd"><div class="mi">🎲</div><div class="mt">랜덤 종목</div><div class="md">다섯 종목 중 무작위로 개최!</div></button></div><button class="btn s" type="button" data-a="title">타이틀로</button>`);
 A.rnd=()=>A.pick(['horse','arena','neon','tennis','football'][R()*5|0]);TN.rnd=()=>{TN.on=1;A.rnd()};
-A.pick=k=>{const t=TN,gs=SP[k].gs;t.sp=k;t.parts=shuf(pool(k));if(k==='tennis')t.parts=t.parts.slice(0,8);t.G=[0,1,2,3].map(i=>t.parts.slice(i*gs,i*gs+gs));t.pred={q:[null,null,null,null],s:[null,null],f:null};t.mvpPred=null;t.mvpPreds=[null,null];t.skipped=0;t.lvl={};t.rec={};t.qw=[];t.sw=[];t.champ=null;t.stage='Q';t.i=0;t.locked=0;
-scr(`<div class="tnh">${SP[k].ic} ${SP[k].nm} 참가자 추첨</div><div class="tag">추첨 완료! 총 ${t.parts.length}${k==='football'?'팀':'명'} · 4${unit()} 편성</div><div class="gr">${t.G.map((l,g)=>`<div class="gc"><h4>${'ABCD'[g]}${unit()}</h4>${l.map((p,i)=>chip(p,'adv','disabled',(g*gs+i)*.08)).join('')}</div>`).join('')}</div><div class="b2"><button class="btn" type="button" data-a="pred">📊 승부 예측하기</button><button class="btn s" type="button" data-a="skip">⏭️ 승부예측 건너뛰고 시작</button></div>`);sfx('big');flash=.6};
+function revealFootballDrawSlot(t,index,animate=true){
+ const p=t.parts[index],slot=document.querySelector('[data-draw-slot="'+index+'"]');
+ if(!p||!slot)return;
+ slot.style.setProperty('--draw-team',p.col||'#ffd75e');
+ const ball=slot.querySelector('.tmDrawBall'),name=slot.querySelector('.tmDrawName'),meta=slot.querySelector('.tmDrawMeta');
+ if(ball)ball.textContent='⚽';if(name)name.textContent=p.name;
+ if(meta)meta.textContent=(p.e?.players?.length||6)+' PLAYERS · CONFIRMED';
+ slot.classList.add('revealed');
+ if(animate){slot.classList.remove('revealNow');void slot.offsetWidth;slot.classList.add('revealNow')}
+}
+function finishFootballDraw(t){
+ if(footballDrawTimer)clearTimeout(footballDrawTimer);footballDrawTimer=0;
+ const orb=$('tmDrawOrb'),head=$('tmDrawHeadline'),status=$('tmDrawStatus'),bar=$('tmDrawProgress'),actions=$('tmDrawActions'),skip=$('tmDrawSkip');
+ if(orb){orb.classList.remove('spinning');orb.classList.add('locked');orb.textContent='🏆'}
+ if(head)head.textContent='8강 대진 추첨 완료!';
+ if(status)status.textContent='8개 팀의 대진 배정이 모두 확정되었습니다.';
+ if(bar)bar.style.width='100%';if(actions)actions.style.display='flex';if(skip)skip.style.display='none';
+ sfx('big');flash=.45;
+}
+function drawFootballTeam(t,index){
+ if(index>=t.parts.length){finishFootballDraw(t);return}
+ const orb=$('tmDrawOrb'),head=$('tmDrawHeadline'),status=$('tmDrawStatus');
+ if(head)head.textContent='추첨볼 회전 중 · '+(index+1)+'번째 팀';
+ if(status)status.textContent='추첨볼이 멈추면 대진표에 팀이 배정됩니다.';
+ if(orb)orb.classList.add('spinning');
+ sfx(index%2?'beep':'tick');
+ footballDrawTimer=setTimeout(()=>{
+  revealFootballDrawSlot(t,index,true);
+  if(orb){orb.classList.remove('spinning');orb.textContent='⚽'}
+  if(head)head.textContent=t.parts[index].name+' 배정 완료!';
+  if(status)status.textContent=(index+1)+' / '+t.parts.length+'개 팀 공개 완료';
+  const bar=$('tmDrawProgress');if(bar)bar.style.width=((index+1)/t.parts.length*100)+'%';
+  sfx('lock');footballDrawTimer=setTimeout(()=>drawFootballTeam(t,index+1),230);
+ },570);
+}
+function showFootballDraw(t){
+ const matches=t.G.map((pair,g)=>
+  '<section class="tmDrawMatch"><div class="tmDrawMatchTitle">QUARTER-FINAL · MATCH '+(g+1)+'</div><div class="tmDrawPair">'+
+  '<div class="tmDrawSlot" data-draw-slot="'+(g*2)+'"><span class="tmDrawBall">?</span><span class="tmDrawInfo"><b class="tmDrawName">추첨 대기</b><small class="tmDrawMeta">UNREVEALED TEAM</small></span></div>'+
+  '<div class="tmDrawVS">VS</div>'+
+  '<div class="tmDrawSlot" data-draw-slot="'+(g*2+1)+'"><span class="tmDrawBall">?</span><span class="tmDrawInfo"><b class="tmDrawName">추첨 대기</b><small class="tmDrawMeta">UNREVEALED TEAM</small></span></div></div></section>'
+ ).join('');
+ const style='<style>'+[
+ '.tmDrawWrap{max-width:980px;margin:0 auto;padding:4px 0 18px;color:#f5f8ff}',
+ '.tmDrawTop{text-align:center;margin:4px 0 14px}',
+ '.tmDrawEyebrow{color:#ffd75e;font-size:11px;font-weight:1000;letter-spacing:2.4px}',
+ '.tmDrawTitle{font-size:clamp(22px,4vw,34px);font-weight:1000;margin:5px 0}',
+ '.tmDrawLead{color:#aab8cf;font-size:13px}',
+ '.tmDrawHero{display:flex;align-items:center;justify-content:center;gap:17px;padding:14px 18px;margin:12px auto 16px;max-width:650px;border:1px solid #ffffff25;border-radius:18px;background:linear-gradient(120deg,#141c35,#202b49);box-shadow:0 8px 25px #0005}',
+ '.tmDrawOrb{width:64px;height:64px;flex:0 0 64px;display:grid;place-items:center;border-radius:50%;font-size:34px;background:radial-gradient(circle at 35% 28%,#fff9a9,#f0b72c 42%,#9e5c09 100%);box-shadow:0 0 24px #ffd75e66;transform-style:preserve-3d}',
+ '.tmDrawOrb.spinning{animation:tmDrawSpin .42s linear infinite}',
+ '.tmDrawOrb.locked{animation:tmDrawLock .45s ease-out}',
+ '.tmDrawHeroText{min-width:0;text-align:left}',
+ '.tmDrawHeroText strong{display:block;font-size:17px;font-weight:1000}',
+ '.tmDrawHeroText span{display:block;color:#b9c6dc;font-size:12px;margin-top:3px}',
+ '.tmDrawProgress{height:7px;margin-top:9px;background:#ffffff20;border-radius:20px;overflow:hidden}',
+ '.tmDrawProgress i{display:block;width:0;height:100%;background:linear-gradient(90deg,#00e5ff,#ffd75e);border-radius:20px;transition:width .3s ease}',
+ '.tmDrawMatches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}',
+ '.tmDrawMatch{min-width:0;padding:12px;border:1px solid #ffffff20;border-radius:15px;background:linear-gradient(145deg,#101a2b,#18243a);box-shadow:0 5px 16px #0004}',
+ '.tmDrawMatchTitle{color:#ffd75e;font-size:10px;font-weight:1000;letter-spacing:1.1px;margin-bottom:9px}',
+ '.tmDrawPair{display:grid;grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr);align-items:center;gap:5px}',
+ '.tmDrawSlot{min-width:0;min-height:66px;display:flex;align-items:center;gap:7px;padding:9px 7px;border:1px dashed #ffffff35;border-radius:11px;background:#ffffff08;transition:background .25s,border-color .25s,transform .25s}',
+ '.tmDrawSlot.revealed{border:1px solid var(--draw-team);background:#ffffff12;box-shadow:inset 0 0 18px #ffffff0a}',
+ '.tmDrawSlot.revealNow{animation:tmDrawReveal .48s cubic-bezier(.2,.85,.2,1)}',
+ '.tmDrawBall{width:29px;height:29px;flex:0 0 29px;display:grid;place-items:center;border-radius:50%;font-size:16px;font-weight:1000;color:#fff;background:#39445a;border:1px solid #ffffff40}',
+ '.tmDrawSlot.revealed .tmDrawBall{background:var(--draw-team);border-color:#ffffff9c;box-shadow:0 0 13px var(--draw-team)}',
+ '.tmDrawInfo{min-width:0;display:block}',
+ '.tmDrawName{display:block;overflow-wrap:anywhere;font-size:clamp(11px,1.5vw,14px);line-height:1.2;font-weight:1000}',
+ '.tmDrawMeta{display:block;margin-top:4px;color:#9dacc4;font-size:8px;font-weight:800;letter-spacing:.45px}',
+ '.tmDrawVS{text-align:center;font-size:10px;font-weight:1000;color:#ffdb78}',
+ '.tmDrawFooter{text-align:center;color:#8796ae;font-size:10px;font-weight:800;letter-spacing:1.2px;margin:14px 0 8px}',
+ '.tmDrawActions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:14px}',
+ '@keyframes tmDrawSpin{0%{transform:rotateY(0) rotate(0) scale(1)}50%{transform:rotateY(180deg) rotate(180deg) scale(1.08)}100%{transform:rotateY(360deg) rotate(360deg) scale(1)}}',
+ '@keyframes tmDrawLock{0%{transform:scale(.65) rotate(-30deg)}75%{transform:scale(1.16) rotate(8deg)}100%{transform:scale(1) rotate(0)}}',
+ '@keyframes tmDrawReveal{0%{opacity:.25;transform:translateY(8px) scale(.88)}70%{opacity:1;transform:translateY(-3px) scale(1.035)}100%{transform:translateY(0) scale(1)}}',
+ '@media(max-width:560px){.tmDrawMatches{grid-template-columns:1fr}.tmDrawHero{padding:11px 12px;gap:12px}.tmDrawOrb{width:54px;height:54px;flex-basis:54px;font-size:29px}.tmDrawHeroText strong{font-size:15px}.tmDrawSlot{min-height:57px;padding:7px}.tmDrawName{font-size:13px}}',
+ '@media(prefers-reduced-motion:reduce){.tmDrawOrb.spinning,.tmDrawSlot.revealNow,.tmDrawOrb.locked{animation:none}}'
+ ].join('')+'</style>';
+ const html='<div class="tmDrawWrap" id="tmDrawWrap"><div class="tmDrawTop"><div class="tmDrawEyebrow">THUNDER MULTI · OFFICIAL DRAW</div><div class="tmDrawTitle">⚽ 월드 챔피언십 8강 대진 추첨</div><div class="tmDrawLead">추첨볼이 하나씩 공개되며 4개의 대진이 차례로 완성됩니다.</div></div>'+
+ '<div class="tmDrawHero"><div class="tmDrawOrb" id="tmDrawOrb">⚽</div><div class="tmDrawHeroText"><strong id="tmDrawHeadline">8개 팀 추첨 준비 중</strong><span id="tmDrawStatus">참가 팀을 섞고 있습니다.</span><div class="tmDrawProgress"><i id="tmDrawProgress"></i></div></div></div>'+
+ '<div class="tmDrawMatches">'+matches+'</div><div class="tmDrawFooter">ONE DRAW · FOUR MATCHUPS · ONE CHAMPION</div>'+
+ '<button class="btn s" id="tmDrawSkip" type="button" data-a="drawSkip">⚡ 추첨 결과 바로 공개</button>'+
+ '<div class="tmDrawActions" id="tmDrawActions" style="display:none"><button class="btn" type="button" data-a="pred">📊 승부 예측하기</button><button class="btn s" type="button" data-a="skip">⏭️ 승부예측 건너뛰고 시작</button></div></div>';
+ scr(style+html);
+ footballDrawTimer=setTimeout(()=>drawFootballTeam(t,0),420);
+}
+A.drawSkip=()=>{
+ const t=TN;if(!t||t.sp!=='football'||!$('tmDrawWrap'))return;
+ if(footballDrawTimer)clearTimeout(footballDrawTimer);footballDrawTimer=0;
+ t.parts.forEach((_,i)=>revealFootballDrawSlot(t,i,false));
+ finishFootballDraw(t);
+};
+A.pick=k=>{
+ const t=TN,gs=SP[k].gs;
+ t.sp=k;t.parts=shuf(pool(k));if(k==='tennis')t.parts=t.parts.slice(0,8);
+ t.G=[0,1,2,3].map(i=>t.parts.slice(i*gs,i*gs+gs));
+ t.pred={q:[null,null,null,null],s:[null,null],f:null};t.mvpPred=null;t.mvpPreds=[null,null];
+ t.skipped=0;t.lvl={};t.rec={};t.qw=[];t.sw=[];t.champ=null;t.stage='Q';t.i=0;t.locked=0;
+ if(k==='football'){showFootballDraw(t);sfx('big');flash=.6;return}
+ scr('<div class="tnh">'+SP[k].ic+' '+SP[k].nm+' 참가자 추첨</div><div class="tag">추첨 완료! 총 '+t.parts.length+(k==='football'?'팀':'명')+' · 4'+unit()+' 편성</div><div class="gr">'+t.G.map((l,g)=>'<div class="gc"><h4>'+'ABCD'[g]+unit()+'</h4>'+l.map((p,i)=>chip(p,'adv','disabled',(g*gs+i)*.08)).join('')+'</div>').join('')+'</div><div class="b2"><button class="btn" type="button" data-a="pred">📊 승부 예측하기</button><button class="btn s" type="button" data-a="skip">⏭️ 승부예측 건너뛰고 시작</button></div>');
+ sfx('big');flash=.6;
+};
 const fix=()=>{const p=TN.pred,q=p.q;p.s[0]=[q[0],q[1]].includes(p.s[0])?p.s[0]:null;p.s[1]=[q[2],q[3]].includes(p.s[1])?p.s[1]:null;if(![p.s[0],p.s[1]].includes(p.f))p.f=null};
 A.pred=keep=>{const t=TN,p=t.pred,q=p.q,s=p.s;let h=`<div class="tnh">📊 승부 예측</div><div class="tag">조별 우승 → 4강 → 결승 우승자를 차례로 선택 (확정 후 수정 불가 · 방장은 예측 안 해도 시작할 수 있어요)</div><div class="gr">${t.G.map((l,g)=>`<div class="gc"><h4>${'ABCD'[g]}${unit()} 우승 예상</h4>${l.map(x=>chip(x,q[g]==x.name?'sel':'',`data-a="pq" data-v="${g}|${x.name}"`)).join('')}</div>`).join('')}`;
 if(q.every(x=>x))h+=`<div class="gc wide"><h4>4강 대진 · 승자 예상</h4>${[0,1].map(i=>`<div class="vs">${[q[i*2],q[i*2+1]].map(n=>chip(by(n),s[i]==n?'sel':'',`data-a="ps" data-v="${i}|${n}"`)).join('<em>VS</em>')}</div>`).join('')}</div>`;
@@ -1518,7 +1617,7 @@ else{const e=E();e.st.sel=l.map(p=>p.e);e.startReady();MM.push({st:{...e.st},cam
 tok++;T.forEach(clearTimeout);T=[];['cnt','acnt','ncnt'].forEach(id=>{const e=$(id);if(e)e.replaceChildren()});['oD','oAD','oND'].forEach(id=>{const e=$(id);if(e)e.style.display='none'});t.M=MM;t.multi=1;t.run=0;t.zoom=-1;t.allT=0;t.matchCount=MM.length;t.multiStage=t.stage;S=t.sp=='horse'?'RACING':t.sp=='arena'?'A_BATTLE':t.sp==='tennis'?'T_MATCH':t.sp==='football'?'F_MATCH':'N_BATTLE';document.body.className='TN_M';$('mv').style.display='block';setM('d',126,.3);
 const beginMultiCountdown=()=>{const cd=$('mcd');cd.style.display='flex';cd.replaceChildren();const seq=[['READY...',900],['3',560],['2',560],['1',560]];let at=0;seq.forEach(([x,d],i)=>{Mtm.push(setTimeout(()=>{if(!TN.multi)return;cd.style.display='flex';const sp=document.createElement('span');sp.textContent=x;if(x==='1'){sp.className='last';/* animationend 이벤트에 의존하지 않고 별도 타이머로 반드시 제거 */Mtm.push(setTimeout(()=>{cd.replaceChildren();cd.style.display='none'},520))}cd.replaceChildren(sp);sfx(i?'beep':'lock')},at));at+=d});
 Mtm.push(setTimeout(()=>{cd.replaceChildren();cd.style.display='none';['cnt','acnt','ncnt'].forEach(id=>{const e=$(id);if(e)e.replaceChildren()});if(!TN.multi)return;t.run=1;setM('g',160);$('go').classList.remove('on');void $('go').offsetWidth;$('go').classList.add('on');sfx('gun');shk=10},at+80))};
-if(t.sp==='football')runFootballTeamIntro(groups,true,beginMultiCountdown,t.multiStage==='Q'?'WORLD CHAMPIONSHIP · QUARTER-FINALS':'WORLD CHAMPIONSHIP · SEMI-FINALS',groups.length+'개 대진 동시중계 · 모든 팀을 공개합니다');else beginMultiCountdown()}
+beginMultiCountdown()}
 function tennisPanelHud(g){
  const st=TX.st;if(!st)return;
  const squeeze=TN.matchCount===2?2:1,viewW=W/squeeze;
