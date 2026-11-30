@@ -1214,7 +1214,7 @@ function beginPenalty(){
    cx.fillStyle='#fff';cx.beginPath();cx.arc(110,300,3,0,Math.PI*2);cx.arc(890,300,3,0,Math.PI*2);cx.fill();
   }
 function drawPlayer(p,project){
-   const dir=p.team===0?1:-1,pace=Math.min(1,Math.hypot(p.vx||0,p.vy||0)/150),depth=.79+p.y/600*.30,leg=Math.sin(p.runPhase)*(4.4+pace*5.5),kick=Math.max(0,Math.min(1,1-(p.kickT||0)/.48)),tackle=Math.max(0,Math.min(1,(p.tackleT||0)/.52)),celebrate=Math.max(0,Math.min(1,(p.celebrateT||0)/1.7)),kit=p.teamCol,pos=project(p.x,p.y);
+   const dir=p.team===0?1:-1,pace=Math.min(1,Math.hypot(p.vx||0,p.vy||0)/150),depth=.79+p.y/600*.30,leg=Math.sin(p.runPhase)*(4.4+pace*5.5),kick=Math.max(0,Math.min(1,1-(p.kickT||0)/.48)),tackle=Math.max(0,Math.min(1,(p.tackleT||0)/.52)),celebrate=Math.max(0,Math.min(1,(p.celebrateT||0)/1.7)),kit=(p.teamCol||st.teams[p.team]?.col||'#fff'),pos=project(p.x,p.y);
    cx.save();cx.translate(pos.x,pos.y);cx.scale(depth,depth);cx.rotate(Math.max(-.15,Math.min(.15,(p.vy||0)/420))-tackle*.12);cx.globalAlpha=p.active?1:.26;
    const sh=cx.createRadialGradient(0,17,1,0,17,23);sh.addColorStop(0,'#00100899');sh.addColorStop(1,'#00100800');cx.fillStyle=sh;cx.beginPath();cx.ellipse(0,17,23,8,0,0,Math.PI*2);cx.fill();
    cx.strokeStyle='#15202a';cx.lineWidth=6;cx.lineCap='round';cx.beginPath();
@@ -1290,13 +1290,32 @@ function runMatchCountdown(label,done,theme){
  after(at,()=>{show(label,'go');sfx('gun');flash=Math.max(flash,.16);shk=Math.max(shk,7);after(430,()=>{if(token!==matchCountdownToken)return;el.className='';el.replaceChildren();done()})});
 }
 
+let footballIntroRun=0,footballIntroTimers=[];
 function runFootballTeamIntro(groups,multi,done,headline,subline){
  const root=$('footballIntro');
+ const run=++footballIntroRun;
+ footballIntroTimers.forEach(clearTimeout);
+ footballIntroTimers=[];
+ const later=(ms,fn)=>{
+  const id=setTimeout(()=>{
+   footballIntroTimers=footballIntroTimers.filter(x=>x!==id);
+   if(run===footballIntroRun)fn();
+  },Math.max(0,ms));
+  footballIntroTimers.push(id);
+ };
  if(!root){done();return}
- const normalize=t=>{const src=t?.e||t||{};return{name:t?.name||src.name||'미정',col:t?.col||src.col||'#39d98a',players:src.players||t?.players||[]}};
+ const normalize=t=>{
+  const src=t?.e||t||{};
+  return{name:t?.name||src.name||'미정',col:t?.col||src.col||'#39d98a',players:Array.isArray(src.players)?src.players:(Array.isArray(t?.players)?t.players:[])};
+ };
  const pairs=(groups||[]).filter(Array.isArray).map(pair=>pair.slice(0,2).map(normalize)).filter(pair=>pair.length===2);
  if(!pairs.length){done();return}
  const pool=Football.teams().map(normalize);
+ root.style.position='fixed';
+ root.style.inset='0';
+ root.style.display='grid';
+ root.style.zIndex='99999';
+ root.style.pointerEvents='none';
  root.className='on'+(multi?' multi':'');
  root.setAttribute('aria-hidden','false');
  const title=headline||(multi?'WORLD CHAMPIONSHIP':'THUNDER FOOTBALL');
@@ -1315,37 +1334,68 @@ function runFootballTeamIntro(groups,multi,done,headline,subline){
   const el=root.querySelector('[data-fb-intro-card="'+g+'_'+side+'"]');
   if(el)cards.push({el,target,g,side});
  }));
+ if(!cards.length){
+  root.classList.remove('on');
+  root.setAttribute('aria-hidden','true');
+  root.style.display='none';
+  done();
+  return;
+ }
  const paint=(el,team,rolling)=>{
   el.style.setProperty('--team',team.col);
   const name=el.querySelector('[data-fb-intro-name]'),roster=el.querySelector('[data-fb-intro-roster]');
   if(name)name.textContent=team.name;
-  if(roster){const names=team.players.map(p=>typeof p==='string'?p:p?.name).filter(Boolean);roster.textContent=names.length?names.slice(0,6).join(' · '):'STARTING SIX';}
+  if(roster){
+   const names=team.players.map(p=>typeof p==='string'?p:p?.name).filter(Boolean);
+   roster.textContent=names.length?names.slice(0,6).join(' · '):'STARTING SIX';
+  }
   el.classList.remove('rolling','locked');
   void el.offsetWidth;
   el.classList.add(rolling?'rolling':'locked');
  };
  let completed=0,finishQueued=false;
- const finish=()=>{if(finishQueued)return;finishQueued=true;after(multi?650:720,()=>{root.classList.remove('on');root.setAttribute('aria-hidden','true');root.replaceChildren();done()})};
+ const finish=()=>{
+  if(finishQueued)return;
+  finishQueued=true;
+  later(multi?650:720,()=>{
+   root.classList.remove('on');
+   root.setAttribute('aria-hidden','true');
+   root.replaceChildren();
+   root.style.display='none';
+   root.style.removeProperty('z-index');
+   done();
+  });
+ };
  cards.forEach(entry=>{
   let step=0,lastIndex=-1;
   const total=multi?11:14;
   const advance=()=>{
-   if(step>=total){paint(entry.el,entry.target,false);sfx('lock');completed++;if(completed===cards.length)finish();return}
+   if(step>=total){
+    paint(entry.el,entry.target,false);
+    sfx('lock');
+    completed++;
+    if(completed===cards.length)finish();
+    return;
+   }
    let index=pool.length?Math.floor(R()*pool.length):0;
-   if(pool.length>1){let tries=0;while(index===lastIndex&&tries++<8)index=Math.floor(R()*pool.length)}
+   if(pool.length>1){
+    let tries=0;
+    while(index===lastIndex&&tries++<8)index=Math.floor(R()*pool.length);
+   }
    lastIndex=index;
    paint(entry.el,pool[index]||entry.target,true);
    if(step%2===0)sfx('tick');
    const delay=multi?54+step*5:62+step*6;
    step++;
-   after(delay,advance);
+   later(delay,advance);
   };
-  after(entry.g*75+entry.side*105,advance);
+  later(entry.g*75+entry.side*105,advance);
  });
 }
 function startFootballCountdown(list,solo){
  Football.start(list,!!solo,false,true);
  go('F_READY');
+ scheduleLoop();
  runFootballTeamIntro([list],false,()=>{
   runMatchCountdown('KICK OFF!',()=>{if(S!=='F_READY'||!Football.st)return;go('F_MATCH');setM('g',140,.35);sfx('gun');shk=10;say('⚽ 킥오프! 40초 풀타임 경기가 시작됩니다!',2);last=performance.now();scheduleLoop()},'football');
  },'OFFICIAL MATCH','두 팀의 선수단이 입장합니다 · KICK OFF');
