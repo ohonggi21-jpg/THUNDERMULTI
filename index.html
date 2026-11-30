@@ -2376,11 +2376,11 @@ function eff(st,i){const p=st.P[i],m=mods(st,i),su=st.surf,b=STB[p.sty][su]+(p.f
 return{sv:(p.sv+b*.5)*(su=='clay'?.95:su=='grass'?1.05:1)*(1+m.sv)*ac*(.9+.1*fa),gr:((p.fh+p.bh)/2+b)*(1+m.at)*ac*fa*(su=='grass'?.97:1),vo:p.vo*(1+m.vo)*(su=='grass'?1.05:1)*fa,mv:p.sp*(1+m.df)*fa*(su=='clay'?1.03:1),rt:(p.bh+p.fo)/2*(1+m.df*.5)*ac,cl:(p.fo+p.me)/2*(1+m.fo)}}
 function ctxOf(st){const[a,b]=st.pt,[ga,gb]=st.g,o=[ovr(st.P[0]),ovr(st.P[1])],li=st.stam[0]<=st.stam[1]?0:1,trG=ga==gb?-1:ga<gb?0:1,trP=Math.abs(a-b)<2?-1:a<b?0:1,fav=o[0]>=o[1]?0:1;
 return{rnd:R()<.5?0:1,srv:st.srv,lowSt:st.stam[li]<78?li:-1,trP,trG,und:Math.abs(o[0]-o[1])>=5&&(trG==1-fav||st.rw[fav]>st.rw[1-fav])?1-fav:-1,prs:Math.max(a,b)>=3,dec:st.rw[0]==1&&st.rw[1]==1}}
-function tryEvent(st){if(st.noEv)return null;const c=ctxOf(st),eligible=EVT.map((e,k)=>e[4](c)<0?-1:k).filter(k=>k>=0);if(!eligible.length)return null;const count=R()<.24?4+Math.floor(R()*4):2+Math.floor(R()*2),picked=[];for(let j=0;j<count;j++){const k=eligible[Math.floor(R()*eligible.length)],e=EVT[k],who=e[4](c);if(st.fx.length>=8)st.fx.shift();st.fx.push({who,left:e[3],m:e[5]});st.evn=(st.evn||0)+1;if(!st.eventLog)st.eventLog=[];st.eventLog.push({name:e[0],point:st.n+1,who,good:!!GOOD[k]});if(e[6]&&who!==2)e[6](st,who);picked.push({name:e[0],desc:e[1],who,good:!!GOOD[k]})}if(st.eventLog.length>60)st.eventLog.splice(0,st.eventLog.length-60);const names=picked.map(x=>x.name).join(' · '),desc=picked.map(x=>(x.who===2?'양 선수':st.P[x.who].name)+': '+x.desc).join(' / ');return{i:-1,name:count+'연속 이벤트',desc:names+' — '+desc,who:2,good:picked.filter(x=>x.good).length>=Math.ceil(count/2),items:picked}}
+function randomEvent(st){if(st.noEv||st.done)return null;const c=ctxOf(st),eligible=[];for(let k=0;k<EVT.length;k++){const who=EVT[k][4](c);if(who>=0)eligible.push({k,who})}if(!eligible.length)return null;const pick=eligible[Math.floor(R()*eligible.length)],k=pick.k,e=EVT[k],who=pick.who;if(st.fx.length>=8)st.fx.shift();st.fx.push({who,left:e[3],m:e[5]});st.evn=(st.evn||0)+1;if(!st.eventLog)st.eventLog=[];st.eventLog.push({name:e[0],point:st.n+1,who,good:!!GOOD[k]});if(e[6]&&who!==2)e[6](st,who);if(st.eventLog.length>60)st.eventLog.splice(0,st.eventLog.length-60);return{name:e[0],desc:e[1],who,good:!!GOOD[k]}}
 function label(st,w,n){const p=st.P[w],net=p.sty=='sv'?1.6:p.sty=='atk'?.9:.5,L=[['포핸드 위너',p.fh],['백핸드 위너',p.bh*.9],['크로스 대각선 위너',(p.fh+p.bh)/2*.8],['다운더라인 위너',(p.fh+p.bh)/2*.7],['환상적인 발리',p.vo*net*.6],['완벽한 드롭샷',p.sp*.35],['슈퍼 로브',p.sp*.3]];if(n<=3)L.push(['슈퍼 리턴',p.bh*.9]);return wr(L)}
 function rallyN(st){const su=st.surf,rl=x=>x=='rly'||x=='def'?1.5:x=='sv'||x=='big'?-1.2:0,style=(rl(st.P[0].sty)+rl(st.P[1].sty))*.18;return Math.max(8,Math.round(10+R()*3.5+(su=='clay'?1:su=='grass'?-.6:0)+style))}
 /* 한 포인트 진행: 이벤트 → 확률 계산 → 결과 → 점수/게임/판 갱신 */
-function step(st){const ev=tryEvent(st),s=st.srv,r=1-s,E=[eff(st,0),eff(st,1)],S=E[s],Rr=E[r],m=[mods(st,0),mods(st,1)],prs=Math.max(st.pt[0],st.pt[1])>=3,su=st.surf,
+function step(st){const s=st.srv,r=1-s,E=[eff(st,0),eff(st,1)],S=E[s],Rr=E[r],m=[mods(st,0),mods(st,1)],prs=Math.max(st.pt[0],st.pt[1])>=3,su=st.surf,
 mp=[0,1].some(x=>st.rw[x]==1&&st.g[x]==2&&st.pt[x]>=3),vr=cl(m[0].vr+m[1].vr,0,.6);
 let p=.62+((S.sv*.5+S.gr*.3+S.vo*.1+S.mv*.1)-(Rr.gr*.4+Rr.mv*.35+Rr.vo*.05+Rr.rt*.2))/210+(prs?(S.cl-Rr.cl)/420:0)+m[s].pb-m[r].pb+.012*(Math.min(st.strk[s],4)-Math.min(st.strk[r],4));
 p+=(.5-p)*vr;p=cl(p,.3,.85);let w,type,n,tx;const nm=i=>st.P[i].name,erl=['실책','네트에 걸림','아웃','타이밍 실패'];
@@ -2389,7 +2389,7 @@ else{w=r;const q=cl(.1+m[s].dfp-(S.sv-60)/600,.03,.45);if(R()<q){type='df';n=0;t
 const S0=st.S;if(type=='ace')S0.ace[s]++;if(type=='df')S0.df[s]++;if(type=='win'||type=='ace')S0.win[w]++;S0.pts[w]++;S0.rally=Math.max(S0.rally,n);
 const dr=(.4*n+.5)*(su=='clay'?1.15:1);[0,1].forEach(i=>{st.stam[i]=Math.max(5,st.stam[i]-dr*(1+m[i].fa)*(i==w?.9:1.1))});
 st.n++;st.pt[w]++;st.strk[w]++;st.strk[1-w]=0;st.fx.forEach(f=>f.left--);st.fx=st.fx.filter(f=>f.left>0);
-const info={w,s,type,n,text:tx,ev,big:prs||mp,mp,game:false,round:false,done:false};
+const info={w,s,type,n,text:tx,big:prs||mp,mp,game:false,round:false,done:false};
 if(st.pt[w]>=4){info.game=true;st.g[w]++;st.srv=1-st.srv;st.pt=[0,0];st.strk=[0,0];st.stam=st.stam.map(x=>Math.min(100,x+2));
  if(st.g[w]>=1){info.round=true;st.rounds.push({g:st.g.slice(),w});st.rw[w]++;st.done=true;st.win=w;info.done=true}}
 return info}
@@ -2406,7 +2406,7 @@ TX._multi={
 };
 /* ---------- 매치 준비 ---------- */
 function newMatch(){const sex=R()<.5?'M':'F',pool=shuffle(PL.filter(b=>b[4]===sex)).slice(0,2),su=['hard','clay','grass'][R()*3|0];TX.sex=sex;TX.surf=su;TX.pl=pool.map(mkP);TX.prob=oddsP(TX.pl[0],TX.pl[1],su);TX.odds=TX.prob.map(p=>cl(.94/p,1.05,9.9));TX.st=mk(TX.pl[0],TX.pl[1],su);resetView()}
-function resetView(){TX.resultSaved=0;TX.anim=null;TX.gap=0;TX.time=0;TX.win=null;TX.saved=0;TX.pu=[0,0];TX.py=TX.st?(TX.st.side===0?[.97,.03]:[.03,.97]):[.97,.03];TX.vel=[0,0];TX.z=1;TX.cf=[];TX.pop=null;TX.fin=0;TX.evT=0;TX.last=null;TX.hl=[0,0]}
+function resetView(){TX.resultSaved=0;TX.anim=null;TX.gap=0;TX.time=0;TX.win=null;TX.saved=0;TX.pu=[0,0];TX.py=TX.st?(TX.st.side===0?[.97,.03]:[.03,.97]):[.97,.03];TX.vel=[0,0];TX.z=1;TX.cf=[];TX.pop=null;TX.fin=0;TX.evT=0;TX.nextEventIn=.55+R()*.85;TX.last=null;TX.hl=[0,0]}
 TX.qr=()=>TX.pl.map((p,i)=>({name:p.name,col:i?C1:C0,desc:FL[p.cc]+' 세계 '+p.rank+'위 · '+STL[p.sty]+' · 배당 '+TX.odds[i].toFixed(2)+'배'}));
 const ov=h=>{$('oTX').innerHTML=h;$('oTX').scrollTop=0};
 const bar=(l,v)=>`<div class="sbar"><span>${l}</span><i><u style="width:${v}%"></u></i><b>${v}</b></div>`;
@@ -2499,7 +2499,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-archive-close]'
 const say=t=>{const e=$('txc');if(e)e.textContent=t},pt4=['0','15','30','40'];
 function hud(){const st=TX.st,P=st.P,row=i=>`<div class="tr"><b>${FL[P[i].cc]} ${P[i].name}</b><span class="rw">${'●'.repeat(st.rw[i])}${'○'.repeat(2-st.rw[i])}</span><span class="gm">${st.g[i]}</span><span class="pt">${st.pt[i]>3?'게임':pt4[st.pt[i]]}</span><i>${st.srv===i?'🎾':''}</i><em style="width:${st.stam[i]}%;background:${i?C1:C0}"></em></div>`;
 $('txh').firstElementChild.innerHTML=row(0)+row(1)+`<div class="ts">${SUN[st.surf]} · 1게임 승부 · 체력바 표시${st.pt[0]==3&&st.pt[1]==3?' · 노애드 결승 포인트':''}</div>`}
-function showEv(ev){const P=TX.st.P,w=ev.who===2?'양 선수':P[ev.who]?.name||'선수',e=$('txe'),txt=`⚡ ${ev.name} · ${w} — ${ev.desc}`;window.THUNDER_AI?.pushEvent({type:'tennis_event',text:`${ev.name} · ${w} — ${ev.desc}`,source:'tennis-event',importance:'normal',data:{player:w,event:ev.name,description:ev.desc,good:!!ev.good}});e.textContent=txt;e.style.display='block';e.style.width='min(90vw,640px)';e.style.maxHeight='none';e.style.overflow='hidden';e.style.textAlign='center';e.style.opacity=1;e.style.borderColor=ev.good?'#7dff9b':'#ff9d9d';TX.multiEv={text:txt,good:!!ev.good};TX.evT=.62;sfx(ev.good?'up':'down')}
+function showEv(ev){const P=TX.st.P,w=ev.who===2?'양 선수':P[ev.who]?.name||'선수',e=$('txe'),txt=`⚡ ${ev.name} · ${w} — ${ev.desc}`;window.THUNDER_AI?.pushEvent({type:'tennis_event',text:`${ev.name} · ${w} — ${ev.desc}`,source:'tennis-event',importance:'normal',data:{player:w,event:ev.name,description:ev.desc,good:!!ev.good}});e.textContent=txt;e.style.display='block';e.style.width='min(90vw,640px)';e.style.maxHeight='none';e.style.overflow='hidden';e.style.textAlign='center';e.style.opacity=1;e.style.borderColor=ev.good?'#7dff9b':'#ff9d9d';TX.multiEv={text:txt,good:!!ev.good};TX.evT=.58;sfx(ev.good?'up':'down')}
 function build(info){
  const st=TX.st,nr=st.side?1:0,vB=i=>i===nr?.97:.03,s=info.s,sh=[];let t=0;
  if(info.type==='df'){
@@ -2543,11 +2543,11 @@ function movePlayers(dt){
  stampVelocity();
 }
 function tick(d,rd){const st=TX.st;TX.time+=rd;if(TX.evT>0){TX.evT-=d;if(TX.evT<=0)$('txe').style.opacity=0}
-if(TX.rallyEventQueue?.length){TX.rallyEventWait=(TX.rallyEventWait||0)-d;if(TX.rallyEventWait<=0){showEv(TX.rallyEventQueue.shift());TX.rallyEventWait=.22+R()*.26}}
-if(TX.gap>0){if(TX.rallyEventQueue?.length)return;TX.gap-=d;return}
-if(!TX.anim){const info=step(st);TX.last=info;TX.anim=build(info);TX.rallyEventQueue=info.ev?.items?info.ev.items.slice():[];TX.rallyEventWait=0;if(info.ev?.items?.length){showEv(TX.rallyEventQueue.shift());TX.rallyEventWait=.22+R()*.26}else if(info.ev)showEv(info.ev);if(info.mp)say('🔥 매치 포인트!');return}
+if(st&&!st.done){TX.nextEventIn=(TX.nextEventIn??(.55+R()*.85))-d;if(TX.nextEventIn<=0){const ev=randomEvent(st);if(ev)showEv(ev);TX.nextEventIn=R()<.22?.35+R()*.32:.72+R()*.82}}
+if(TX.gap>0){TX.gap-=d;return}
+if(!TX.anim){const info=step(st);TX.last=info;TX.anim=build(info);if(info.mp)say('🔥 매치 포인트!');return}
 const a=TX.anim;a.t+=d;
-if(a.t>=a.dur){if(TX.rallyEventQueue?.length)return;const i=a.info;TX.anim=null;hud();TX.pop={t:0,txt:i.type=='ace'?'ACE!':i.type=='df'?'DF':'+1',w:i.w};say(i.text+(i.game?' — '+(i.round?'세트 종료!':'게임 종료!'):''));window.THUNDER_AI?.pushEvent({type:i.done?'finish':'score',text:`${st.P[i.w].name} 득점! ${st.P[0].name} ${st.pt[0]} : ${st.P[1].name} ${st.pt[1]}${i.game?' · 게임 종료':''}`,source:'tennis-score',importance:i.done?'critical':'high',data:{scorer:st.P[i.w].name,score:[st.pt[0],st.pt[1]],games:[st.g[0],st.g[1]],sets:[st.rw[0],st.rw[1]],event:i.text}});
+if(a.t>=a.dur){const i=a.info;TX.anim=null;hud();TX.pop={t:0,txt:i.type=='ace'?'ACE!':i.type=='df'?'DF':'+1',w:i.w};say(i.text+(i.game?' — '+(i.round?'세트 종료!':'게임 종료!'):''));window.THUNDER_AI?.pushEvent({type:i.done?'finish':'score',text:`${st.P[i.w].name} 득점! ${st.P[0].name} ${st.pt[0]} : ${st.P[1].name} ${st.pt[1]}${i.game?' · 게임 종료':''}`,source:'tennis-score',importance:i.done?'critical':'high',data:{scorer:st.P[i.w].name,score:[st.pt[0],st.pt[1]],games:[st.g[0],st.g[1]],sets:[st.rw[0],st.rw[1]],event:i.text}});
  sfx(i.w===0?'lock':'beep');TX.gap=i.round?1.2:i.game?.55:.22;if(i.done)finish()}}
 function finish(){const st=TX.st;TX.win=st.win;window.TM_newsPublish?.('tennis',st.P[st.win].name,`${st.P[0].name} vs ${st.P[1].name} · ${st.P[st.win].name} 우승`,[TX.last?.text].filter(Boolean));if(TN&&TN.multi&&TN.sp==='tennis')return;go('T_FINISH');MODE='tennis';TX.fin=3.4;flash=1;shk=7;sfx('fan');after(500,()=>sfx('fin'));say('🏆 '+st.P[st.win].name+' 우승!');
 for(let i=0;i<90;i++)TX.cf.push({x:rr(0,W),y:rr(-CH*.5,0),vx:rr(-40,40),vy:rr(60,200),c:['#ffd75e','#e63946','#fff','#4fc3f7','#7dff9b'][i%5]})}
