@@ -1874,7 +1874,7 @@ const wr=l=>{let t=l.reduce((a,x)=>a+x[1],0),r=R()*t;for(const x of l)if((r-=x[1
 const rec=()=>{try{return JSON.parse(localStorage.getItem('txRec')||'{}')}catch(e){return{}}},saveRec=o=>{try{localStorage.setItem('txRec',JSON.stringify(o))}catch(e){}};
 function mkP(b){const c=Math.round(rr(-6,6)),p={name:b[0],cc:b[1],age:b[2],rank:b[3],sex:b[4],sty:b[5],fav:b[6],cond:c};['sv','fh','bh','vo','sp','st','fo','me','ex'].forEach((k,i)=>p[k]=cl(b[7+i]+c,40,99));return p}
 function mk(A,B,su){return{P:[A,B],surf:su,stam:[100,100],rw:[0,0],g:[0,0],pt:[0,0],srv:R()<.5?0:1,side:0,rounds:[],fx:[],cd:{},n:0,evc:3,strk:[0,0],S:{ace:[0,0],df:[0,0],win:[0,0],pts:[0,0],rally:0},done:false,win:null,noEv:false}}
-/* ---------- 이벤트 20종: [이름, 설명, 가중치, 지속(포인트), 대상(c), 효과, 즉시효과] ---------- */
+/* ---------- 이벤트 70종: [이름, 설명, 가중치, 지속(포인트), 대상(c), 효과, 즉시효과] ---------- */
 const EVT=[
 ['에이스 폭격','서브 성공률이 크게 상승!',8,6,c=>c.rnd,{sv:.12,ace:.12}],
 ['더블폴트 연속','서브 실수 확률 증가!',7,5,c=>c.rnd,{dfp:.18,sv:-.05}],
@@ -1897,11 +1897,67 @@ const EVT=[
 ['역전의 서막','뒤진 선수의 승리 확률 상승!',5,8,c=>c.trG,{pb:.08,fo:.15}],
 ['역대급 대이변','열세 선수에게 큰 승리 보너스!',2,10,c=>c.und,{pb:.14,sv:.1,at:.1}]];
 const GOOD=[1,0,1,0,1,1,0,1,0,1,1,1,0,1,0,0,0,0,1,1];
+
+const EXTRA_TENNIS_EVENTS=[
+['와이드 서브 각도','바깥쪽으로 휘어지는 서브가 상대를 코트 밖으로 밀어냅니다!',7,4,c=>c.srv,{sv:.085,ace:.035},null,true],
+['킥서브 바운드','높게 튀어 오르는 서브로 리턴 타이밍을 흔듭니다!',6,4,c=>c.srv,{sv:.065,dfp:-.025},null,true],
+['슬라이스 서브','옆으로 미끄러지는 서브가 코너를 파고듭니다!',6,4,c=>c.srv,{sv:.055,ac:.035},null,true],
+['서브 앤 발리 러시','서브 직후 네트로 쇄도합니다!',6,3,c=>c.srv,{vo:.18,at:.035},null,true],
+['세컨드 서브 안정화','무리하지 않는 서브 루틴으로 더블폴트를 줄입니다!',7,5,c=>c.srv,{sv:-.015,dfp:-.12,fo:.04},null,true],
+['퍼스트 서브 올인','강력한 첫 서브를 노리지만 실수 위험도 커집니다!',5,3,c=>c.srv,{sv:.12,dfp:.085},null,true],
+['리턴 스텝 전진','리턴 위치를 앞으로 당겨 주도권을 노립니다!',6,4,c=>1-c.srv,{at:.075,pb:.035},null,true],
+['리턴 에이스 찬스','상대의 서브 코스를 읽고 강하게 받아칩니다!',5,3,c=>1-c.srv,{at:.085,fo:.04},null,true],
+['백핸드 크로스 장악','깊은 백핸드 크로스로 랠리의 각도를 지배합니다!',6,4,c=>c.rnd,{at:.075,df:.035},null,true],
+['포핸드 인사이드아웃','포핸드로 코트 반대편을 찌릅니다!',6,4,c=>c.rnd,{at:.09,ac:.025},null,true],
+['다운더라인 승부수','직선 코스로 상대의 빈 공간을 노립니다!',5,3,c=>c.rnd,{at:.11,vr:.04},null,true],
+['탑스핀 폭격','묵직한 탑스핀으로 상대를 베이스라인 뒤로 밀어냅니다!',7,5,c=>c.rnd,{at:.08,df:.035},null,true],
+['슬라이스 수비','낮게 깔리는 슬라이스로 위기를 넘깁니다!',6,4,c=>c.rnd,{df:.085,fa:-.05},null,true],
+['깊은 볼 압박','베이스라인 끝에 떨어지는 볼이 상대를 압박합니다!',6,3,c=>c.rnd,{at:.085,pb:.035},null,true],
+['짧은 볼 응징','짧아진 공을 놓치지 않고 공격 기회로 만듭니다!',5,3,c=>c.rnd,{at:.09,vo:.04},null,true],
+['네트 대시','과감하게 네트 앞으로 전진합니다!',6,4,c=>c.rnd,{vo:.16,df:.025},null,true],
+['패싱샷 성공 기류','상대의 네트 플레이를 역으로 노립니다!',5,3,c=>c.rnd,{at:.07,pb:.07},null,true],
+['로브 카운터','높은 로브로 네트 앞 압박을 풀어냅니다!',5,3,c=>c.rnd,{df:.08,at:.035},null,true],
+['드롭샷 유인','짧은 드롭샷으로 상대의 위치를 무너뜨립니다!',5,3,c=>c.rnd,{vo:.11,at:.045},null,true],
+['앵글 샷 장악','코트 바깥으로 꺾이는 각도로 상대를 흔듭니다!',6,4,c=>c.rnd,{at:.09,ac:.035},null,true],
+['랠리 체력전','긴 랠리에서 체력 관리가 승부를 가릅니다!',6,5,c=>2,{fa:.12,vr:.12},(st,i)=>{st.stam[i]=Math.max(8,st.stam[i]-8)},false],
+['긴 랠리 집중력','긴 포인트에서도 흔들리지 않는 집중력을 발휘합니다!',5,4,c=>c.rnd,{fo:.12,df:.04},null,true],
+['강제 실책 유도','상대의 움직임을 계속 바꾸며 실수를 유도합니다!',6,3,c=>c.rnd,{at:.08,pb:.065},null,true],
+['언포스드 에러 경보','연속된 무리한 공격으로 실수가 늘어납니다!',5,3,c=>c.rnd,{at:-.055,ac:-.06,fo:-.045},null,false],
+['터치 감각 회복','섬세한 터치가 살아나며 샷의 안정감이 높아집니다!',5,4,c=>c.lowSt>=0?c.lowSt:c.rnd,{ac:.065,vo:.06},(st,i)=>{st.stam[i]=Math.min(100,st.stam[i]+5)},true],
+['코트 커버 확장','좌우 움직임이 빨라져 넓은 코트를 커버합니다!',6,4,c=>c.rnd,{df:.11,fa:-.06},null,true],
+['발놀림 폭발','첫 스텝이 빨라져 수비 범위가 넓어집니다!',6,4,c=>c.rnd,{df:.13,at:.025},null,true],
+['발목 부담','무리한 방향 전환으로 움직임이 둔해집니다!',4,3,c=>c.lowSt>=0?c.lowSt:c.rnd,{df:-.13,fa:.08},(st,i)=>{st.stam[i]=Math.max(8,st.stam[i]-7)},false],
+['미끄러운 코트','코트 표면이 미끄러워 양 선수의 타이밍이 흔들립니다!',4,3,c=>2,{ac:-.07,vr:.22},null,false],
+['바람 방향 변화','바람이 바뀌며 샷의 궤적을 예측하기 어려워집니다!',5,4,c=>2,{ac:-.045,vr:.2},null,false],
+['햇빛 눈부심','강한 빛이 한 선수의 집중을 방해합니다!',4,3,c=>c.rnd,{fo:-.12,ac:-.04},null,false],
+['관중 응원 폭발','관중의 함성이 선수에게 힘을 실어줍니다!',6,5,c=>c.rnd,{fo:.12,at:.045},(st,i)=>{st.stam[i]=Math.min(100,st.stam[i]+4)},true],
+['관중의 침묵','압박감 속에서 집중력이 흔들립니다!',4,3,c=>c.rnd,{fo:-.13,pb:-.035},null,false],
+['챌린지 집중 모드','라인 판정에 집중하며 다음 포인트를 준비합니다!',4,3,c=>c.rnd,{fo:.11,ac:.025},null,true],
+['라인 판정 논란','애매한 판정 이후 경기 흐름이 요동칩니다!',4,2,c=>2,{vr:.26,pb:.015},null,false],
+['타이브레이크 모드','한 포인트가 결정적인 순간, 승부 변수가 커집니다!',4,4,c=>c.dec?2:-1,{fo:.12,vr:.18},null,true],
+['브레이크 포인트 위기','서브 게임을 지켜야 하는 압박이 커집니다!',5,3,c=>c.prs?c.srv:-1,{sv:.055,fo:.09,pb:.035},null,true],
+['브레이크 포인트 기회','상대 서브를 무너뜨릴 절호의 기회입니다!',5,3,c=>c.prs?1-c.srv:-1,{at:.08,pb:.085},null,true],
+['세트 포인트 집중','마지막 한 점을 향해 집중력이 최고조에 달합니다!',4,2,c=>c.prs?c.rnd:-1,{fo:.16,ac:.035},null,true],
+['매치 포인트 압박','승부를 끝낼 수도 있는 순간, 심리전이 격해집니다!',4,2,c=>c.prs?c.rnd:-1,{fo:.11,vr:.13},null,true],
+['챔피언의 루틴','자신만의 루틴으로 흔들림을 빠르게 지웁니다!',5,4,c=>c.rnd,{fo:.14,df:.04},null,true],
+['흔들리는 루틴','리듬이 끊기며 다음 샷의 안정감이 떨어집니다!',5,3,c=>c.rnd,{fo:-.11,ac:-.045},null,false],
+['연속 득점 상승세','연속 득점의 기세가 자신감으로 이어집니다!',6,4,c=>c.trP>=0?c.trP:c.rnd,{pb:.08,fo:.075},null,true],
+['연속 실점 반격','밀리는 흐름을 끊기 위해 공격적으로 전환합니다!',6,4,c=>c.trP>=0?1-c.trP:c.rnd,{at:.085,pb:.055},null,true],
+['체력 회복 타임','짧은 회복으로 다리에 힘이 돌아옵니다!',5,2,c=>c.lowSt>=0?c.lowSt:c.rnd,{},(st,i)=>{st.stam[i]=Math.min(100,st.stam[i]+13)},true],
+['근육 경련','다리에 경련이 오며 움직임과 체력이 흔들립니다!',3,2,c=>c.lowSt>=0?c.lowSt:c.rnd,{df:-.15,fa:.13},(st,i)=>{st.stam[i]=Math.max(8,st.stam[i]-12)},false],
+['라켓 스트링 적응','스트링 감각을 맞추며 컨트롤이 좋아집니다!',5,4,c=>c.rnd,{ac:.07,at:.035},null,true],
+['새 공 교체','새 공의 탄성이 살아나며 서브와 공격이 빨라집니다!',5,3,c=>2,{sv:.04,at:.04,vr:.08},null,true],
+['코트 표면 적응','바운드에 적응해 실수가 줄어듭니다!',6,5,c=>c.rnd,{ac:.065,df:.055},null,true],
+['기적의 리턴 게임','불리한 상황에서 강력한 리턴으로 흐름을 바꿉니다!',3,2,c=>c.trP>=0?1-c.trP:c.und,{pb:.16,at:.1,fo:.08},null,true]
+];
+EVT.push(...EXTRA_TENNIS_EVENTS);
+GOOD.push(...EXTRA_TENNIS_EVENTS.map(e=>!!e[7]));
+
 function mods(st,i){const m={sv:0,at:0,vo:0,df:0,ac:0,fo:0,fa:0,dfp:0,ace:0,vr:0,pb:0};st.fx.forEach(f=>{if(f.who===i||f.who===2)for(const k in f.m)m[k]+=f.m[k]});return m}
 function eff(st,i){const p=st.P[i],m=mods(st,i),su=st.surf,b=STB[p.sty][su]+(p.fav===su?3:0),fa=.8+.2*st.stam[i]/100,ac=1+m.ac;
 return{sv:(p.sv+b*.5)*(su=='clay'?.95:su=='grass'?1.05:1)*(1+m.sv)*ac*(.9+.1*fa),gr:((p.fh+p.bh)/2+b)*(1+m.at)*ac*fa*(su=='grass'?.97:1),vo:p.vo*(1+m.vo)*(su=='grass'?1.05:1)*fa,mv:p.sp*(1+m.df)*fa*(su=='clay'?1.03:1),rt:(p.bh+p.fo)/2*(1+m.df*.5)*ac,cl:(p.fo+p.me)/2*(1+m.fo)}}
 function ctxOf(st){const[a,b]=st.pt,[ga,gb]=st.g,o=[ovr(st.P[0]),ovr(st.P[1])],li=st.stam[0]<=st.stam[1]?0:1,trG=ga==gb?-1:ga<gb?0:1,trP=Math.abs(a-b)<2?-1:a<b?0:1,fav=o[0]>=o[1]?0:1;
-return{rnd:R()<.5?0:1,lowSt:st.stam[li]<78?li:-1,trP,trG,und:Math.abs(o[0]-o[1])>=5&&(trG==1-fav||st.rw[fav]>st.rw[1-fav])?1-fav:-1,prs:Math.max(a,b)>=3,dec:st.rw[0]==1&&st.rw[1]==1}}
+return{rnd:R()<.5?0:1,srv:st.srv,lowSt:st.stam[li]<78?li:-1,trP,trG,und:Math.abs(o[0]-o[1])>=5&&(trG==1-fav||st.rw[fav]>st.rw[1-fav])?1-fav:-1,prs:Math.max(a,b)>=3,dec:st.rw[0]==1&&st.rw[1]==1}}
 function tryEvent(st){if(st.noEv)return null;if(--st.evc>0)return null;st.evc=3+Math.floor(R()*4);if(R()<.2)return null;const c=ctxOf(st),ws=EVT.map((e,k)=>{if((st.cd[k]??-99)>st.n-10)return 0;return e[4](c)<0?0:e[2]}),t=ws.reduce((a,b)=>a+b,0);if(t<=0)return null;
 let r=R()*t,k=0;for(;k<ws.length;k++){if((r-=ws[k])<0)break}if(k>=ws.length)return null;const e=EVT[k],who=e[4](c);st.cd[k]=st.n;st.fx.push({who,left:e[3],m:e[5]});if(e[6]&&who!==2)e[6](st,who);return{i:k,name:e[0],desc:e[1],who,good:GOOD[k]}}
 function label(st,w,n){const p=st.P[w],net=p.sty=='sv'?1.6:p.sty=='atk'?.9:.5,L=[['포핸드 위너',p.fh],['백핸드 위너',p.bh*.9],['크로스 대각선 위너',(p.fh+p.bh)/2*.8],['다운더라인 위너',(p.fh+p.bh)/2*.7],['환상적인 발리',p.vo*net*.6],['완벽한 드롭샷',p.sp*.35],['슈퍼 로브',p.sp*.3]];if(n<=3)L.push(['슈퍼 리턴',p.bh*.9]);return wr(L)}
