@@ -1928,7 +1928,7 @@ $('pT').onclick=()=>ask('타이틀로 돌아갈까요? 진행 중인 경기'+(TN
 <script>
 (function(){
  const cfg={apiKey:"AIzaSyBkxFgIgDHzEoafpzO9lIameLgpfjJbdP0",authDomain:"thundermulti-fdb48.firebaseapp.com",databaseURL:"https://thundermulti-fdb48-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"thundermulti-fdb48",storageBucket:"thundermulti-fdb48.firebasestorage.app",messagingSenderId:"993967338493",appId:"1:993967338493:web:0fa84971a3a235989e1f94"};
- let db=null,uid=null,roomRef=null,PARTS={},panel=null,doneShown=false,lastSync='';const BUILD='v1130e';const box=()=>document.getElementById('tmShare'),content=()=>document.getElementById('tmShareContent');
+ let db=null,uid=null,roomRef=null,PARTS={},panel=null,doneShown=false,lastSync='';const BUILD='v1130f';const box=()=>document.getElementById('tmShare'),content=()=>document.getElementById('tmShareContent');
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const arr=x=>Array.isArray(x)?x:Object.values(x||{});
  const fbErr=e=>{const c=(e&&e.code)||'',m=(e&&e.message)||String(e);if(c==='auth/operation-not-allowed')return'Firebase 콘솔 > Authentication > 로그인 방법에서 "익명"을 사용 설정해 주세요.';if(c==='auth/unauthorized-domain')return'Firebase 콘솔 > Authentication > 설정 > 승인된 도메인에 이 사이트 주소(예: 아이디.github.io)를 추가해 주세요.';if(c==='PERMISSION_DENIED'||/PERMISSION_DENIED|permission_denied/.test(m))return'Realtime Database 규칙이 읽기/쓰기를 막고 있어요. database.rules.json 내용을 적용해 주세요.';if(c==='auth/network-request-failed')return'네트워크 연결을 확인해 주세요.';return c?'Firebase 오류: '+c+' · '+m:m};
