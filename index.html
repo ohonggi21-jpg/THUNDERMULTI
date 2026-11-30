@@ -1554,6 +1554,16 @@ function rtcFrameStart(ref){
   rtcFrameTimer=setInterval(sendFrame,700);
  }catch(e){console.warn('THUNDER 대체 화면 송출 시작 실패',e)}
 }
+function rtcVideoHasPicture(video){
+ if(!video||video.readyState<2||video.videoWidth<2||video.paused)return false;
+ try{
+  const probe=document.createElement('canvas');probe.width=12;probe.height=8;
+  const ctx=probe.getContext('2d',{willReadFrequently:true});ctx.drawImage(video,0,0,12,8);
+  const data=ctx.getImageData(0,0,12,8).data;let lit=0;
+  for(let i=0;i<data.length;i+=4)if(data[i]+data[i+1]+data[i+2]>65)lit++;
+  return lit>=4;
+ }catch(e){return false}
+}
 function rtcFrameWatch(ref,imgId,statusId){
  const node=ref.child('liveFrame');
  const callback=snap=>{
@@ -1561,7 +1571,8 @@ function rtcFrameWatch(ref,imgId,statusId){
   if(!frame||!frame.image){rtcSetStatus(statusId,'방장의 경기 화면을 기다리고 있어요…');return}
   if(img){
    if(img.dataset.seq!==String(frame.seq)){img.src=frame.image;img.dataset.seq=String(frame.seq)}
-   const videoIsLive=!!(video&&video.readyState>=2&&video.videoWidth>0&&!video.paused);
+   const videoIsLive=rtcVideoHasPicture(video);
+   if(video)video.style.display=videoIsLive?'block':'none';
    img.style.display=videoIsLive?'none':'block';
    if(!videoIsLive)rtcSetStatus(statusId,'📡 실시간 경기 화면 중계 중 · 자동 호환 모드');
   }
@@ -1596,7 +1607,7 @@ function rtcViewerConnect(roomRefNode,videoId,statusId){
  const tryPlay=async()=>{
   const v=document.getElementById(videoId);if(!v||!v.srcObject)return;
   v.muted=true;v.playsInline=true;
-  try{await v.play();if(v.videoWidth){v.style.display='block';const frame=document.getElementById(videoId.replace('Video','Frame'));if(frame)frame.style.display='none'}rtcSetStatus(statusId,v.videoWidth?'🔴 방장 경기 화면 실시간 중계 중':'영상 연결됨 · 첫 화면을 기다리는 중…')}
+  try{await v.play();const hasPicture=rtcVideoHasPicture(v);if(hasPicture){v.style.display='block';const frame=document.getElementById(videoId.replace('Video','Frame'));if(frame)frame.style.display='none'}rtcSetStatus(statusId,hasPicture?'🔴 방장 경기 화면 실시간 중계 중':'영상 연결됨 · 첫 화면을 기다리는 중…')}
   catch(e){rtcSetStatus(statusId,'영상 연결됨 · 아래 [영상 재생]을 눌러 주세요')}
  };
  peer.ontrack=e=>{
@@ -1605,7 +1616,7 @@ function rtcViewerConnect(roomRefNode,videoId,statusId){
   e.track.onunmute=()=>{rtcSetStatus(statusId,'영상 프레임 수신 중…');tryPlay()};
   v.onloadedmetadata=()=>tryPlay();
   v.onloadeddata=()=>{if(v.videoWidth>0)rtcSetStatus(statusId,'🔴 방장 경기 화면 실시간 중계 중')};
-  v.onplaying=()=>{v.style.display='block';const frame=document.getElementById(videoId.replace('Video','Frame'));if(frame)frame.style.display='none';rtcSetStatus(statusId,'🔴 방장 경기 화면 실시간 중계 중')};
+  v.onplaying=()=>rtcSetStatus(statusId,'영상 재생 확인 중…');
   v.onerror=()=>{v.style.display='none';const frame=document.getElementById(videoId.replace('Video','Frame'));if(frame)frame.style.display='block';rtcSetStatus(statusId,'대체 화면으로 중계 중…')};
   tryPlay();
  };
