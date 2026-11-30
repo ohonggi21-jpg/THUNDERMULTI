@@ -1621,11 +1621,29 @@ A.drawSkip=()=>{
  t.parts.forEach((_,i)=>revealTournamentDrawSlot(t,i,false));finishTournamentDraw(t);
 };
 A.pick=k=>{
- const t=TN,gs=SP[k].gs;t.sp=k;t.parts=shuf(pool(k));if(k==='tennis')t.parts=t.parts.slice(0,8);
+ const t=TN,gs=SP[k].gs;
+ t.sp=k;t.parts=shuf(pool(k));if(k==='tennis')t.parts=t.parts.slice(0,8);
  t.G=[0,1,2,3].map(i=>t.parts.slice(i*gs,i*gs+gs));
  t.pred={q:[null,null,null,null],s:[null,null],f:null};t.mvpPred=null;t.mvpPreds=[null,null];
  t.skipped=0;t.lvl={};t.rec={};t.qw=[];t.sw=[];t.champ=null;t.stage='Q';t.i=0;t.locked=0;
- showTournamentDraw(t);sfx('big');flash=.6;
+ const showGroups=()=>{
+  scr('<div class="tnh">'+SP[k].ic+' '+SP[k].nm+' 참가자 추첨</div>'+
+   '<div class="tag">추첨 완료! 총 '+t.parts.length+(k==='football'?'팀':'명')+' · 4'+unit()+' 편성</div>'+
+   '<div class="gr">'+t.G.map((l,g)=>'<div class="gc"><h4>'+'ABCD'[g]+unit()+'</h4>'+
+    l.map((p,i)=>chip(p,'adv','disabled',(g*gs+i)*.08)).join('')+'</div>').join('')+'</div>'+
+   '<div class="b2"><button class="btn" type="button" data-a="pred">📊 승부 예측하기</button>'+
+   '<button class="btn s" type="button" data-a="skip">⏭️ 승부예측 건너뛰고 시작</button></div>');
+  sfx('big');flash=.6;
+ };
+ const drawItems=t.parts.map(p=>({name:p.name,col:p.col,meta:tournamentDrawMeta(t,p)}));
+ if(typeof window.TM_runDrawBall==='function'){
+  window.TM_runDrawBall(drawItems,{
+   title:SP[k].nm+' 월드 챔피언십 추첨',
+   subtitle:k==='football'?'8개 팀을 한 팀씩 추첨해 4개 8강 대진을 준비합니다.':
+    k==='tennis'?'8명의 선수를 한 명씩 추첨해 4개 대진을 준비합니다.':
+    '참가자 '+t.parts.length+'명을 한 명씩 중복 없이 추첨해 4개 '+unit()+'에 배정합니다.'
+  },showGroups);
+ }else showGroups();
 };
 const fix=()=>{const p=TN.pred,q=p.q;p.s[0]=[q[0],q[1]].includes(p.s[0])?p.s[0]:null;p.s[1]=[q[2],q[3]].includes(p.s[1])?p.s[1]:null;if(![p.s[0],p.s[1]].includes(p.f))p.f=null};
 A.pred=keep=>{const t=TN,p=t.pred,q=p.q,s=p.s;let h=`<div class="tnh">📊 승부 예측</div><div class="tag">조별 우승 → 4강 → 결승 우승자를 차례로 선택 (확정 후 수정 불가 · 방장은 예측 안 해도 시작할 수 있어요)</div><div class="gr">${t.G.map((l,g)=>`<div class="gc"><h4>${'ABCD'[g]}${unit()} 우승 예상</h4>${l.map(x=>chip(x,q[g]==x.name?'sel':'',`data-a="pq" data-v="${g}|${x.name}"`)).join('')}</div>`).join('')}`;
