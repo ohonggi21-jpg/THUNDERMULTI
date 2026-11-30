@@ -2108,7 +2108,7 @@ function bootInfo(h){const b=document.getElementById('tmBoot');if(b)b.innerHTML=
      h+=`<button id="tmCheerNow">📣 응원 보내기</button><button id="tmLiveClose">관전 나가기</button><p class="tmMuted">경기 진행 정보는 Firebase를 통해 실시간 공유돼요. 응원은 경기 능력치에 영향을 주지 않아요.</p></div>`;
      show(h);document.getElementById('tmCheerNow').onclick=()=>{cf.push({nick:p.nick,at:Date.now()}).catch(e=>alert(fbErr(e)));sfx('click')};document.getElementById('tmStartPlayback').onclick=()=>{const v=document.getElementById('tmSpectatorVideo');if(v){v.muted=true;v.play().then(()=>rtcSetStatus('tmStreamStatus','🔴 방장 경기 화면 재생 중')).catch(()=>rtcSetStatus('tmStreamStatus','브라우저에서 영상 재생을 허용해 주세요'))}};document.getElementById('tmRetryVideo').onclick=()=>{rtcSetStatus('tmStreamStatus','영상 연결을 새로 시작하고 있어요…');rtcViewerConnect(ref,'tmSpectatorVideo','tmStreamStatus')};document.getElementById('tmLiveClose').onclick=()=>{closed=true;off();rtcViewerStop();rtcFrameWatchStop();close();};
    };
-   const cb=s=>draw(s.val());rf.on('value',cb);off=()=>rf.off('value',cb);draw(room.live||null);
+   const cb=s=>draw(s.val());rf.on('value',cb);off=()=>rf.off('value',cb);liveOff=off;draw(room.live||null);
    // 관전자별 WebRTC 수신 연결
    rtcFrameWatch(ref,'tmSpectatorFrame','tmStreamStatus');
    rtcViewerConnect(ref,'tmSpectatorVideo','tmStreamStatus');
