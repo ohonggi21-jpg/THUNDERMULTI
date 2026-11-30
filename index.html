@@ -1514,24 +1514,145 @@ $('pT').onclick=()=>ask('타이틀로 돌아갈까요? 진행 중인 경기'+(TN
  const keep=f=>{const y=box().scrollTop;f();box().scrollTop=y};
  let ended=false,liveOff=()=>{};
  // WebRTC 화면 송출: Firebase는 연결 신호만 전달하고 실제 게임 화면은 P2P 영상으로 보냅니다.
- const RTC_CFG={iceServers:[{urls:'stun:stun.l.google.com:19302'}]};let rtcHostStream=null,rtcHostRef=null,rtcHostAdded=null,rtcHostRemoved=null;const rtcHostPeers=new Map();let rtcViewerPeer=null,rtcViewerRef=null,rtcViewerCallbacks=[];
- const rtcSetStatus=(id,msg)=>{const e=document.getElementById(id);if(e)e.textContent=msg};
- function rtcHostStop(){try{if(rtcHostRef&&rtcHostAdded)rtcHostRef.child('viewers').off('child_added',rtcHostAdded);if(rtcHostRef&&rtcHostRemoved)rtcHostRef.child('viewers').off('child_removed',rtcHostRemoved)}catch(e){}rtcHostPeers.forEach(v=>{v.offs.forEach(f=>{try{f()}catch(e){}});try{v.peer.close();v.viewerRef.remove()}catch(e){}});rtcHostPeers.clear();rtcHostAdded=rtcHostRemoved=null;rtcHostRef=null;if(rtcHostStream){rtcHostStream.getTracks().forEach(t=>t.stop());rtcHostStream=null}}
- function rtcViewerStop(){rtcViewerCallbacks.forEach(f=>{try{f()}catch(e){}});rtcViewerCallbacks=[];try{if(rtcViewerPeer)rtcViewerPeer.close();if(rtcViewerRef)rtcViewerRef.remove()}catch(e){}rtcViewerPeer=null;rtcViewerRef=null}
- function rtcViewerConnect(roomRefNode,videoId,statusId){rtcViewerStop();if(typeof RTCPeerConnection==='undefined'){rtcSetStatus(statusId,'이 브라우저는 실시간 영상 재생을 지원하지 않습니다.');return}const viewerRef=roomRefNode.child('viewers').push();rtcViewerRef=viewerRef;const peer=new RTCPeerConnection(RTC_CFG);rtcViewerPeer=peer;peer.addTransceiver('video',{direction:'recvonly'});let remoteReady=false,queued=[];peer.ontrack=e=>{const video=document.getElementById(videoId);if(!video)return;video.srcObject=e.streams[0]||new MediaStream([e.track]);video.play().then(()=>rtcSetStatus(statusId,'🔴 방장 경기 화면 실시간 중계 중')).catch(()=>rtcSetStatus(statusId,'화면이 연결됐어요. 재생 버튼을 눌러 주세요.'))};peer.onicecandidate=e=>{if(e.candidate)viewerRef.child('viewerCandidates').push(e.candidate.toJSON()).catch(()=>{})};peer.onconnectionstatechange=()=>{const map={new:'방장의 경기 화면을 연결하고 있어요…',checking:'영상 연결 확인 중…',connected:'🔴 방장 경기 화면 실시간 중계 중',disconnected:'연결이 잠시 끊겼어요. 다시 연결 중…',failed:'영상 연결 실패. QR을 다시 열어 주세요. 일부 네트워크에서는 P2P 영상 연결이 제한될 수 있어요.',closed:'관전 연결이 종료됐어요.'};rtcSetStatus(statusId,map[peer.connectionState]||'영상 연결 중…')};const answerCb=async snap=>{const a=snap.val();if(!a||!a.sdp||remoteReady)return;try{await peer.setRemoteDescription(new RTCSessionDescription(a));remoteReady=true;for(const c of queued)await peer.addIceCandidate(c).catch(()=>{});queued=[]}catch(e){rtcSetStatus(statusId,'영상 응답을 처리하지 못했어요. QR을 다시 열어 주세요.')}};const hc=viewerRef.child('hostCandidates'),hcCb=snap=>{const c=snap.val();if(!c)return;if(remoteReady)peer.addIceCandidate(c).catch(()=>{});else queued.push(c)};viewerRef.child('answer').on('value',answerCb);hc.on('child_added',hcCb);rtcViewerCallbacks.push(()=>viewerRef.child('answer').off('value',answerCb),()=>hc.off('child_added',hcCb));(async()=>{try{await viewerRef.set({uid,nick:getProfile().nick||'관전자',createdAt:Date.now()});const offer=await peer.createOffer();await peer.setLocalDescription(offer);await viewerRef.child('offer').set({type:peer.localDescription.type,sdp:peer.localDescription.sdp})}catch(e){rtcSetStatus(statusId,'영상 연결을 시작하지 못했어요. 브라우저 업데이트 후 다시 시도해 주세요.');console.warn('THUNDER 관전자 연결 실패',e)}})()}
- function rtcHostStart(ref){rtcHostStop();const canvas=document.getElementById('cv');if(!canvas||!canvas.captureStream||typeof RTCPeerConnection==='undefined'){ref.child('streamStatus').set({ok:false,message:'이 브라우저는 실시간 화면 송출을 지원하지 않습니다.'}).catch(()=>{});return}
-  try{rtcHostStream=canvas.captureStream(18);rtcHostRef=ref;const viewers=ref.child('viewers');rtcHostAdded=snap=>{if(!snap.key||rtcHostPeers.has(snap.key))return;const viewerRef=viewers.child(snap.key);const offerCb=offerSnap=>{const offer=offerSnap.val();if(!offer||!offer.sdp||rtcHostPeers.has(snap.key))return;viewerRef.child('offer').off('value',offerCb);const peer=new RTCPeerConnection(RTC_CFG),entry={peer,viewerRef,offs:[]};rtcHostPeers.set(snap.key,entry);let remoteReady=false,queued=[];rtcHostStream.getTracks().forEach(track=>peer.addTrack(track,rtcHostStream));peer.onicecandidate=e=>{if(e.candidate)viewerRef.child('hostCandidates').push(e.candidate.toJSON()).catch(()=>{})};const vc=viewerRef.child('viewerCandidates'),vcc=x=>{const c=x.val();if(!c)return;if(remoteReady)peer.addIceCandidate(c).catch(()=>{});else queued.push(c)};vc.on('child_added',vcc);entry.offs.push(()=>vc.off('child_added',vcc));peer.onconnectionstatechange=()=>{viewerRef.child('status').set(peer.connectionState).catch(()=>{})};(async()=>{try{await peer.setRemoteDescription(new RTCSessionDescription(offer));remoteReady=true;for(const c of queued)await peer.addIceCandidate(c).catch(()=>{});queued=[];const answer=await peer.createAnswer();await peer.setLocalDescription(answer);await viewerRef.child('answer').set({type:peer.localDescription.type,sdp:peer.localDescription.sdp});viewerRef.child('status').set('connecting').catch(()=>{})}catch(e){viewerRef.child('status').set('failed').catch(()=>{});console.warn('THUNDER 화면 송출 연결 실패',e)}})()};viewerRef.child('offer').on('value',offerCb)};rtcHostRemoved=snap=>{const entry=rtcHostPeers.get(snap.key);if(!entry)return;entry.offs.forEach(f=>{try{f()}catch(e){}});entry.peer.close();rtcHostPeers.delete(snap.key)};viewers.on('child_added',rtcHostAdded);viewers.on('child_removed',rtcHostRemoved);ref.child('streamStatus').set({ok:true,message:'실시간 화면 송출 준비 완료'}).catch(()=>{})
-  }catch(e){ref.child('streamStatus').set({ok:false,message:'화면 송출을 시작하지 못했습니다.'}).catch(()=>{});console.warn('THUNDER 화면 캡처 실패',e)}}
- function bootInfo(h){const b=document.getElementById('tmBoot');if(b)b.innerHTML=h}
+ const RTC_CFG={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}],iceCandidatePoolSize:6,bundlePolicy:'max-bundle'};
+let rtcHostStream=null,rtcHostRef=null,rtcHostAdded=null,rtcHostRemoved=null,rtcCaptureCanvas=null,rtcCaptureTimer=0;
+const rtcHostPeers=new Map();let rtcViewerPeer=null,rtcViewerRef=null,rtcViewerCallbacks=[];
+const rtcSetStatus=(id,msg)=>{const e=document.getElementById(id);if(e)e.textContent=msg};
+function rtcHostStop(){
+ if(rtcCaptureTimer){clearInterval(rtcCaptureTimer);rtcCaptureTimer=0}
+ try{if(rtcHostRef&&rtcHostAdded)rtcHostRef.child('viewers').off('child_added',rtcHostAdded);if(rtcHostRef&&rtcHostRemoved)rtcHostRef.child('viewers').off('child_removed',rtcHostRemoved)}catch(e){}
+ rtcHostPeers.forEach(v=>{v.offs.forEach(f=>{try{f()}catch(e){}});try{v.peer.close();v.viewerRef.remove()}catch(e){}});
+ rtcHostPeers.clear();rtcHostAdded=rtcHostRemoved=null;rtcHostRef=null;
+ if(rtcHostStream){rtcHostStream.getTracks().forEach(t=>t.stop());rtcHostStream=null}
+ if(rtcCaptureCanvas&&rtcCaptureCanvas.parentNode)rtcCaptureCanvas.parentNode.removeChild(rtcCaptureCanvas);
+ rtcCaptureCanvas=null;
+}
+function rtcViewerStop(){
+ rtcViewerCallbacks.forEach(f=>{try{f()}catch(e){}});
+ rtcViewerCallbacks=[];
+ try{if(rtcViewerPeer)rtcViewerPeer.close();if(rtcViewerRef)rtcViewerRef.remove()}catch(e){}
+ rtcViewerPeer=null;rtcViewerRef=null;
+}
+function rtcViewerConnect(roomRefNode,videoId,statusId){
+ rtcViewerStop();
+ if(typeof RTCPeerConnection==='undefined'){rtcSetStatus(statusId,'이 브라우저는 실시간 영상 재생을 지원하지 않습니다.');return}
+ const video=document.getElementById(videoId);
+ if(video){video.muted=true;video.defaultMuted=true;video.autoplay=true;video.playsInline=true;video.setAttribute('playsinline','');video.setAttribute('webkit-playsinline','')}
+ const viewerRef=roomRefNode.child('viewers').push();rtcViewerRef=viewerRef;
+ const peer=new RTCPeerConnection(RTC_CFG);rtcViewerPeer=peer;peer.addTransceiver('video',{direction:'recvonly'});
+ let remoteReady=false,queued=[],gotTrack=false;
+ const tryPlay=async()=>{
+  const v=document.getElementById(videoId);if(!v||!v.srcObject)return;
+  v.muted=true;v.playsInline=true;
+  try{await v.play();rtcSetStatus(statusId,v.videoWidth?'🔴 방장 경기 화면 실시간 중계 중':'영상 연결됨 · 첫 화면을 기다리는 중…')}
+  catch(e){rtcSetStatus(statusId,'영상 연결됨 · 아래 [영상 재생]을 눌러 주세요')}
+ };
+ peer.ontrack=e=>{
+  const v=document.getElementById(videoId);if(!v)return;
+  gotTrack=true;v.srcObject=e.streams&&e.streams[0]?e.streams[0]:new MediaStream([e.track]);
+  e.track.onunmute=()=>{rtcSetStatus(statusId,'영상 프레임 수신 중…');tryPlay()};
+  v.onloadedmetadata=()=>tryPlay();
+  v.onloadeddata=()=>{if(v.videoWidth>0)rtcSetStatus(statusId,'🔴 방장 경기 화면 실시간 중계 중')};
+  v.onplaying=()=>rtcSetStatus(statusId,'🔴 방장 경기 화면 실시간 중계 중');
+  tryPlay();
+ };
+ peer.onicecandidate=e=>{if(e.candidate)viewerRef.child('viewerCandidates').push(e.candidate.toJSON()).catch(()=>{})};
+ peer.onconnectionstatechange=()=>{
+  const map={new:'방장의 경기 화면을 연결하고 있어요…',connecting:'영상 연결 협상 중…',connected:gotTrack?'영상 연결 완료 · 화면 수신 중…':'영상 연결 완료 · 화면 트랙 대기 중…',disconnected:'연결이 잠시 끊겼어요. 재접속을 시도해 주세요.',failed:'영상 연결 실패 · [다시 연결]을 눌러 주세요.',closed:'관전 연결이 종료됐어요.'};
+  rtcSetStatus(statusId,map[peer.connectionState]||'영상 연결 중…');
+ };
+ peer.oniceconnectionstatechange=()=>{if(peer.iceConnectionState==='failed')rtcSetStatus(statusId,'네트워크 연결 실패 · [다시 연결]을 눌러 주세요')};
+ const answerCb=async snap=>{
+  const answer=snap.val();if(!answer||!answer.sdp||remoteReady)return;
+  try{await peer.setRemoteDescription(new RTCSessionDescription(answer));remoteReady=true;for(const candidate of queued)await peer.addIceCandidate(candidate).catch(()=>{});queued=[]}
+  catch(e){rtcSetStatus(statusId,'영상 응답을 처리하지 못했어요. 다시 연결해 주세요')}
+ };
+ const hostCandidates=viewerRef.child('hostCandidates'),hostCandidateCb=snap=>{
+  const candidate=snap.val();if(!candidate)return;
+  if(remoteReady)peer.addIceCandidate(candidate).catch(()=>{});else queued.push(candidate);
+ };
+ viewerRef.child('answer').on('value',answerCb);hostCandidates.on('child_added',hostCandidateCb);
+ rtcViewerCallbacks.push(()=>viewerRef.child('answer').off('value',answerCb),()=>hostCandidates.off('child_added',hostCandidateCb));
+ (async()=>{
+  try{await viewerRef.set({uid,nick:getProfile().nick||'관전자',createdAt:Date.now(),client:'viewer-v2'});
+   const offer=await peer.createOffer();await peer.setLocalDescription(offer);
+   await viewerRef.child('offer').set({type:peer.localDescription.type,sdp:peer.localDescription.sdp});
+  }catch(e){rtcSetStatus(statusId,'영상 연결 요청을 보내지 못했어요. [다시 연결]을 눌러 주세요');console.warn('THUNDER 관전자 연결 실패',e)}
+ })();
+}
+function rtcHostStart(ref){
+ rtcHostStop();
+ const source=document.getElementById('cv');
+ if(!source||!source.captureStream||typeof RTCPeerConnection==='undefined'){
+  ref.child('streamStatus').set({ok:false,message:'이 브라우저는 실시간 화면 송출을 지원하지 않습니다.'}).catch(()=>{});return
+ }
+ try{
+  const w=Math.max(2,Math.min(960,source.width||960)),h=Math.max(2,Math.round(w*(source.height||540)/(source.width||960)));
+  rtcCaptureCanvas=document.createElement('canvas');rtcCaptureCanvas.width=w;rtcCaptureCanvas.height=h;
+  rtcCaptureCanvas.setAttribute('aria-hidden','true');
+  rtcCaptureCanvas.style.cssText='position:fixed;left:-10000px;top:0;width:960px;height:540px;pointer-events:none;opacity:.01';
+  document.body.appendChild(rtcCaptureCanvas);
+  const streamCtx=rtcCaptureCanvas.getContext('2d',{alpha:false});
+  const paintFrame=()=>{if(!rtcCaptureCanvas||!source.width||!source.height)return;try{streamCtx.drawImage(source,0,0,w,h)}catch(e){}};
+  paintFrame();
+  // Safari/모바일에서 requestFrame 미지원이면 자동 15fps 캡처로 반드시 전환
+  let manualFrames=false,zeroStream=null;
+  try{zeroStream=rtcCaptureCanvas.captureStream(0);const t=zeroStream.getVideoTracks()[0];manualFrames=!!(t&&typeof t.requestFrame==='function');if(manualFrames)rtcHostStream=zeroStream;else zeroStream.getTracks().forEach(t=>t.stop())}catch(e){}
+  if(!manualFrames)rtcHostStream=rtcCaptureCanvas.captureStream(15);
+  const videoTrack=rtcHostStream.getVideoTracks()[0];
+  if(videoTrack){videoTrack.enabled=true;videoTrack.contentHint='motion'}
+  rtcCaptureTimer=setInterval(()=>{paintFrame();if(manualFrames&&videoTrack)try{videoTrack.requestFrame()}catch(e){}},1000/15);
+  rtcHostRef=ref;const viewers=ref.child('viewers');
+  rtcHostAdded=snap=>{
+   if(!snap.key||rtcHostPeers.has(snap.key))return;
+   const viewerRef=viewers.child(snap.key);
+   const offerCb=async offerSnap=>{
+    const offer=offerSnap.val();if(!offer||!offer.sdp||rtcHostPeers.has(snap.key))return;
+    viewerRef.child('offer').off('value',offerCb);
+    const peer=new RTCPeerConnection(RTC_CFG),entry={peer,viewerRef,offs:[]};rtcHostPeers.set(snap.key,entry);
+    let remoteReady=false,queued=[];
+    peer.onicecandidate=e=>{if(e.candidate)viewerRef.child('hostCandidates').push(e.candidate.toJSON()).catch(()=>{})};
+    const viewerCandidates=viewerRef.child('viewerCandidates'),viewerCandidateCb=x=>{
+     const candidate=x.val();if(!candidate)return;
+     if(remoteReady)peer.addIceCandidate(candidate).catch(()=>{});else queued.push(candidate);
+    };
+    viewerCandidates.on('child_added',viewerCandidateCb);entry.offs.push(()=>viewerCandidates.off('child_added',viewerCandidateCb));
+    peer.onconnectionstatechange=()=>viewerRef.child('status').set(peer.connectionState).catch(()=>{});
+    peer.oniceconnectionstatechange=()=>viewerRef.child('iceStatus').set(peer.iceConnectionState).catch(()=>{});
+    try{
+     await peer.setRemoteDescription(new RTCSessionDescription(offer));
+     const transceiver=peer.getTransceivers().find(t=>t.receiver&&t.receiver.track&&t.receiver.track.kind==='video');
+     let sender;
+     if(transceiver){transceiver.direction='sendonly';sender=transceiver.sender;await sender.replaceTrack(videoTrack)}
+     else sender=peer.addTrack(videoTrack,rtcHostStream);
+     try{const params=sender.getParameters();params.encodings=params.encodings&&params.encodings.length?params.encodings:[{}];params.encodings[0].maxBitrate=1200000;await sender.setParameters(params)}catch(e){}
+     remoteReady=true;for(const candidate of queued)await peer.addIceCandidate(candidate).catch(()=>{});queued=[];
+     const answer=await peer.createAnswer();await peer.setLocalDescription(answer);
+     await viewerRef.child('answer').set({type:peer.localDescription.type,sdp:peer.localDescription.sdp});
+     viewerRef.child('status').set('connecting').catch(()=>{});
+    }catch(e){viewerRef.child('status').set('failed').catch(()=>{});console.warn('THUNDER 화면 송출 연결 실패',e)}
+   };
+   viewerRef.child('offer').on('value',offerCb);
+  };
+  rtcHostRemoved=snap=>{const entry=rtcHostPeers.get(snap.key);if(!entry)return;entry.offs.forEach(f=>{try{f()}catch(e){}});entry.peer.close();rtcHostPeers.delete(snap.key)};
+  viewers.on('child_added',rtcHostAdded);viewers.on('child_removed',rtcHostRemoved);
+  ref.child('streamStatus').set({ok:true,message:'모바일 호환 캔버스 송출 준비 완료 · 15fps'}).catch(()=>{});
+ }catch(e){
+  if(rtcCaptureTimer){clearInterval(rtcCaptureTimer);rtcCaptureTimer=0}
+  ref.child('streamStatus').set({ok:false,message:'화면 송출을 시작하지 못했습니다.'}).catch(()=>{});
+  console.warn('THUNDER 화면 캡처 실패',e)
+ }
+}
+function bootInfo(h){const b=document.getElementById('tmBoot');if(b)b.innerHTML=h}
  function endProgram(){ended=true;try{liveOff()}catch(e){}rtcViewerStop();box().style.display='none';const f=document.getElementById('tmFab');if(f)f.remove();const b=document.getElementById('tmBoot');b.style.display='flex';b.innerHTML='<h2>✅ 예측이 모두 끝났어요</h2><p>수고했어요! 이 창은 닫아도 돼요.</p>';try{window.close()}catch(e){}}
  window.TM_end=endProgram;
  function watchSpectator(id,room,p){
    const ref=db.ref('tmRooms/'+id),rf=ref.child('matchState'),cf=ref.child('cheers');let current=null,closed=false,off=()=>{};
-   const draw=v=>{current=v||{status:'방장이 경기를 시작하기를 기다리는 중',names:(room.list||arr(room.groups).flat()).map(x=>x.name)};const names=arr(current.names),stats=arr(current.stats);const activeVideo=document.getElementById('tmSpectatorVideo');if(activeVideo){rtcSetStatus('tmLiveStatus',current.status||'경기 대기 중');const te=document.getElementById('tmLiveTime');if(te)te.textContent='경기 시간 '+Number(current.time||0).toFixed(1)+'초';const ee=document.getElementById('tmLiveEvent');if(ee)ee.textContent=current.event||'';const we=document.getElementById('tmLiveWinner');if(we)we.textContent=current.winner?'🏆 우승: '+current.winner:'';return}let h=`<div class="live-card"><h2>📺 ${esc(room.sportName)} 실시간 관전</h2><p>${esc(p.icon)} ${esc(p.nick)}님 환영해요!</p><div style="background:#02060c;border:1px solid #ffd75e88;border-radius:12px;padding:6px;margin:10px 0"><video id="tmSpectatorVideo" autoplay playsinline muted controls style="display:block;width:100%;max-height:58vh;min-height:180px;object-fit:contain;background:#000;border-radius:8px"></video><p id="tmStreamStatus" class="tmMuted">방장의 실제 경기 화면을 연결하고 있어요…</p></div><h3 id="tmLiveStatus">${esc(current.status||'경기 대기 중')}</h3><p id="tmLiveTime">경기 시간 ${Number(current.time||0).toFixed(1)}초</p>`;
+   const draw=v=>{current=v||{status:'방장이 경기를 시작하기를 기다리는 중',names:(room.list||arr(room.groups).flat()).map(x=>x.name)};const names=arr(current.names),stats=arr(current.stats);const activeVideo=document.getElementById('tmSpectatorVideo');if(activeVideo){rtcSetStatus('tmLiveStatus',current.status||'경기 대기 중');const te=document.getElementById('tmLiveTime');if(te)te.textContent='경기 시간 '+Number(current.time||0).toFixed(1)+'초';const ee=document.getElementById('tmLiveEvent');if(ee)ee.textContent=current.event||'';const we=document.getElementById('tmLiveWinner');if(we)we.textContent=current.winner?'🏆 우승: '+current.winner:'';return}let h=`<div class="live-card"><h2>📺 ${esc(room.sportName)} 실시간 관전</h2><p>${esc(p.icon)} ${esc(p.nick)}님 환영해요!</p><div style="background:#02060c;border:1px solid #ffd75e88;border-radius:12px;padding:6px;margin:10px 0"><video id="tmSpectatorVideo" autoplay playsinline webkit-playsinline muted controls style="display:block;width:100%;max-height:58vh;min-height:180px;object-fit:contain;background:#000;border-radius:8px"></video><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button id="tmStartPlayback" type="button">▶ 영상 재생</button><button id="tmRetryVideo" type="button">↻ 다시 연결</button></div><p id="tmStreamStatus" class="tmMuted">방장의 실제 경기 화면을 연결하고 있어요…</p></div><h3 id="tmLiveStatus">${esc(current.status||'경기 대기 중')}</h3><p id="tmLiveTime">경기 시간 ${Number(current.time||0).toFixed(1)}초</p>`;
      if(names.length)h+=`<div>${names.map((n,i)=>{const st=stats[i]||{};return `<div class="live-row"><b>${esc(n)}</b><span>${esc(st.label||'참가 중')}</span></div><div class="live-meter"><i style="width:${Math.max(0,Math.min(100,Number(st.progress)||0))}%"></i></div>`}).join('')}</div>`;
      if(current.event)h+=`<p id="tmLiveEvent" style="color:#ffd75e;font-weight:900">${esc(current.event)}</p>`;else h+='<p id="tmLiveEvent"></p>';h+='<h2 id="tmLiveWinner">'+(current.winner?'🏆 우승: '+esc(current.winner):'')+'</h2>';
      h+=`<button id="tmCheerNow">📣 응원 보내기</button><button id="tmLiveClose">관전 나가기</button><p class="tmMuted">경기 진행 정보는 Firebase를 통해 실시간 공유돼요. 응원은 경기 능력치에 영향을 주지 않아요.</p></div>`;
-     show(h);document.getElementById('tmCheerNow').onclick=()=>{cf.push({nick:p.nick,at:Date.now()}).catch(e=>alert(fbErr(e)));sfx('click')};document.getElementById('tmLiveClose').onclick=()=>{closed=true;off();rtcViewerStop();close();};
+     show(h);document.getElementById('tmCheerNow').onclick=()=>{cf.push({nick:p.nick,at:Date.now()}).catch(e=>alert(fbErr(e)));sfx('click')};document.getElementById('tmStartPlayback').onclick=()=>{const v=document.getElementById('tmSpectatorVideo');if(v){v.muted=true;v.play().then(()=>rtcSetStatus('tmStreamStatus','🔴 방장 경기 화면 재생 중')).catch(()=>rtcSetStatus('tmStreamStatus','브라우저에서 영상 재생을 허용해 주세요'))}};document.getElementById('tmRetryVideo').onclick=()=>{rtcSetStatus('tmStreamStatus','영상 연결을 새로 시작하고 있어요…');rtcViewerConnect(ref,'tmSpectatorVideo','tmStreamStatus')};document.getElementById('tmLiveClose').onclick=()=>{closed=true;off();rtcViewerStop();close();};
    };
    const cb=s=>draw(s.val());rf.on('value',cb);off=()=>rf.off('value',cb);draw(room.live||null);
    // 관전자별 WebRTC 수신 연결
@@ -1543,11 +1664,11 @@ $('pT').onclick=()=>ask('타이틀로 돌아갈까요? 진행 중인 경기'+(TN
  fab.onclick=()=>show(last);
  const row=(l,m,r)=>`<p class="tmRow"><b>${esc(l)}</b><br>내 예측 <b>${esc(m)}</b> → 실제 ${r?'<b>'+esc(r)+'</b>':'?'} ${!r?'⏳':r===m?'✅ 적중':'❌ 빗나감'}</p>`;
  const view=r=>{if(ended)return;r=r||{};const live=r.live||{},rows=arr(r.board),done=!!r.done,sc=scoreOf(pred.pick!=null?{pick:pred.pick}:{prediction:pred},live);
- let h=`<h2>${done?'🏆 최종 결과':'🎉 예측 제출 완료!'}</h2><p>${esc(p.icon)} ${esc(p.nick)}님 · 방장의 경기가 실시간으로 중계돼요.</p><div style="background:#02060c;border:1px solid #ffd75e88;border-radius:12px;padding:6px;margin:10px 0"><video id="tmPredictionVideo" autoplay playsinline muted controls style="display:block;width:100%;max-height:58vh;min-height:180px;object-fit:contain;background:#000;border-radius:8px"></video><p id="tmPredictionStreamStatus" class="tmMuted">방장의 실제 경기 화면을 연결하고 있어요…</p></div>`;
+ let h=`<h2>${done?'🏆 최종 결과':'🎉 예측 제출 완료!'}</h2><p>${esc(p.icon)} ${esc(p.nick)}님 · 방장의 경기가 실시간으로 중계돼요.</p><div style="background:#02060c;border:1px solid #ffd75e88;border-radius:12px;padding:6px;margin:10px 0"><video id="tmPredictionVideo" autoplay playsinline webkit-playsinline muted controls style="display:block;width:100%;max-height:58vh;min-height:180px;object-fit:contain;background:#000;border-radius:8px"></video><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button id="tmPredPlay" type="button">▶ 영상 재생</button><button id="tmPredRetry" type="button">↻ 다시 연결</button></div><p id="tmPredictionStreamStatus" class="tmMuted">방장의 실제 경기 화면을 연결하고 있어요…</p></div>`;
  if(pred.pick!=null)h+=row('우승',pred.pick,live.winner);else{const qw=live.qw||{},sw=live.sw||{};pred.q.forEach((n,i)=>{h+=row(`${'ABCD'[i]}${unit} 우승`,n,qw[i])});pred.s.forEach((n,i)=>{h+=row(`4강 ${i+1}경기 승자`,n,sw[i])});h+=row('🏆 월드 챔피언',pred.f,live.champ)}
  h+=`<h3>내 점수 ${sc.pts}점</h3><h3>🏅 ${done?'최종 랭킹':'모두의 점수'}</h3>${boardHtml(rows,uid,done)}${r.closed?'<p class="tmMuted">방장이 경기를 마쳤어요. 1분 뒤 자동으로 종료돼요.</p>':''}${done?'<button onclick="TM_end()">✅ 종료하기</button>':''}<button onclick="TM_close()">닫기</button>`;
  const oldVideo=document.getElementById('tmPredictionVideo'),oldStream=oldVideo&&oldVideo.srcObject;last=h;if(box().style.display!=='none'){keep(()=>show(h));const nv=document.getElementById('tmPredictionVideo');if(nv&&oldStream){nv.srcObject=oldStream;nv.play().catch(()=>{})}}if((done||r.closed)&&!shown){shown=true;show(h)}if(r.closed&&!cdT){cdT=setTimeout(endProgram,60000)}};
- view(null);const cb=x=>view(x.val()),rf=db.ref('tmRooms/'+id);rf.on('value',cb);liveOff=()=>rf.off('value',cb);rtcViewerConnect(rf,'tmPredictionVideo','tmPredictionStreamStatus')}
+ view(null);const cb=x=>view(x.val()),rf=db.ref('tmRooms/'+id);rf.on('value',cb);liveOff=()=>rf.off('value',cb);document.getElementById('tmPredPlay').onclick=()=>{const v=document.getElementById('tmPredictionVideo');if(v){v.muted=true;v.play().then(()=>rtcSetStatus('tmPredictionStreamStatus','🔴 방장 경기 화면 재생 중')).catch(()=>rtcSetStatus('tmPredictionStreamStatus','브라우저에서 영상 재생을 허용해 주세요'))}};document.getElementById('tmPredRetry').onclick=()=>{rtcSetStatus('tmPredictionStreamStatus','영상 연결을 새로 시작하고 있어요…');rtcViewerConnect(rf,'tmPredictionVideo','tmPredictionStreamStatus')};rtcViewerConnect(rf,'tmPredictionVideo','tmPredictionStreamStatus')}
  function renderPred(id,room,p){const q=[null,null,null,null],s=[null,null],f={v:null},G=arr(room.groups).map(arr),unit=room.sport==='horse'?'팀':'조';
  const by=n=>{for(const g of G)for(const x of g)if(x.name===n)return x;return{name:n,col:'#888',desc:''}};
  const draw=()=>{let h=`<h2>🏆 ${esc(room.sportName)} 월드 챔피언십 예측</h2><p>${esc(p.icon)} ${esc(p.nick)}님, 조별 우승 → 4강 → 결승 순서로 골라봐!</p>`;
