@@ -1214,7 +1214,7 @@ function beginPenalty(){
    cx.fillStyle='#fff';cx.beginPath();cx.arc(110,300,3,0,Math.PI*2);cx.arc(890,300,3,0,Math.PI*2);cx.fill();
   }
 function drawPlayer(p,project){
-   const dir=p.team===0?1:-1,pace=Math.min(1,Math.hypot(p.vx||0,p.vy||0)/150),depth=.79+p.y/600*.30,leg=Math.sin(p.runPhase)*(4.4+pace*5.5),kick=Math.max(0,Math.min(1,1-(p.kickT||0)/.48)),tackle=Math.max(0,Math.min(1,(p.tackleT||0)/.52)),celebrate=Math.max(0,Math.min(1,(p.celebrateT||0)/1.7)),kit=p.role==='골키퍼'?'#f0c64e':p.teamCol,pos=project(p.x,p.y);
+   const dir=p.team===0?1:-1,pace=Math.min(1,Math.hypot(p.vx||0,p.vy||0)/150),depth=.79+p.y/600*.30,leg=Math.sin(p.runPhase)*(4.4+pace*5.5),kick=Math.max(0,Math.min(1,1-(p.kickT||0)/.48)),tackle=Math.max(0,Math.min(1,(p.tackleT||0)/.52)),celebrate=Math.max(0,Math.min(1,(p.celebrateT||0)/1.7)),kit=p.role==='골키퍼'?(p.team===0?'#ffd43b':'#bd65ff'):p.teamCol,pos=project(p.x,p.y);
    cx.save();cx.translate(pos.x,pos.y);cx.scale(depth,depth);cx.rotate(Math.max(-.15,Math.min(.15,(p.vy||0)/420))-tackle*.12);cx.globalAlpha=p.active?1:.26;
    const sh=cx.createRadialGradient(0,17,1,0,17,23);sh.addColorStop(0,'#00100899');sh.addColorStop(1,'#00100800');cx.fillStyle=sh;cx.beginPath();cx.ellipse(0,17,23,8,0,0,Math.PI*2);cx.fill();
    cx.strokeStyle='#15202a';cx.lineWidth=6;cx.lineCap='round';cx.beginPath();
@@ -1224,7 +1224,7 @@ function drawPlayer(p,project){
    cx.fillStyle=kit;cx.beginPath();cx.moveTo(-9,-12);cx.quadraticCurveTo(0,-17,9,-12);cx.lineTo(10,5);cx.quadraticCurveTo(0,10,-10,5);cx.closePath();cx.fill();
    const shade=cx.createLinearGradient(-10,-8,10,5);shade.addColorStop(0,'#ffffff55');shade.addColorStop(.48,'#ffffff08');shade.addColorStop(1,'#00101c55');cx.fillStyle=shade;cx.fill();cx.strokeStyle='#ffffffcc';cx.lineWidth=1.2;cx.stroke();
    cx.fillStyle='#ffffff66';cx.fillRect(-7,-10,2,13);cx.fillRect(5,-10,2,13);cx.fillStyle='#ffffff28';cx.fillRect(-3,-10,2,12);cx.fillRect(1,-10,2,12);cx.fillStyle='#ffd75e';cx.beginPath();cx.arc(7,-6,1.7,0,Math.PI*2);cx.fill();
-   cx.fillStyle=kit==='#f0c64e'?'#292b2d':'#172231';cx.font='900 8px sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(String(p.number),0,-2);cx.fillStyle='#ffffff55';cx.fillRect(-8,-16,16,1);
+   cx.fillStyle=p.role==='골키퍼'?'#24202e':'#172231';cx.font='900 8px sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(String(p.number),0,-2);cx.fillStyle='#ffffff55';cx.fillRect(-8,-16,16,1);
    cx.fillStyle='#d99b72';cx.fillRect(-2,-15,4,5);cx.fillStyle='#e9b995';cx.beginPath();cx.arc(0,-20,6.7,0,Math.PI*2);cx.fill();cx.fillStyle='#d9a37e';cx.beginPath();cx.arc(-5,-20,1.2,0,Math.PI*2);cx.arc(5,-20,1.2,0,Math.PI*2);cx.fill();
    cx.fillStyle='#2a1b16';cx.beginPath();cx.arc(0,-22,6.8,Math.PI,Math.PI*2);cx.fill();cx.fillRect(dir>0?2:-7,-22,5,2);
    if(p.role==='골키퍼'){cx.fillStyle='#f7f7f7';cx.beginPath();cx.arc(-15,-2,3.5,0,Math.PI*2);cx.arc(15,-2,3.5,0,Math.PI*2);cx.fill()}
