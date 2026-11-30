@@ -441,7 +441,7 @@ kbd{display:inline-block;padding:1px 6px;border:1px solid #8ab6d9;border-radius:
 <div id="mv"><div id="mvGuide" class="tn-guide" hidden>💡 원하는 경기 화면을 터치하면 크게 볼 수 있습니다</div><button id="tnReturn" class="tn-return" type="button" hidden>🔍 4분할 전체 보기로 돌아가기</button><div class="mq" id="mq0"><span></span><em></em></div><div class="mq" id="mq1"><span></span><em></em></div><div class="mq" id="mq2"><span></span><em></em></div><div class="mq" id="mq3"><span></span><em></em></div><div id="mcd"></div></div>
 <div class="ov" id="oC"><div class="wrap"><div class="card"><p id="cmsg" style="font-size:18px;margin-bottom:12px"></p><div style="display:flex;gap:10px;justify-content:center"><button class="btn" id="cy" type="button">확인</button><button class="btn s" id="cn" type="button">취소</button></div></div></div></div>
 <div id="txh"><div class="sbd"></div><div id="txe"></div><div id="txc"></div><button id="txs" type="button">▶ 1배속</button></div>
-<div id="oTX"></div><div id="matchCountdown" aria-live="assertive"></div>
+<div id="oTX"></div><div id="matchCountdown" aria-live="assertive"></div><div id="footballIntro" aria-hidden="true"></div>
 <div class="ov" id="oTN"><div class="wrap" id="tnw"></div></div>
 
 <!-- Firebase Realtime Database: cross-device tournament predictions -->
@@ -1214,7 +1214,7 @@ function beginPenalty(){
    cx.fillStyle='#fff';cx.beginPath();cx.arc(110,300,3,0,Math.PI*2);cx.arc(890,300,3,0,Math.PI*2);cx.fill();
   }
 function drawPlayer(p,project){
-   const dir=p.team===0?1:-1,pace=Math.min(1,Math.hypot(p.vx||0,p.vy||0)/150),depth=.79+p.y/600*.30,leg=Math.sin(p.runPhase)*(4.4+pace*5.5),kick=Math.max(0,Math.min(1,1-(p.kickT||0)/.48)),tackle=Math.max(0,Math.min(1,(p.tackleT||0)/.52)),celebrate=Math.max(0,Math.min(1,(p.celebrateT||0)/1.7)),kit=p.role==='골키퍼'?(p.team===0?'#ffd43b':'#bd65ff'):p.teamCol,pos=project(p.x,p.y);
+   const dir=p.team===0?1:-1,pace=Math.min(1,Math.hypot(p.vx||0,p.vy||0)/150),depth=.79+p.y/600*.30,leg=Math.sin(p.runPhase)*(4.4+pace*5.5),kick=Math.max(0,Math.min(1,1-(p.kickT||0)/.48)),tackle=Math.max(0,Math.min(1,(p.tackleT||0)/.52)),celebrate=Math.max(0,Math.min(1,(p.celebrateT||0)/1.7)),kit=p.teamCol,pos=project(p.x,p.y);
    cx.save();cx.translate(pos.x,pos.y);cx.scale(depth,depth);cx.rotate(Math.max(-.15,Math.min(.15,(p.vy||0)/420))-tackle*.12);cx.globalAlpha=p.active?1:.26;
    const sh=cx.createRadialGradient(0,17,1,0,17,23);sh.addColorStop(0,'#00100899');sh.addColorStop(1,'#00100800');cx.fillStyle=sh;cx.beginPath();cx.ellipse(0,17,23,8,0,0,Math.PI*2);cx.fill();
    cx.strokeStyle='#15202a';cx.lineWidth=6;cx.lineCap='round';cx.beginPath();
@@ -1224,7 +1224,7 @@ function drawPlayer(p,project){
    cx.fillStyle=kit;cx.beginPath();cx.moveTo(-9,-12);cx.quadraticCurveTo(0,-17,9,-12);cx.lineTo(10,5);cx.quadraticCurveTo(0,10,-10,5);cx.closePath();cx.fill();
    const shade=cx.createLinearGradient(-10,-8,10,5);shade.addColorStop(0,'#ffffff55');shade.addColorStop(.48,'#ffffff08');shade.addColorStop(1,'#00101c55');cx.fillStyle=shade;cx.fill();cx.strokeStyle='#ffffffcc';cx.lineWidth=1.2;cx.stroke();
    cx.fillStyle='#ffffff66';cx.fillRect(-7,-10,2,13);cx.fillRect(5,-10,2,13);cx.fillStyle='#ffffff28';cx.fillRect(-3,-10,2,12);cx.fillRect(1,-10,2,12);cx.fillStyle='#ffd75e';cx.beginPath();cx.arc(7,-6,1.7,0,Math.PI*2);cx.fill();
-   cx.fillStyle=p.role==='골키퍼'?'#24202e':'#172231';cx.font='900 8px sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(String(p.number),0,-2);cx.fillStyle='#ffffff55';cx.fillRect(-8,-16,16,1);
+   cx.fillStyle='#fff';cx.strokeStyle='#14202b';cx.lineWidth=2;cx.font='900 8px sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.strokeText(String(p.number),0,-2);cx.fillText(String(p.number),0,-2);cx.fillStyle='#ffffff55';cx.fillRect(-8,-16,16,1);
    cx.fillStyle='#d99b72';cx.fillRect(-2,-15,4,5);cx.fillStyle='#e9b995';cx.beginPath();cx.arc(0,-20,6.7,0,Math.PI*2);cx.fill();cx.fillStyle='#d9a37e';cx.beginPath();cx.arc(-5,-20,1.2,0,Math.PI*2);cx.arc(5,-20,1.2,0,Math.PI*2);cx.fill();
    cx.fillStyle='#2a1b16';cx.beginPath();cx.arc(0,-22,6.8,Math.PI,Math.PI*2);cx.fill();cx.fillRect(dir>0?2:-7,-22,5,2);
    if(p.role==='골키퍼'){cx.fillStyle='#f7f7f7';cx.beginPath();cx.arc(-15,-2,3.5,0,Math.PI*2);cx.arc(15,-2,3.5,0,Math.PI*2);cx.fill()}
@@ -1289,9 +1289,66 @@ function runMatchCountdown(label,done,theme){
  let at=0;['3','2','1'].forEach((n,i)=>{after(at,()=>{show(n,'num');sfx(i===0?'lock':'beep')});at+=650});
  after(at,()=>{show(label,'go');sfx('gun');flash=Math.max(flash,.16);shk=Math.max(shk,7);after(430,()=>{if(token!==matchCountdownToken)return;el.className='';el.replaceChildren();done()})});
 }
+
+function runFootballTeamIntro(groups,multi,done,headline,subline){
+ const root=$('footballIntro');
+ if(!root){done();return}
+ const normalize=t=>{const src=t?.e||t||{};return{name:t?.name||src.name||'미정',col:t?.col||src.col||'#39d98a',players:src.players||t?.players||[]}};
+ const pairs=(groups||[]).filter(Array.isArray).map(pair=>pair.slice(0,2).map(normalize)).filter(pair=>pair.length===2);
+ if(!pairs.length){done();return}
+ const pool=Football.teams().map(normalize);
+ root.className='on'+(multi?' multi':'');
+ root.setAttribute('aria-hidden','false');
+ const title=headline||(multi?'WORLD CHAMPIONSHIP':'THUNDER FOOTBALL');
+ const subtitle=subline||(multi?'모든 대진이 동시에 공개됩니다':'경기 시작 전 양 팀 선수단을 공개합니다');
+ const fixtures=pairs.map((pair,g)=>{
+  const fixtureTitle=multi?((pairs.length===4?'8강':'4강')+' · '+(g+1)+'경기'):'OFFICIAL MATCH';
+  return '<article class="fbIntroFixture"><div class="fbIntroFixtureTitle">'+fixtureTitle+'</div><div class="fbIntroDuel">'+
+   '<div class="fbIntroTeam" data-fb-intro-card="'+g+'_0"><div class="fbIntroFlip"><div class="fbIntroMark">⚽</div><div class="fbIntroSide">TEAM A</div><div class="fbIntroName" data-fb-intro-name></div><div class="fbIntroRoster" data-fb-intro-roster></div></div></div>'+
+   '<b class="fbIntroVS">VS</b>'+
+   '<div class="fbIntroTeam" data-fb-intro-card="'+g+'_1"><div class="fbIntroFlip"><div class="fbIntroMark">⚽</div><div class="fbIntroSide">TEAM B</div><div class="fbIntroName" data-fb-intro-name></div><div class="fbIntroRoster" data-fb-intro-roster></div></div></div>'+
+   '</div></article>';
+ }).join('');
+ root.innerHTML='<div class="fbIntroWrap"><div class="fbIntroKicker">THUNDER MULTI · FOOTBALL</div><div class="fbIntroTitle">'+title+'</div><div class="fbIntroSub">'+subtitle+'</div><div class="fbIntroFixtures">'+fixtures+'</div><div class="fbIntroFooter">THE LINE-UP IS LOCKING IN · KICK OFF SOON</div></div>';
+ const cards=[];
+ pairs.forEach((pair,g)=>pair.forEach((target,side)=>{
+  const el=root.querySelector('[data-fb-intro-card="'+g+'_'+side+'"]');
+  if(el)cards.push({el,target,g,side});
+ }));
+ const paint=(el,team,rolling)=>{
+  el.style.setProperty('--team',team.col);
+  const name=el.querySelector('[data-fb-intro-name]'),roster=el.querySelector('[data-fb-intro-roster]');
+  if(name)name.textContent=team.name;
+  if(roster){const names=team.players.map(p=>typeof p==='string'?p:p?.name).filter(Boolean);roster.textContent=names.length?names.slice(0,6).join(' · '):'STARTING SIX';}
+  el.classList.remove('rolling','locked');
+  void el.offsetWidth;
+  el.classList.add(rolling?'rolling':'locked');
+ };
+ let completed=0,finishQueued=false;
+ const finish=()=>{if(finishQueued)return;finishQueued=true;after(multi?650:720,()=>{root.classList.remove('on');root.setAttribute('aria-hidden','true');root.replaceChildren();done()})};
+ cards.forEach(entry=>{
+  let step=0,lastIndex=-1;
+  const total=multi?11:14;
+  const advance=()=>{
+   if(step>=total){paint(entry.el,entry.target,false);sfx('lock');completed++;if(completed===cards.length)finish();return}
+   let index=pool.length?Math.floor(R()*pool.length):0;
+   if(pool.length>1){let tries=0;while(index===lastIndex&&tries++<8)index=Math.floor(R()*pool.length)}
+   lastIndex=index;
+   paint(entry.el,pool[index]||entry.target,true);
+   if(step%2===0)sfx('tick');
+   const delay=multi?54+step*5:62+step*6;
+   step++;
+   after(delay,advance);
+  };
+  after(entry.g*75+entry.side*105,advance);
+ });
+}
 function startFootballCountdown(list,solo){
- Football.start(list,!!solo,false,true);go('F_READY');
- runMatchCountdown('KICK OFF!',()=>{if(S!=='F_READY'||!Football.st)return;go('F_MATCH');setM('g',140,.35);sfx('gun');shk=10;say('⚽ 킥오프! 40초 풀타임 경기가 시작됩니다!',2);last=performance.now();scheduleLoop()},'football');
+ Football.start(list,!!solo,false,true);
+ go('F_READY');
+ runFootballTeamIntro([list],false,()=>{
+  runMatchCountdown('KICK OFF!',()=>{if(S!=='F_READY'||!Football.st)return;go('F_MATCH');setM('g',140,.35);sfx('gun');shk=10;say('⚽ 킥오프! 40초 풀타임 경기가 시작됩니다!',2);last=performance.now();scheduleLoop()},'football');
+ },'OFFICIAL MATCH','두 팀의 선수단이 입장합니다 · KICK OFF');
 }
 function startFootballMatch(list){startFootballCountdown(list,false)}
 function footballConfirm(reset=false){if(!FB_pair)FB_pair=shuffle(Football.teams()).slice(0,2).map(e=>({name:e.name,col:e.col,e,sp:'football'}));if(reset)FB_prediction={winner:null,score:null,locked:false};MODE='football';go('F_CONFIRM');$('oTX').innerHTML=`<div class="tnh">⚽ FOOTBALL MATCH</div><div class="tag">40초 풀타임 · 승부예측은 선택 사항이에요. 예측하지 않아도 바로 시작할 수 있어요!</div><div class="tcs"><div class="tpc" style="--c:${FB_pair[0].col}"><div class="fl">🛡️</div><h3>${FB_pair[0].name}</h3><p class="sm">${FB_pair[0].e.players.map(p=>p.name).join(' · ')}</p></div><div class="vsx">VS</div><div class="tpc" style="--c:${FB_pair[1].col}"><div class="fl">⚡</div><h3>${FB_pair[1].name}</h3><p class="sm">${FB_pair[1].e.players.map(p=>p.name).join(' · ')}</p></div></div><div class="gc wide"><h4>🎯 승리 팀 예측</h4><div class="vs">${FB_pair.map((t,i)=>`<button class="pc ${FB_prediction.winner===i?'sel':''}" type="button" data-fb="winner" data-v="${i}" style="--c:${t.col}"><i></i><b>${t.name} 승리</b></button>`).join('<em>OR</em>')}</div><h4 style="margin-top:10px">⚽ 예상 스코어 (선택한 승리 팀 기준)</h4><div class="vs" style="flex-wrap:wrap">${['1-0','2-0','2-1','3-0','3-1','3-2','승부차기 승'].map(sc=>`<button class="pc ${FB_prediction.score===sc?'sel':''}" type="button" data-fb="score" data-v="${sc}">${sc==='승부차기 승'?'🥅 승부차기 승':sc.replace('-', ' : ')}</button>`).join('')}</div><p id="fbPredMsg" class="sm" role="status" aria-live="polite">승부예측을 하고 싶다면 승리 팀과 예상 스코어를 선택하세요. 선택하지 않고 바로 시작해도 됩니다.</p></div><div class="b2"><button class="btn" type="button" data-fb="start">⚽ 경기 시작!</button><button class="btn s" type="button" data-fb="reroll">🔄 다른 두 팀 뽑기</button><button class="btn s" type="button" onclick="TM_openHost('single')">📱 친구 예측 QR</button><button class="btn s" type="button" onclick="TM_openHost('live')">📺 실시간 관전·응원 QR</button><button class="btn s" type="button" onclick="TM_openHost('both')">🔗 통합 QR</button><div class="tmFriends"></div><button class="btn s tmScoreShortcut" type="button" onclick="window.TM_showBoard?window.TM_showBoard():alert('친구 점수판을 불러오는 중이에요.')">📊 친구 점수 보기</button><button class="btn s" type="button" data-fb="home">타이틀로</button></div>`;$('oTX').scrollTop=0;if(window.TM_paint)window.TM_paint();}
@@ -1409,8 +1466,9 @@ function startMulti(groupOverride){const t=TN,groups=groupOverride||t.G;stopM();
 for(let g=0;g<groups.length;g++){const l=groups[g];if(t.sp==='tennis'){MM.push({tx:TX._multi.prepare(l[0],l[1],t.tennisSurf),fd:-1,wn:''})}else if(t.sp==='football'){Football.start(l,false,true);MM.push({st:Football.save(),PT:PT,fd:-1,wn:''})}else if(t.sp=='horse'){SEL=l.map(p=>[...p.e,['최상','양호','양호','보통','보통'][R()*5|0]]);G=null;HS=[];startReady();MM.push({HS,G,PT,cmq,cmT,shown,scroll:0,fd:-1})}
 else{const e=E();e.st.sel=l.map(p=>p.e);e.startReady();MM.push({st:{...e.st},cam:{...e.cam},pT:e.getP(),fd:-1})}}
 tok++;T.forEach(clearTimeout);T=[];['cnt','acnt','ncnt'].forEach(id=>{const e=$(id);if(e)e.replaceChildren()});['oD','oAD','oND'].forEach(id=>{const e=$(id);if(e)e.style.display='none'});t.M=MM;t.multi=1;t.run=0;t.zoom=-1;t.allT=0;t.matchCount=MM.length;t.multiStage=t.stage;S=t.sp=='horse'?'RACING':t.sp=='arena'?'A_BATTLE':t.sp==='tennis'?'T_MATCH':t.sp==='football'?'F_MATCH':'N_BATTLE';document.body.className='TN_M';$('mv').style.display='block';setM('d',126,.3);
-const cd=$('mcd');cd.style.display='flex';cd.replaceChildren();const seq=[['READY...',900],['3',560],['2',560],['1',560]];let at=0;seq.forEach(([x,d],i)=>{Mtm.push(setTimeout(()=>{if(!TN.multi)return;cd.style.display='flex';const sp=document.createElement('span');sp.textContent=x;if(x==='1'){sp.className='last';/* animationend 이벤트에 의존하지 않고 별도 타이머로 반드시 제거 */Mtm.push(setTimeout(()=>{cd.replaceChildren();cd.style.display='none'},520))}cd.replaceChildren(sp);sfx(i?'beep':'lock')},at));at+=d});
-Mtm.push(setTimeout(()=>{cd.replaceChildren();cd.style.display='none';['cnt','acnt','ncnt'].forEach(id=>{const e=$(id);if(e)e.replaceChildren()});if(!TN.multi)return;t.run=1;setM('g',160);$('go').classList.remove('on');void $('go').offsetWidth;$('go').classList.add('on');sfx('gun');shk=10},at+80))}
+const beginMultiCountdown=()=>{const cd=$('mcd');cd.style.display='flex';cd.replaceChildren();const seq=[['READY...',900],['3',560],['2',560],['1',560]];let at=0;seq.forEach(([x,d],i)=>{Mtm.push(setTimeout(()=>{if(!TN.multi)return;cd.style.display='flex';const sp=document.createElement('span');sp.textContent=x;if(x==='1'){sp.className='last';/* animationend 이벤트에 의존하지 않고 별도 타이머로 반드시 제거 */Mtm.push(setTimeout(()=>{cd.replaceChildren();cd.style.display='none'},520))}cd.replaceChildren(sp);sfx(i?'beep':'lock')},at));at+=d});
+Mtm.push(setTimeout(()=>{cd.replaceChildren();cd.style.display='none';['cnt','acnt','ncnt'].forEach(id=>{const e=$(id);if(e)e.replaceChildren()});if(!TN.multi)return;t.run=1;setM('g',160);$('go').classList.remove('on');void $('go').offsetWidth;$('go').classList.add('on');sfx('gun');shk=10},at+80))};
+if(t.sp==='football')runFootballTeamIntro(groups,true,beginMultiCountdown,t.multiStage==='Q'?'WORLD CHAMPIONSHIP · QUARTER-FINALS':'WORLD CHAMPIONSHIP · SEMI-FINALS',groups.length+'개 대진 동시중계 · 모든 팀을 공개합니다');else beginMultiCountdown()}
 function tennisPanelHud(g){
  const st=TX.st;if(!st)return;
  const squeeze=TN.matchCount===2?2:1,viewW=W/squeeze;
@@ -1532,6 +1590,46 @@ $('pT').onclick=()=>ask('타이틀로 돌아갈까요? 진행 중인 경기'+(TN
 #matchCountdown.football{background:radial-gradient(circle at 50% 48%,#073b28ef 0%,#020d0af2 70%)}
 #matchCountdown.football span{color:#dfffea;text-shadow:0 0 18px #39d98a,0 0 46px #00a65e,0 9px 0 #06452d,0 18px 36px #000}
 #matchCountdown.football .go{font-size:clamp(42px,11vw,128px);color:#f0fff5;text-shadow:0 0 26px #39d98a,0 0 60px #00a65e,0 8px 0 #06452d}
+
+#footballIntro{position:fixed;inset:0;z-index:23;display:none;place-items:center;overflow:hidden;padding:clamp(10px,2.5vw,28px);pointer-events:none;color:#fff;background:radial-gradient(ellipse at 50% 42%,#0d4a35f5 0%,#041a16f7 55%,#020a0df8 100%)}
+#footballIntro.on{display:grid}
+#footballIntro:before{content:"";position:absolute;inset:0;opacity:.16;background-image:linear-gradient(90deg,transparent 49.7%,#d8fff5 49.8%,#d8fff5 50.2%,transparent 50.3%),radial-gradient(circle at 50% 50%,transparent 0 12%,#d8fff555 12.15% 12.3%,transparent 12.45%);pointer-events:none}
+.fbIntroWrap{position:relative;z-index:1;width:min(1080px,96vw);max-height:94vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2.3vh,22px);text-align:center}
+.fbIntroKicker{font-size:clamp(10px,1.6vw,14px);font-weight:1000;letter-spacing:.28em;color:#8cffc6}
+.fbIntroTitle{font-size:clamp(22px,4.5vw,44px);font-weight:1000;line-height:1.08;letter-spacing:.025em;text-shadow:0 4px 22px #000}
+.fbIntroSub{font-size:clamp(11px,1.8vw,15px);font-weight:700;color:#c2e8d8}
+.fbIntroFixtures{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;width:100%}
+.fbIntroFixture{min-width:0;padding:clamp(10px,2vw,20px);border:1px solid #55dca477;border-radius:20px;background:linear-gradient(145deg,#09251fef,#06121bf5);box-shadow:0 14px 42px #0008}
+.fbIntroFixtureTitle{margin-bottom:clamp(7px,1.5vh,14px);font-size:clamp(10px,1.7vw,14px);font-weight:1000;letter-spacing:.16em;color:#9be9c6}
+.fbIntroDuel{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:clamp(8px,2vw,24px)}
+.fbIntroTeam{--team:#39d98a;position:relative;min-width:0;min-height:clamp(150px,27vh,230px);display:flex;align-items:center;justify-content:center;overflow:hidden;padding:clamp(10px,2vw,20px);border:2px solid var(--team);border-radius:17px;background:linear-gradient(150deg,#12352d,#07131b 72%);box-shadow:0 0 26px #39d98a33,inset 0 0 30px #0006;perspective:900px}
+.fbIntroTeam:after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--team);box-shadow:0 0 16px var(--team)}
+.fbIntroFlip{position:relative;z-index:1;width:100%;display:flex;flex-direction:column;align-items:center;gap:clamp(4px,1vh,9px);transform-style:preserve-3d}
+.fbIntroTeam.rolling .fbIntroFlip{animation:fbTeamCardRoll .34s cubic-bezier(.2,.75,.25,1) both}
+.fbIntroTeam.locked .fbIntroFlip{animation:fbTeamCardLock .55s cubic-bezier(.16,.8,.22,1) both}
+.fbIntroMark{width:clamp(35px,6vw,65px);height:clamp(39px,6.5vw,72px);display:grid;place-items:center;clip-path:polygon(50% 0,94% 17%,86% 72%,50% 100%,14% 72%,6% 17%);background:var(--team);color:#07131b;font-size:clamp(19px,3.2vw,34px);font-weight:1000;filter:drop-shadow(0 5px 10px #0008)}
+.fbIntroSide{font-size:clamp(8px,1.2vw,11px);font-weight:1000;letter-spacing:.22em;color:#bdebd8}
+.fbIntroName{max-width:100%;overflow-wrap:anywhere;font-size:clamp(18px,3.8vw,38px);font-weight:1000;line-height:1.12;color:#fff;text-shadow:0 3px 12px #000}
+.fbIntroRoster{max-width:100%;font-size:clamp(9px,1.35vw,12px);line-height:1.5;color:#c1d8cf;overflow-wrap:anywhere}
+.fbIntroVS{font:1000 clamp(22px,5vw,52px)/1 Impact,"Arial Black",sans-serif;color:#fff2ba;text-shadow:0 0 16px #ffd75e,0 4px 18px #000}
+.fbIntroFooter{font-size:clamp(10px,1.6vw,13px);font-weight:900;letter-spacing:.12em;color:#b9e9d5}
+#footballIntro.multi .fbIntroWrap{width:min(1120px,98vw);gap:clamp(7px,1.6vh,13px)}
+#footballIntro.multi .fbIntroTitle{font-size:clamp(18px,3.5vw,32px)}
+#footballIntro.multi .fbIntroFixtures{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(7px,1.3vw,13px)}
+#footballIntro.multi .fbIntroFixture{padding:clamp(7px,1.2vw,12px);border-radius:13px}
+#footballIntro.multi .fbIntroFixtureTitle{margin-bottom:6px;font-size:clamp(9px,1.3vw,12px)}
+#footballIntro.multi .fbIntroDuel{gap:5px}
+#footballIntro.multi .fbIntroTeam{min-height:clamp(92px,17vh,145px);padding:7px;border-radius:11px}
+#footballIntro.multi .fbIntroMark{width:clamp(25px,3vw,36px);height:clamp(29px,3.5vw,40px);font-size:clamp(14px,2vw,20px)}
+#footballIntro.multi .fbIntroName{font-size:clamp(12px,1.7vw,18px)}
+#footballIntro.multi .fbIntroRoster{display:none}
+#footballIntro.multi .fbIntroSide{font-size:8px}
+#footballIntro.multi .fbIntroVS{font-size:clamp(14px,2vw,22px)}
+#footballIntro.multi .fbIntroFooter{font-size:clamp(9px,1.2vw,11px)}
+@keyframes fbTeamCardRoll{0%{transform:rotateY(0deg) scale(.94);opacity:.5;filter:brightness(.55)}45%{transform:rotateY(82deg) scale(.9);opacity:.25}55%{transform:rotateY(-82deg) scale(.9);opacity:.25}100%{transform:rotateY(0) scale(1);opacity:1;filter:brightness(1)}}
+@keyframes fbTeamCardLock{0%{transform:scale(.82) rotateY(18deg);opacity:.4}70%{transform:scale(1.06) rotateY(-5deg);opacity:1}100%{transform:scale(1) rotateY(0);opacity:1}}
+@media(max-width:620px){#footballIntro{padding:9px}.fbIntroWrap{gap:10px}.fbIntroDuel{gap:5px}.fbIntroTeam{min-height:clamp(145px,25vh,210px);padding:8px 5px}.fbIntroName{font-size:clamp(14px,4vw,21px)}.fbIntroRoster{font-size:9px;line-height:1.35}.fbIntroVS{font-size:22px}#footballIntro.multi .fbIntroFixture{padding:6px}#footballIntro.multi .fbIntroTeam{min-height:clamp(85px,14vh,115px);padding:5px 3px}#footballIntro.multi .fbIntroName{font-size:clamp(10px,2.7vw,14px)}#footballIntro.multi .fbIntroVS{font-size:14px}}
+@media(max-height:520px) and (orientation:landscape){.fbIntroWrap{gap:6px}.fbIntroFixture{padding:7px}.fbIntroTeam{min-height:130px}.fbIntroRoster{font-size:8px}#footballIntro.multi .fbIntroTeam{min-height:76px}}
 @keyframes matchCountPop{0%{transform:scale(1.8) rotate(-7deg);opacity:0}65%{transform:scale(.94);opacity:1}100%{transform:scale(1);opacity:1}}
 @keyframes matchGoPop{0%{transform:scale(.45);opacity:0}70%{transform:scale(1.08);opacity:1}100%{transform:scale(1);opacity:1}}
 </style>
@@ -2259,7 +2357,7 @@ TX.t0=0;
 TX.frame=dt=>{TX.t0+=dt;if(S==='T_MATCH'){tick(dt,dt);movePlayers(dt)}else if(S==='T_FINISH'){TX.fin-=dt;if(TX.fin<=0)result()}
 if(flash>0)flash=Math.max(0,flash-dt*1.6);shk*=.9;exc+=((S==='T_MATCH'?.5:S==='T_FINISH'?.9:.15)-exc)*dt*2;if(AC)cg.gain.value=mut?0:exc*vs*.35;draw(dt)};
 /* ---------- 입력 ---------- */
-$('oTX').addEventListener('click',e=>{const fb=e.target.closest('[data-fb]');if(fb){const a=fb.dataset.fb;if(a==='winner'){FB_prediction.winner=+fb.dataset.v;window.TM_setHostPick?.(FB_pair[+fb.dataset.v]?.name);footballConfirm()}else if(a==='score'){FB_prediction.score=fb.dataset.v;footballConfirm()}else if(a==='reroll'){FB_pair=shuffle(Football.teams()).slice(0,2).map(e=>({name:e.name,col:e.col,e,sp:'football'}));footballConfirm(true)}else if(a==='skip'){FB_prediction={winner:null,score:null,locked:true};startFootballCountdown(FB_pair,true)}else if(a==='start'){FB_prediction.locked=FB_prediction.winner!=null&&!!FB_prediction.score;Football.start(FB_pair,true)}else if(a==='home'){go('TITLE')}return}const b=e.target.closest('[data-tx]');if(!b)return;aud();sfx('click');const a=b.dataset.tx;if(a==='pred'&&S==='T_CONFIRM'&&TX.prediction&&!TX.prediction.locked){const [winner,score]=b.dataset.v.split('|');TX.prediction.winner=+winner;TX.prediction.score=score;window.TM_setHostPick?.(TX.pl[+winner]?.name);confirmUI()}else if(a=='go'&&S==='T_CONFIRM')ready();else if(a=='re'&&S==='T_CONFIRM')start();else if(a=='next'&&S==='T_RESULT'){if(isRandom)startRandom();else start();}else if(a=='home')go('TITLE')});
+$('oTX').addEventListener('click',e=>{const fb=e.target.closest('[data-fb]');if(fb){const a=fb.dataset.fb;if(a==='winner'){FB_prediction.winner=+fb.dataset.v;window.TM_setHostPick?.(FB_pair[+fb.dataset.v]?.name);footballConfirm()}else if(a==='score'){FB_prediction.score=fb.dataset.v;footballConfirm()}else if(a==='reroll'){FB_pair=shuffle(Football.teams()).slice(0,2).map(e=>({name:e.name,col:e.col,e,sp:'football'}));footballConfirm(true)}else if(a==='skip'){FB_prediction={winner:null,score:null,locked:true};startFootballCountdown(FB_pair,true)}else if(a==='start'){FB_prediction.locked=FB_prediction.winner!=null&&!!FB_prediction.score;startFootballCountdown(FB_pair,true)}else if(a==='home'){go('TITLE')}return}const b=e.target.closest('[data-tx]');if(!b)return;aud();sfx('click');const a=b.dataset.tx;if(a==='pred'&&S==='T_CONFIRM'&&TX.prediction&&!TX.prediction.locked){const [winner,score]=b.dataset.v.split('|');TX.prediction.winner=+winner;TX.prediction.score=score;window.TM_setHostPick?.(TX.pl[+winner]?.name);confirmUI()}else if(a=='go'&&S==='T_CONFIRM')ready();else if(a=='re'&&S==='T_CONFIRM')start();else if(a=='next'&&S==='T_RESULT'){if(isRandom)startRandom();else start();}else if(a=='home')go('TITLE')});
 $('txs').onclick=()=>{const i=SPEEDS.indexOf(gameSpd);setGameSpeed(SPEEDS[(i+1)%SPEEDS.length]);sfx('click')};
 $('bT').onclick=()=>{if(S!=='TITLE')return;isRandom=false;aud();sfx('click');start()};
 $('bF').onclick=()=>{if(S!=='TITLE')return;isRandom=false;aud();sfx('click');startFootballSolo()};
