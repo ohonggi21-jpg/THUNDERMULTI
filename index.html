@@ -967,7 +967,7 @@ const Football=(()=>{
  function start(list,solo=false,tournament=false,deferStart=false){
   const pair=list.map((team,side)=>({name:team.name,col:team.col,e:team.e||team,sp:'football'}));
   const players=[];pair.forEach((team,side)=>team.e.players.forEach((p,i)=>{const pos=positions[i],mirror=side?1000-pos.x:pos.x;players.push({...p,team:side,teamName:team.name,teamCol:team.col,x:mirror,y:pos.y,tx:mirror,ty:pos.y,vx:0,vy:0,kickT:0,tackleT:0,celebrateT:0,goals:0,assists:0,passes:0,tackles:0,saves:0,shots:0,ratings:0,stamina:100,red:false,yellow:0,active:true,runPhase:R()*6.28})}));
-  st={teams:pair,players,t:0,score:[0,0],lastPasser:null,ball:{x:500,y:300,vx:0,vy:0,owner:null},possession:0,event:'킥오프! 경기가 시작됩니다.',eventType:'restart',eventT:2.8,nextEvent:.7,log:[],cam:{x:500,y:300,z:1,tx:500,ty:300,tz:1,mode:'wide',focus:null,hold:0,shake:0},solo,prediction:solo?{...FB_prediction}:null,done:false,tournament:!!tournament,penalty:null,kickoff:0,shot:null,pass:null,ballTrail:[],goalFlash:0};
+  st={teams:pair,players,t:0,score:[0,0],lastPasser:null,ball:{x:500,y:300,vx:0,vy:0,owner:null},possession:0,event:'킥오프! 경기가 시작됩니다.',eventType:'restart',eventT:2.8,nextEvent:.7,extraEventLast:{},log:[],cam:{x:500,y:300,z:1,tx:500,ty:300,tz:1,mode:'wide',focus:null,hold:0,shake:0},solo,prediction:solo?{...FB_prediction}:null,done:false,tournament:!!tournament,penalty:null,kickoff:0,shot:null,pass:null,ballTrail:[],goalFlash:0};
   st.ball.owner=players.find(p=>p.team===0&&p.role==='공격수')?.id||players[0].id;
   window.Football=api;if(typeof TN!=='undefined'&&TN.sp==='football'&&TN.on)TN.mvpPred=TN.mvpPred||null;
   PT=[];MODE='football';if(!tournament&&!deferStart){go('F_MATCH');setM('g',140,.35);sfx('gun');say('⚽ 축구 경기 시작! 40초 풀타임입니다!',2);last=performance.now();scheduleLoop();}
@@ -980,18 +980,74 @@ const Football=(()=>{
  function resolveShot(){const q=st.shot;if(!q)return;st.shot=null;const goalX=q.team===0?982:18,inside=q.crossY>=258&&q.crossY<=342;const keeper=nearest(1-q.team,goalX===982?935:65,q.crossY,'골키퍼');const keeperReach=keeper&&Math.abs(keeper.y-q.crossY)<(q.power>1.1?27:39);if(inside&&keeperReach&&R()<(q.power>1.1?.42:.62)){keeper.saves++;keeper.ratings+=2.8;keeper.runPhase+=1;st.lastPasser=null;st.ball.owner=keeper.id;st.ball.x=keeper.x;st.ball.y=keeper.y;st.possession=1-q.team;logEvent(['골키퍼 선방!','save'],keeper,`${q.shooter.name}의 슈팅을 막아냅니다`);st.cam.mode='player';st.cam.focus=keeper.id;st.cam.hold=1.4;return}
   if(inside){score(q.team,q.shooter,q.assister);return}
   st.lastPasser=null;st.ball.x=clamp(goalX+(q.team===0?12:-12),25,975);st.ball.y=clamp(q.crossY,45,555);st.ball.owner=null;st.possession=1-q.team;logEvent(q.post?['골대 강타!','post']:['골문을 살짝 빗나갑니다!','miss'],q.shooter,'골라인 밖으로 벗어납니다');st.cam.mode='wide';st.cam.focus=null;st.cam.hold=.7;}
- function launchShot(team,shooter,type){if(!shooter)return;const goalX=team===0?982:18;const goalY=type==='post'?300+(R()<.5?-52:52):type==='miss'?300+(R()<.5?-92:92):300+rr(-62,62);const distance=Math.abs(goalX-st.ball.x);const duration=clamp(distance/980,.34,.78);const crossY=goalY+rr(-7,7);shooter.shots++;shooter.kickT=.48;shooter.ratings+=.8;const candidate=playerById(st.lastPasser),assister=candidate&&candidate.team===team&&candidate.id!==shooter.id?candidate:null;st.lastPasser=null;st.shot={team,shooter,assister,x0:st.ball.x,y0:st.ball.y,x1:goalX,y1:goalY,crossY,t:0,duration,power:type==='penalty'?1.25:type==='clutch'?1.18:1,post:type==='post'};st.ball.owner=null;st.cam.mode='shot';st.cam.focus=null;st.cam.hold=duration+.15;st.cam.tz=1.38;st.cam.tx=(st.ball.x+goalX)/2;st.cam.ty=(st.ball.y+goalY)/2;logEvent(type==='penalty'?['페널티킥!','shot']:type==='freekick'?['프리킥 슈팅!','shot']:['강한 슈팅!','shot'],shooter)}
- function passTo(owner,receiver,style='pass'){
+ function launchShot(team,shooter,type,eventLabel){if(!shooter)return;const goalX=team===0?982:18;const goalY=type==='post'?300+(R()<.5?-52:52):type==='miss'?300+(R()<.5?-92:92):300+rr(-62,62);const distance=Math.abs(goalX-st.ball.x);const duration=clamp(distance/980,.34,.78);const crossY=goalY+rr(-7,7);shooter.shots++;shooter.kickT=.48;shooter.ratings+=.8;const candidate=playerById(st.lastPasser),assister=candidate&&candidate.team===team&&candidate.id!==shooter.id?candidate:null;st.lastPasser=null;st.shot={team,shooter,assister,x0:st.ball.x,y0:st.ball.y,x1:goalX,y1:goalY,crossY,t:0,duration,power:type==='penalty'?1.25:type==='clutch'?1.18:1,post:type==='post'};st.ball.owner=null;st.cam.mode='shot';st.cam.focus=null;st.cam.hold=duration+.15;st.cam.tz=1.38;st.cam.tx=(st.ball.x+goalX)/2;st.cam.ty=(st.ball.y+goalY)/2;logEvent(eventLabel?[eventLabel,'shot']:(type==='penalty'?['페널티킥!','shot']:type==='freekick'?['프리킥 슈팅!','shot']:['강한 슈팅!','shot']),shooter)}
+ function passTo(owner,receiver,style='pass',eventLabel){
    if(!owner||!receiver||!st||st.pass)return false;
    const b=st.ball,dist=Math.hypot(receiver.x-b.x,receiver.y-b.y);
    owner.passes++;owner.kickT=.42;owner.ratings+=.45;st.lastPasser=owner.id;
    st.pass={x0:b.x,y0:b.y,x1:receiver.x,y1:receiver.y,receiver:receiver.id,team:owner.team,t:0,duration:clamp(dist/(style==='through'?880:style==='cross'?650:720),.24,.75),height:clamp(dist*(style==='cross'?.20:style==='through'?.17:.13),20,65),style};
    b.owner=null;b.z=0;st.possession=owner.team;st.cam.mode='ball';st.cam.focus=null;st.cam.hold=.18;
    st.nextEvent=st.pass.duration+.32;
-   logEvent(style==='cross'?['정확한 크로스!','cross']:style==='through'?['절묘한 침투 패스!','pass']:['완벽한 패스!','pass'],owner,receiver.name+'에게 연결');
+   logEvent(eventLabel?[eventLabel,style==='cross'?'cross':'pass']:(style==='cross'?['정확한 크로스!','cross']:style==='through'?['절묘한 침투 패스!','pass']:['완벽한 패스!','pass']),owner,receiver.name+'에게 연결');
    return true;
   }
-  function act(){
+ 
+ const EXTRA_FOOTBALL_EVENTS=[
+  {n:"전광석화 원투패스",type:"pass",w:8,ok:c=>!!c.receiver,run:c=>passTo(c.owner,c.receiver,"pass","전광석화 원투패스")},
+  {n:"킬러 스루패스",type:"pass",w:7,ok:c=>!!c.receiver&&c.goalDistance<690,run:c=>{const p=c.teammates.filter(x=>(x.x-c.ball.x)*c.attack>35).sort((a,b)=>Math.hypot(a.x-c.ball.x,a.y-c.ball.y)-Math.hypot(b.x-c.ball.x,b.y-c.ball.y))[0]||c.receiver;return passTo(c.owner,p,"through","킬러 스루패스")}},
+  {n:"대각선 전환 패스",type:"pass",w:6,ok:c=>c.teammates.length>1,run:c=>{const p=c.teammates.slice().sort((a,b)=>Math.abs(b.y-c.owner.y)-Math.abs(a.y-c.owner.y))[0];return passTo(c.owner,p,"cross","대각선 전환 패스")}},
+  {n:"노룩 패스",type:"pass",w:5,ok:c=>!!c.receiver,run:c=>passTo(c.owner,c.receiver,"pass","노룩 패스")},
+  {n:"힐 패스 탈압박",type:"pass",w:5,ok:c=>!!c.receiver,run:c=>passTo(c.owner,c.receiver,"pass","힐 패스 탈압박")},
+  {n:"오버랩 질주",type:"run",w:7,ok:c=>c.teammates.some(p=>p.role==="수비수"),run:c=>{const p=c.teammates.find(x=>x.role==="수비수");p.tx=clamp(p.x+c.attack*155,55,945);p.ty=clamp(p.y+(c.owner.y-p.y)*.28,58,542);p.runPhase+=2;p.ratings+=.7;logEvent(["오버랩 질주","run"],p,"측면을 따라 공격에 가담합니다");return true}},
+  {n:"언더랩 침투",type:"run",w:6,ok:c=>c.teammates.some(p=>p.role==="공격수"),run:c=>{const p=c.teammates.find(x=>x.role==="공격수");p.tx=clamp(p.x+c.attack*115,55,945);p.ty=clamp(300+(p.y-300)*.45,58,542);p.runPhase+=2;logEvent(["언더랩 침투","run"],p,"수비 사이 공간을 파고듭니다");return true}},
+  {n:"뒷공간 침투",type:"run",w:8,ok:c=>c.goalDistance<650,run:c=>{const p=c.teammates.filter(x=>x.role==="공격수").sort((a,b)=>(b.x-c.ball.x)*c.attack-(a.x-c.ball.x)*c.attack)[0]||c.owner;p.tx=clamp(p.x+c.attack*170,55,945);p.ty=clamp(p.y+rr(-34,34),58,542);p.runPhase+=2.5;logEvent(["뒷공간 침투","run"],p,"수비 뒷공간으로 폭발적으로 침투합니다");return true}},
+  {n:"바디 페인트",type:"dribble",w:7,ok:c=>c.defenders.length>0,run:c=>{const d=c.defenders.slice().sort((a,b)=>Math.hypot(a.x-c.ball.x,a.y-c.ball.y)-Math.hypot(b.x-c.ball.x,b.y-c.ball.y))[0];c.owner.tx=clamp(c.owner.x+c.attack*95,55,945);c.owner.ty=clamp(c.owner.y+(c.owner.y<300?62:-62),58,542);if(d)d.tx=clamp(d.x-c.attack*30,55,945);c.owner.ratings+=1;logEvent(["바디 페인트","dribble"],c.owner,"수비수의 중심을 무너뜨립니다");return true}},
+  {n:"마르세유 턴",type:"dribble",w:5,ok:c=>c.pressure<115,run:c=>{c.owner.tx=clamp(c.owner.x-c.attack*28,55,945);c.owner.ty=clamp(c.owner.y+(R()<.5?-90:90),58,542);c.owner.ratings+=1.1;logEvent(["마르세유 턴","dribble"],c.owner,"한 바퀴 회전하며 압박을 벗겨냅니다");return true}},
+  {n:"라 크로케타",type:"dribble",w:6,ok:c=>c.defenders.length>0,run:c=>{c.owner.tx=clamp(c.owner.x+c.attack*85,55,945);c.owner.ty=clamp(c.owner.y+(c.owner.y<300?42:-42),58,542);c.owner.kickT=.3;c.owner.ratings+=.9;logEvent(["라 크로케타","dribble"],c.owner,"공을 빠르게 옮겨 태클을 피합니다");return true}},
+  {n:"팬텀 드리블",type:"dribble",w:4,ok:c=>c.pressure<95,run:c=>{c.owner.tx=clamp(c.owner.x+c.attack*135,55,945);c.owner.ty=clamp(c.owner.y+rr(-55,55),58,542);c.owner.ratings+=1.2;logEvent(["팬텀 드리블","dribble"],c.owner,"순간적인 방향 전환으로 수비를 따돌립니다");return true}},
+  {n:"폭발적 첫걸음",type:"run",w:7,ok:c=>true,run:c=>{c.owner.tx=clamp(c.owner.x+c.attack*145,55,945);c.owner.runPhase+=3;c.owner.ratings+=.9;logEvent(["폭발적 첫걸음","run"],c.owner,"첫 두 걸음으로 수비 간격을 벌립니다");return true}},
+  {n:"압박 탈출",type:"control",w:7,ok:c=>c.pressure<90,run:c=>{c.owner.tx=clamp(c.owner.x+c.attack*75,55,945);c.owner.ty=clamp(c.owner.y+(c.owner.y<300?48:-48),58,542);c.owner.ratings+=1;logEvent(["압박 탈출","control"],c.owner,"좁은 공간에서 공을 지켜냅니다");return true}},
+  {n:"피벗 플레이",type:"pass",w:6,ok:c=>c.teammates.length>0,run:c=>{const p=c.teammates.filter(x=>x.role==="수비수").sort((a,b)=>Math.hypot(a.x-c.ball.x,a.y-c.ball.y)-Math.hypot(b.x-c.ball.x,b.y-c.ball.y))[0]||c.receiver;return passTo(c.owner,p,"pass","피벗 플레이")}},
+  {n:"삼각 패스 전개",type:"pass",w:6,ok:c=>!!c.receiver,run:c=>passTo(c.owner,c.receiver,"through","삼각 패스 전개")},
+  {n:"사이드 체인지",type:"cross",w:6,ok:c=>c.teammates.length>0,run:c=>{const p=c.teammates.slice().sort((a,b)=>Math.abs(b.y-300)-Math.abs(a.y-300))[0];return passTo(c.owner,p,"cross","사이드 체인지")}},
+  {n:"낮은 크로스",type:"cross",w:6,ok:c=>c.goalDistance<510,run:c=>{const p=c.teammates.filter(x=>x.role==="공격수").sort((a,b)=>Math.hypot(a.x-c.ball.x,a.y-c.ball.y)-Math.hypot(b.x-c.ball.x,b.y-c.ball.y))[0]||c.receiver;return passTo(c.owner,p,"cross","낮은 크로스")}},
+  {n:"얼리 크로스",type:"cross",w:5,ok:c=>c.goalDistance<640,run:c=>passTo(c.owner,c.receiver,"cross","얼리 크로스")},
+  {n:"컷백 크로스",type:"cross",w:5,ok:c=>c.goalDistance<330,run:c=>{const p=c.teammates.filter(x=>x.role==="공격수").sort((a,b)=>Math.hypot(a.x-c.ball.x,a.y-c.ball.y)-Math.hypot(b.x-c.ball.x,b.y-c.ball.y))[0]||c.receiver;return passTo(c.owner,p,"cross","컷백 크로스")}},
+  {n:"반대편 침투 크로스",type:"cross",w:5,ok:c=>c.goalDistance<500&&c.teammates.length>0,run:c=>{const p=c.teammates.slice().sort((a,b)=>Math.abs(b.y-c.owner.y)-Math.abs(a.y-c.owner.y))[0];return passTo(c.owner,p,"cross","반대편 침투 크로스")}},
+  {n:"공중볼 경합",type:"header",w:6,ok:c=>c.teammates.some(p=>p.role==="공격수"),run:c=>{const p=c.teammates.filter(x=>x.role==="공격수").sort((a,b)=>Math.hypot(a.x-c.ball.x,a.y-c.ball.y)-Math.hypot(b.x-c.ball.x,b.y-c.ball.y))[0];p.ty=clamp(p.y+(p.y<300?35:-35),58,542);p.ratings+=1;logEvent(["공중볼 경합","header"],p,"높은 볼을 향해 몸을 던집니다");return true}},
+  {n:"세컨드볼 선점",type:"scramble",w:7,ok:c=>!!c.receiver,run:c=>{const p=c.receiver;p.tx=clamp(p.x+c.attack*90,55,945);p.ratings+=.8;return passTo(c.owner,p,"pass","세컨드볼 선점")}},
+  {n:"박스 안 혼전",type:"scramble",w:5,ok:c=>c.goalDistance<260,run:c=>{c.teammates.filter(p=>p.role==="공격수").forEach(p=>{p.tx=clamp(p.x+c.attack*55,55,945);p.ty=clamp(p.y+rr(-28,28),58,542)});c.owner.ratings+=.8;logEvent(["박스 안 혼전","scramble"],c.owner,"수비와 공격이 골문 앞에서 뒤엉킵니다");return true}},
+  {n:"중거리 대포",type:"shot",w:5,ok:c=>c.goalDistance>190&&c.goalDistance<490,run:c=>{launchShot(c.team,c.owner,"shot","중거리 대포");return true}},
+  {n:"감아차기",type:"shot",w:5,ok:c=>c.goalDistance<430,run:c=>{launchShot(c.team,c.owner,"clutch","감아차기");return true}},
+  {n:"칩슛 시도",type:"shot",w:4,ok:c=>c.goalDistance<300,run:c=>{launchShot(c.team,c.owner,"clutch","칩슛 시도");return true}},
+  {n:"원터치 슈팅",type:"shot",w:6,ok:c=>c.goalDistance<390&&!!st.lastPasser,run:c=>{launchShot(c.team,c.owner,"clutch","원터치 슈팅");return true}},
+  {n:"발리 슈팅",type:"shot",w:4,ok:c=>c.goalDistance<420,run:c=>{launchShot(c.team,c.owner,"shot","발리 슈팅");return true}},
+  {n:"무회전 강슛",type:"shot",w:4,ok:c=>c.goalDistance>210&&c.goalDistance<520,run:c=>{launchShot(c.team,c.owner,"shot","무회전 강슛");return true}},
+  {n:"육탄 블로킹",type:"block",w:6,ok:c=>c.defenders.length>0,run:c=>{const d=c.defenders.slice().sort((a,b)=>Math.hypot(a.x-c.ball.x,a.y-c.ball.y)-Math.hypot(b.x-c.ball.x,b.y-c.ball.y))[0];d.tx=clamp(c.ball.x-c.attack*18,55,945);d.ty=clamp(c.ball.y,58,542);d.tackleT=.5;d.ratings+=1;logEvent(["육탄 블로킹","block"],d,c.owner.name+"의 진행 경로를 몸으로 막습니다");return true}},
+  {n:"슬라이딩 태클",type:"tackle",w:5,ok:c=>c.defenders.length>0&&c.pressure<100,run:c=>{const d=c.defenders.slice().sort((a,b)=>Math.hypot(a.x-c.ball.x,a.y-c.ball.y)-Math.hypot(b.x-c.ball.x,b.y-c.ball.y))[0];d.tackleT=.65;d.tackles++;d.ratings+=1.4;c.owner.ratings=Math.max(0,c.owner.ratings-.4);st.ball.owner=d.id;st.possession=c.opp;st.lastPasser=null;logEvent(["슬라이딩 태클","tackle"],d,c.owner.name+"의 공을 빼앗습니다");return true}},
+  {n:"슈퍼 커버",type:"defend",w:6,ok:c=>c.defenders.length>0,run:c=>{const d=c.defenders.slice().sort((a,b)=>Math.abs(a.y-c.ball.y)-Math.abs(b.y-c.ball.y))[0];d.tx=clamp(d.x+c.attack*70,55,945);d.ty=clamp(c.ball.y,58,542);d.ratings+=1;logEvent(["슈퍼 커버","defend"],d,"동료가 비운 공간을 빠르게 메웁니다");return true}},
+  {n:"수비 라인 전진",type:"defend",w:5,ok:c=>c.defenders.length>0,run:c=>{c.defenders.forEach(d=>{d.tx=clamp(d.x+c.attack*72,55,945);d.ty=clamp(d.y+(300-d.y)*.12,58,542)});logEvent(["수비 라인 전진","defend"],c.defenders[0],"수비 간격을 좁히며 라인을 끌어올립니다");return true}},
+  {n:"수비 라인 재정비",type:"defend",w:6,ok:c=>c.defenders.length>0,run:c=>{c.defenders.forEach(d=>{d.tx=clamp(d.x-c.attack*28,55,945);d.ty=clamp(d.y+(300-d.y)*.2,58,542)});logEvent(["수비 라인 재정비","defend"],c.defenders[0],"수비 간격을 다시 맞춥니다");return true}},
+  {n:"전방 압박",type:"press",w:7,ok:c=>c.defenders.length>0,run:c=>{c.defenders.forEach(d=>{d.tx=clamp(c.owner.x-c.attack*18,55,945);d.ty=clamp(c.owner.y+(d.y-c.owner.y)*.35,58,542)});logEvent(["전방 압박","press"],c.defenders[0],"여러 명이 동시에 압박을 가합니다");return true}},
+  {n:"더블팀 압박",type:"press",w:5,ok:c=>c.defenders.length>1,run:c=>{c.defenders.slice().sort((a,b)=>Math.hypot(a.x-c.ball.x,a.y-c.ball.y)-Math.hypot(b.x-c.ball.x,b.y-c.ball.y)).slice(0,2).forEach(d=>{d.tx=c.owner.x;d.ty=c.owner.y;d.tackleT=.35});logEvent(["더블팀 압박","press"],c.defenders[0],"두 명이 동시에 공을 압박합니다");return true}},
+  {n:"골키퍼 스위핑",type:"save",w:4,ok:c=>!!c.keeper,run:c=>{c.keeper.tx=clamp(c.ball.x-c.attack*40,45,955);c.keeper.ty=clamp(c.ball.y,210,390);c.keeper.ratings+=.7;logEvent(["골키퍼 스위핑","save"],c.keeper,"골문을 비우고 침투 경로를 차단합니다");return true}},
+  {n:"빌드업 리셋",type:"pass",w:5,ok:c=>c.teammates.some(p=>p.role==="수비수"),run:c=>{const p=c.teammates.filter(x=>x.role==="수비수").sort((a,b)=>Math.hypot(a.x-c.ball.x,a.y-c.ball.y)-Math.hypot(b.x-c.ball.x,b.y-c.ball.y))[0];return passTo(c.owner,p,"pass","빌드업 리셋")}},
+  {n:"종료 직전 총공세",type:"clutch",w:5,ok:c=>c.t>=28,run:c=>{c.teammates.filter(p=>p.role==="공격수").forEach(p=>{p.tx=clamp(p.x+c.attack*135,55,945);p.runPhase+=2});c.owner.tx=clamp(c.owner.x+c.attack*100,55,945);logEvent(["종료 직전 총공세","clutch"],c.owner,"모든 공격수가 마지막 승부를 위해 전진합니다");return true}}
+ ];
+ eventDefs.push(...EXTRA_FOOTBALL_EVENTS.map(e=>[e.n,e.type]));
+ function tryExtraFootballEvent(c){
+  if(!st||R()>.24)return false;
+  if(!st.extraEventLast)st.extraEventLast={};
+  const pool=EXTRA_FOOTBALL_EVENTS.filter(e=>(st.t-(st.extraEventLast[e.n]??-99)>=3.2)&&e.ok(c));
+  if(!pool.length)return false;
+  const total=pool.reduce((a,e)=>a+e.w,0);let r=R()*total,event=pool[0];
+  for(const e of pool){r-=e.w;if(r<=0){event=e;break}}
+  if(!event.run(c))return false;
+  st.extraEventLast[event.n]=st.t;
+  return true;
+ }
+
+ function act(){
    if(st.shot||st.pass)return;
    const ball=st.ball,team=st.possession,opp=1-team;
    let owner=playerById(ball.owner);
@@ -1020,6 +1076,7 @@ const Football=(()=>{
     const travel=Math.hypot(p.x-ball.x,p.y-ball.y),laneBonus=Math.abs(p.y-ball.y)>55?12:0;
     return{p,score:forward*.32+Math.min(space,180)*.38-travel*.22+laneBonus+(p.role==='공격수'?10:0)};
    }).sort((a,b)=>b.score-a.score)[0]?.p;
+   if(receiver&&tryExtraFootballEvent({owner,team,opp,attack,goalDistance,pressure,defenders,teammates,receiver,keeper:st.players.find(p=>p.team===opp&&p.role==='골키퍼'),ball,t:st.t}))return;
    if(receiver&&((pressure>=72&&R()<.78)||(pressure>=42&&goalDistance>260&&R()<.18))){
     const forward=(receiver.x-ball.x)*attack,isCross=goalDistance<390&&Math.abs(receiver.y-300)>92,through=!isCross&&goalDistance<540&&forward>118&&R()<.34;passTo(owner,receiver,isCross?'cross':through?'through':'pass');return;
    }
