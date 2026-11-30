@@ -1927,7 +1927,7 @@ $('pT').onclick=()=>ask('타이틀로 돌아갈까요? 진행 중인 경기'+(TN
 <script>
 (function(){
  const cfg={apiKey:"AIzaSyBkxFgIgDHzEoafpzO9lIameLgpfjJbdP0",authDomain:"thundermulti-fdb48.firebaseapp.com",databaseURL:"https://thundermulti-fdb48-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"thundermulti-fdb48",storageBucket:"thundermulti-fdb48.firebasestorage.app",messagingSenderId:"993967338493",appId:"1:993967338493:web:0fa84971a3a235989e1f94"};
- let db=null,uid=null,roomRef=null,PARTS={},panel=null,doneShown=false,lastSync='';const BUILD='v1130b';const box=()=>document.getElementById('tmShare'),content=()=>document.getElementById('tmShareContent');
+ let db=null,uid=null,roomRef=null,PARTS={},panel=null,doneShown=false,lastSync='';const BUILD='v1130c';const box=()=>document.getElementById('tmShare'),content=()=>document.getElementById('tmShareContent');
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const arr=x=>Array.isArray(x)?x:Object.values(x||{});
  const fbErr=e=>{const c=(e&&e.code)||'',m=(e&&e.message)||String(e);if(c==='auth/operation-not-allowed')return'Firebase 콘솔 > Authentication > 로그인 방법에서 "익명"을 사용 설정해 주세요.';if(c==='auth/unauthorized-domain')return'Firebase 콘솔 > Authentication > 설정 > 승인된 도메인에 이 사이트 주소(예: 아이디.github.io)를 추가해 주세요.';if(c==='PERMISSION_DENIED'||/PERMISSION_DENIED|permission_denied/.test(m))return'Realtime Database 규칙이 읽기/쓰기를 막고 있어요. database.rules.json 내용을 적용해 주세요.';if(c==='auth/network-request-failed')return'네트워크 연결을 확인해 주세요.';return c?'Firebase 오류: '+c+' · '+m:m};
@@ -2259,7 +2259,7 @@ const cl=(x,a,b)=>Math.max(a,Math.min(b,x)),ovr=p=>p.sv*.22+(p.fh+p.bh)/2*.3+p.v
 const wr=l=>{let t=l.reduce((a,x)=>a+x[1],0),r=R()*t;for(const x of l)if((r-=x[1])<0)return x[0];return l[0][0]};
 const rec=()=>{try{return JSON.parse(localStorage.getItem('txRec')||'{}')}catch(e){return{}}},saveRec=o=>{try{localStorage.setItem('txRec',JSON.stringify(o))}catch(e){}};
 function mkP(b){const c=Math.round(rr(-6,6)),p={name:b[0],cc:b[1],age:b[2],rank:b[3],sex:b[4],sty:b[5],fav:b[6],cond:c};['sv','fh','bh','vo','sp','st','fo','me','ex'].forEach((k,i)=>p[k]=cl(b[7+i]+c,40,99));return p}
-function mk(A,B,su){return{P:[A,B],surf:su,stam:[100,100],rw:[0,0],g:[0,0],pt:[0,0],srv:R()<.5?0:1,side:0,rounds:[],fx:[],cd:{},n:0,evc:2+Math.floor(R()*2),evn:0,eventLog:[],strk:[0,0],S:{ace:[0,0],df:[0,0],win:[0,0],pts:[0,0],rally:0},done:false,win:null,noEv:false}}
+function mk(A,B,su){return{P:[A,B],surf:su,stam:[100,100],rw:[0,0],g:[0,0],pt:[0,0],srv:R()<.5?0:1,side:0,rounds:[],fx:[],cd:{},n:0,evc:1+Math.floor(R()*2),evn:0,eventLog:[],strk:[0,0],S:{ace:[0,0],df:[0,0],win:[0,0],pts:[0,0],rally:0},done:false,win:null,noEv:false}}
 /* ---------- 이벤트 70종: [이름, 설명, 가중치, 지속(포인트), 대상(c), 효과, 즉시효과] ---------- */
 const EVT=[
 ['에이스 폭격','서브 성공률이 크게 상승!',8,6,c=>c.rnd,{sv:.12,ace:.12}],
@@ -2344,7 +2344,7 @@ function eff(st,i){const p=st.P[i],m=mods(st,i),su=st.surf,b=STB[p.sty][su]+(p.f
 return{sv:(p.sv+b*.5)*(su=='clay'?.95:su=='grass'?1.05:1)*(1+m.sv)*ac*(.9+.1*fa),gr:((p.fh+p.bh)/2+b)*(1+m.at)*ac*fa*(su=='grass'?.97:1),vo:p.vo*(1+m.vo)*(su=='grass'?1.05:1)*fa,mv:p.sp*(1+m.df)*fa*(su=='clay'?1.03:1),rt:(p.bh+p.fo)/2*(1+m.df*.5)*ac,cl:(p.fo+p.me)/2*(1+m.fo)}}
 function ctxOf(st){const[a,b]=st.pt,[ga,gb]=st.g,o=[ovr(st.P[0]),ovr(st.P[1])],li=st.stam[0]<=st.stam[1]?0:1,trG=ga==gb?-1:ga<gb?0:1,trP=Math.abs(a-b)<2?-1:a<b?0:1,fav=o[0]>=o[1]?0:1;
 return{rnd:R()<.5?0:1,srv:st.srv,lowSt:st.stam[li]<78?li:-1,trP,trG,und:Math.abs(o[0]-o[1])>=5&&(trG==1-fav||st.rw[fav]>st.rw[1-fav])?1-fav:-1,prs:Math.max(a,b)>=3,dec:st.rw[0]==1&&st.rw[1]==1}}
-function tryEvent(st){if(st.noEv)return null;if(--st.evc>0)return null;st.evc=2+Math.floor(R()*2);if(R()<.12)return null;const c=ctxOf(st),ws=EVT.map((e,k)=>{if((st.cd[k]??-99)>st.n-6)return 0;return e[4](c)<0?0:e[2]}),t=ws.reduce((a,b)=>a+b,0);if(t<=0)return null;
+function tryEvent(st){if(st.noEv)return null;if(--st.evc>0)return null;st.evc=1+Math.floor(R()*2);if(R()<.08)return null;const c=ctxOf(st),ws=EVT.map((e,k)=>{if((st.cd[k]??-99)>st.n-5)return 0;return e[4](c)<0?0:e[2]}),t=ws.reduce((a,b)=>a+b,0);if(t<=0)return null;
 let r=R()*t,k=0;for(;k<ws.length;k++){if((r-=ws[k])<0)break}if(k>=ws.length)return null;const e=EVT[k],who=e[4](c);st.cd[k]=st.n;if(st.fx.length>=3)st.fx.shift();st.fx.push({who,left:e[3],m:e[5]});st.evn=(st.evn||0)+1;if(!st.eventLog)st.eventLog=[];st.eventLog.push({name:e[0],point:st.n+1,who,good:!!GOOD[k]});if(st.eventLog.length>12)st.eventLog.shift();if(e[6]&&who!==2)e[6](st,who);return{i:k,name:e[0],desc:e[1],who,good:GOOD[k]}}
 function label(st,w,n){const p=st.P[w],net=p.sty=='sv'?1.6:p.sty=='atk'?.9:.5,L=[['포핸드 위너',p.fh],['백핸드 위너',p.bh*.9],['크로스 대각선 위너',(p.fh+p.bh)/2*.8],['다운더라인 위너',(p.fh+p.bh)/2*.7],['환상적인 발리',p.vo*net*.6],['완벽한 드롭샷',p.sp*.35],['슈퍼 로브',p.sp*.3]];if(n<=3)L.push(['슈퍼 리턴',p.bh*.9]);return wr(L)}
 function rallyN(st){const su=st.surf,rl=x=>x=='rly'||x=='def'?1.5:x=='sv'||x=='big'?-1.2:0,style=(rl(st.P[0].sty)+rl(st.P[1].sty))*.18;return Math.max(8,Math.round(10+R()*3.5+(su=='clay'?1:su=='grass'?-.6:0)+style))}
