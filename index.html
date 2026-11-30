@@ -1274,6 +1274,7 @@ function render(){if(!st)return;cx.save();if(shk>0)cx.translate(rr(-shk,shk),rr(
   cx.fillStyle=eventColor;cx.beginPath();cx.arc(ex+14,ey+eh/2,4,0,Math.PI*2);cx.fill();
   cx.fillStyle='#fff';cx.textAlign='center';cx.textBaseline='middle';cx.font='900 '+Math.max(10,Math.min(15,W*.034))+'px sans-serif';cx.fillText(ev,W/2,ey+eh/2,ew-36);
   cx.save();PT.forEach(p=>{const a=Math.max(0,Math.min(1,p.l/(p.m||1)));cx.globalAlpha=a;cx.fillStyle=p.c||'#fff';cx.beginPath();cx.arc(p.x,p.y,p.s||4,0,Math.PI*2);cx.fill()});cx.globalAlpha=1;if(flash>0){cx.fillStyle=`rgba(255,255,255,${Math.min(.22,flash*.22)})`;cx.fillRect(0,0,W,CH)}cx.restore();
+  cx.restore();
  }
  function hud(){return;}
  function scorePlayer(p){return p.goals*7+p.assists*4+p.shots*1.2+p.passes*.25+p.tackles*1.5+p.saves*2.4+p.ratings}
