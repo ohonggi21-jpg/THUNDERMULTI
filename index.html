@@ -2406,7 +2406,7 @@ TX._multi={
 };
 /* ---------- 매치 준비 ---------- */
 function newMatch(){const sex=R()<.5?'M':'F',pool=shuffle(PL.filter(b=>b[4]===sex)).slice(0,2),su=['hard','clay','grass'][R()*3|0];TX.sex=sex;TX.surf=su;TX.pl=pool.map(mkP);TX.prob=oddsP(TX.pl[0],TX.pl[1],su);TX.odds=TX.prob.map(p=>cl(.94/p,1.05,9.9));TX.st=mk(TX.pl[0],TX.pl[1],su);resetView()}
-function resetView(){TX.resultSaved=0;TX.anim=null;TX.gap=0;TX.time=0;TX.win=null;TX.saved=0;TX.pu=[0,0];TX.py=TX.st?(TX.st.side===0?[.97,.03]:[.03,.97]):[.97,.03];TX.vel=[0,0];TX.z=1;TX.cf=[];TX.pop=null;TX.fin=0;TX.evT=0;TX.nextEventIn=.55+R()*.85;TX.last=null;TX.hl=[0,0]}
+function resetView(){TX.resultSaved=0;TX.anim=null;TX.gap=0;TX.time=0;TX.win=null;TX.saved=0;TX.pu=[0,0];TX.py=TX.st?(TX.st.side===0?[.97,.03]:[.03,.97]):[.97,.03];TX.vel=[0,0];TX.z=1;TX.cf=[];TX.pop=null;TX.fin=0;TX.evT=0;TX.eventPopup=null;TX.nextEventIn=.55+R()*.85;TX.last=null;TX.hl=[0,0]}
 TX.qr=()=>TX.pl.map((p,i)=>({name:p.name,col:i?C1:C0,desc:FL[p.cc]+' 세계 '+p.rank+'위 · '+STL[p.sty]+' · 배당 '+TX.odds[i].toFixed(2)+'배'}));
 const ov=h=>{$('oTX').innerHTML=h;$('oTX').scrollTop=0};
 const bar=(l,v)=>`<div class="sbar"><span>${l}</span><i><u style="width:${v}%"></u></i><b>${v}</b></div>`;
@@ -2499,7 +2499,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-archive-close]'
 const say=t=>{const e=$('txc');if(e)e.textContent=t},pt4=['0','15','30','40'];
 function hud(){const st=TX.st,P=st.P,row=i=>`<div class="tr"><b>${FL[P[i].cc]} ${P[i].name}</b><span class="rw">${'●'.repeat(st.rw[i])}${'○'.repeat(2-st.rw[i])}</span><span class="gm">${st.g[i]}</span><span class="pt">${st.pt[i]>3?'게임':pt4[st.pt[i]]}</span><i>${st.srv===i?'🎾':''}</i><em style="width:${st.stam[i]}%;background:${i?C1:C0}"></em></div>`;
 $('txh').firstElementChild.innerHTML=row(0)+row(1)+`<div class="ts">${SUN[st.surf]} · 1게임 승부 · 체력바 표시${st.pt[0]==3&&st.pt[1]==3?' · 노애드 결승 포인트':''}</div>`}
-function showEv(ev){const P=TX.st.P,w=ev.who===2?'양 선수':P[ev.who]?.name||'선수',e=$('txe'),txt=`⚡ ${ev.name} · ${w} — ${ev.desc}`;window.THUNDER_AI?.pushEvent({type:'tennis_event',text:`${ev.name} · ${w} — ${ev.desc}`,source:'tennis-event',importance:'normal',data:{player:w,event:ev.name,description:ev.desc,good:!!ev.good}});e.textContent=txt;e.style.display='block';e.style.width='min(90vw,640px)';e.style.maxHeight='none';e.style.overflow='hidden';e.style.textAlign='center';e.style.opacity=1;e.style.borderColor=ev.good?'#7dff9b':'#ff9d9d';TX.multiEv={text:txt,good:!!ev.good};TX.evT=.58;sfx(ev.good?'up':'down')}
+function showEv(ev){const P=TX.st.P,w=ev.who===2?'양 선수':P[ev.who]?.name||'선수',txt=`⚡ ${ev.name} · ${w} — ${ev.desc}`;window.THUNDER_AI?.pushEvent({type:'tennis_event',text:`${ev.name} · ${w} — ${ev.desc}`,source:'tennis-event',importance:'normal',data:{player:w,event:ev.name,description:ev.desc,good:!!ev.good}});const box=$('txe');if(box)box.style.display='none';TX.eventPopup={name:ev.name,desc:ev.desc,who:ev.who,good:!!ev.good,t:1.08};TX.multiEv={text:txt,good:!!ev.good};sfx(ev.good?'up':'down')}
 function build(info){
  const st=TX.st,nr=st.side?1:0,vB=i=>i===nr?.97:.03,s=info.s,sh=[];let t=0;
  if(info.type==='df'){
@@ -2542,7 +2542,7 @@ function movePlayers(dt){
  TX.py[receiver]+=(receiverYGoal-TX.py[receiver])*follow;
  stampVelocity();
 }
-function tick(d,rd){const st=TX.st;TX.time+=rd;if(TX.evT>0){TX.evT-=d;if(TX.evT<=0)$('txe').style.opacity=0}
+function tick(d,rd){const st=TX.st;TX.time+=rd;if(TX.eventPopup){TX.eventPopup.t-=d;if(TX.eventPopup.t<=0)TX.eventPopup=null}if(TX.evT>0){TX.evT-=d;if(TX.evT<=0)$('txe').style.opacity=0}
 if(st&&!st.done){TX.nextEventIn=(TX.nextEventIn??(.55+R()*.85))-d;if(TX.nextEventIn<=0){const ev=randomEvent(st);if(ev)showEv(ev);TX.nextEventIn=R()<.22?.35+R()*.32:.72+R()*.82}}
 if(TX.gap>0){TX.gap-=d;return}
 if(!TX.anim){const info=step(st);TX.last=info;TX.anim=build(info);if(info.mp)say('🔥 매치 포인트!');return}
@@ -2641,6 +2641,22 @@ function draw(dt){
   cx.strokeStyle='#fff';cx.lineWidth=1;cx.beginPath();cx.arc(bx.x,bx.y-bx.h,bx.r*.72,.3,2.6);cx.stroke();
  }
  per(1-nr);per(nr);
+ // 이벤트 말풍선은 대상 선수의 머리 위를 따라다닌다
+ if(TX.eventPopup&&S!=='T_FINISH'&&S!=='T_RESULT'){
+  const ev=TX.eventPopup,who=ev.who,common=who===2,scale=common?1:SC(pv(who)),anchorX=common?W/2:X(TX.pu[who],pv(who)),anchorY=common?CH*.255:Y(pv(who))-112*scale;
+  const title='⚡ '+ev.name,desc=ev.desc,maxW=Math.min(W*.72,250),pad=9,fontTitle=Math.max(11,Math.min(15,12*scale+2)),fontDesc=Math.max(9,Math.min(12,10*scale+1));
+  cx.save();cx.textAlign='center';cx.textBaseline='middle';
+  cx.font='800 '+fontTitle+'px sans-serif';const tw=cx.measureText(title).width;
+  cx.font='600 '+fontDesc+'px sans-serif';const words=desc.split(/\\s+/),lines=[];let line='';
+  for(const word of words){const test=line?line+' '+word:word;if(cx.measureText(test).width>maxW-pad*2&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);if(lines.length>2)lines.splice(2,lines.length-2);
+  const textW=Math.max(tw,...lines.map(x=>{cx.font='600 '+fontDesc+'px sans-serif';return cx.measureText(x).width})),bw=Math.min(maxW,Math.max(118,textW+pad*2)),bh=pad*2+fontTitle+lines.length*(fontDesc+3),bx0=cl(anchorX-bw/2,6,W-bw-6),by0=cl(anchorY-bh-9,CH*.025,CH-bh-12),good=!!ev.good;
+  cx.globalAlpha=Math.min(1,ev.t>.18?1:ev.t/.18);cx.shadowColor=good?'#8dffad':'#ff7b7b';cx.shadowBlur=12;
+  cx.fillStyle=good?'#123b2b':'#451f2a';cx.strokeStyle=good?'#8dffad':'#ff8b98';cx.lineWidth=1.6;
+  cx.beginPath();cx.moveTo(bx0+9,by0);cx.lineTo(bx0+bw-9,by0);cx.quadraticCurveTo(bx0+bw,by0,bx0+bw,by0+9);cx.lineTo(bx0+bw,by0+bh-9);cx.quadraticCurveTo(bx0+bw,by0+bh,bx0+bw-9,by0+bh);cx.lineTo(bx0+9,by0+bh);cx.quadraticCurveTo(bx0,by0+bh,bx0,by0+bh-9);cx.lineTo(bx0,by0+9);cx.quadraticCurveTo(bx0,by0,bx0+9,by0);cx.closePath();cx.fill();cx.stroke();cx.shadowBlur=0;
+  cx.fillStyle=good?'#aaffc3':'#ffd0d4';cx.font='800 '+fontTitle+'px sans-serif';cx.fillText(title,bx0+bw/2,by0+pad+fontTitle*.5);
+  cx.fillStyle='#fff';cx.font='600 '+fontDesc+'px sans-serif';lines.forEach((ln,k)=>cx.fillText(ln,bx0+bw/2,by0+pad+fontTitle+fontDesc*.55+k*(fontDesc+3)));
+  cx.globalAlpha=1;cx.restore();
+ }
  if(S==='T_FINISH'||S==='T_RESULT'){const tx=W/2,ty=CH*.52;cx.save();cx.shadowColor='#ffd75e';cx.shadowBlur=18;cx.fillStyle='#ffd75e';cx.beginPath();cx.moveTo(tx-26,ty-60);cx.lineTo(tx+26,ty-60);cx.quadraticCurveTo(tx+26,ty-20,tx,ty-12);cx.quadraticCurveTo(tx-26,ty-20,tx-26,ty-60);cx.fill();cx.fillRect(tx-5,ty-14,10,18);cx.fillRect(tx-20,ty+4,40,8);cx.restore()}
  if(TX.pop){const p=TX.pop;p.t+=dt;if(p.t>.9)TX.pop=null;else{const pv2=pv(p.w),x=X(TX.pu[p.w],pv2),y=Y(pv2)-95*SC(pv2)-p.t*40;cx.globalAlpha=1-p.t/.9;cx.fillStyle=p.w?C1:C0;cx.font='900 '+Math.round(26*SC(pv2)*1.3)+'px sans-serif';cx.textAlign='center';cx.fillText(p.txt,x,y);cx.globalAlpha=1}}
  TX.cf.forEach(c=>{c.x+=c.vx*dt;c.y+=c.vy*dt;if(c.y>CH)c.y=-10;cx.fillStyle=c.c;cx.fillRect(c.x,c.y,6,4)});
