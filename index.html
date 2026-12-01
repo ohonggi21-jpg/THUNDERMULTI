@@ -1775,11 +1775,12 @@ const fix=()=>{const p=TN.pred,q=p.q;p.s[0]=[q[0],q[1]].includes(p.s[0])?p.s[0]:
 A.pred=keep=>{const t=TN,p=t.pred,q=p.q,s=p.s;let h=`<div class="tnh">📊 승부 예측</div><div class="tag">조별 우승 → 4강 → 결승 우승자를 차례로 선택 (확정 후 수정 불가 · 방장은 예측 안 해도 시작할 수 있어요)</div><div class="gr">${t.G.map((l,g)=>`<div class="gc"><h4>${'ABCD'[g]}${unit()} 우승 예상</h4>${l.map(x=>chip(x,q[g]==x.name?'sel':'',`data-a="pq" data-v="${g}|${x.name}"`)).join('')}</div>`).join('')}`;
 if(q.every(x=>x))h+=`<div class="gc wide"><h4>4강 대진 · 승자 예상</h4>${[0,1].map(i=>`<div class="vs">${[q[i*2],q[i*2+1]].map(n=>chip(by(n),s[i]==n?'sel':'',`data-a="ps" data-v="${i}|${n}"`)).join('<em>VS</em>')}</div>`).join('')}</div>`;
 if(s[0]&&s[1])h+=`<div class="gc wide"><h4>결승 · 월드 챔피언 예상</h4><div class="vs">${s.map(n=>chip(by(n),p.f==n?'sel':'',`data-a="pf" data-v="${n}"`)).join('<em>VS</em>')}</div></div>`;
-h+=`<div class="gc wide"><h4>⏱️ 경기별 시간 예측</h4><p class="sm">전체 대회 시간이 아니라, 대진표에서 각 경기를 시작하기 직전에 그 경기의 예상 시간을 입력합니다. 예선 4경기 · 4강 2경기 · 결승 1경기를 각각 따로 예측해요.</p></div>`;
+h+=`<div class="gc wide"><h4>⏱️ 혼자 하는 경기별 시간 예측</h4><p class="sm">QR 없이 혼자 진행해도 7경기 각각 시간을 예측할 수 있어요. 여기서 미리 입력하고, 실제 대진표의 경기 시작 직전에도 다시 확인하거나 수정할 수 있습니다. 각 경기 최대 +50점.</p>`+
+[['Q0','예선 A조'],['Q1','예선 B조'],['Q2','예선 C조'],['Q3','예선 D조'],['S0','4강 1경기'],['S1','4강 2경기'],['F0','결승']].map(([key,label])=>wcTimeField(key,label)).join('')+`</div>`;
 h+=`</div><button class="btn s" type="button" onclick="TM_openHost()">📱 친구들과 예측 공유 · QR 만들기</button><button class="btn s" type="button" onclick="TM_openHost('live')">📺 실시간 관전·응원 QR</button><button class="btn s" type="button" onclick="TM_openHost('both')">🔗 통합 QR (예측+관전+응원)</button><div class="tmFriends"></div>${p.f?'<button class="btn" type="button" data-a="lock">🔒 예측 확정! 토너먼트 시작</button>':''}<button class="btn s" type="button" data-a="skip">⏭️ 예측 안 하고 시작</button><button class="btn s" type="button" data-a="title">타이틀로</button>`;scr(h,keep===1)};
 A.pq=v=>{const[g,n]=v.split('|');TN.pred.q[+g]=n;fix();A.pred(1)};A.ps=v=>{const[i,n]=v.split('|');TN.pred.s[+i]=n;fix();A.pred(1)};A.pf=n=>{TN.pred.f=n;A.pred(1)};
 A.lock=()=>{TN.locked=1;TN.skipped=0;sfx('lock');A.intro()};
-A.skip=()=>{const t=TN;t.pred={q:[null,null,null,null],s:[null,null],f:null};t.locked=1;t.skipped=1;sfx('lock');A.intro()};
+A.skip=()=>{const t=TN,times=Object.assign({},t.pred?.times||{});t.pred={q:[null,null,null,null],s:[null,null],f:null,times};t.locked=1;t.skipped=1;sfx('lock');A.intro()};
 TN.mt=()=>{const t=TN;if(t.stage=='Q')return{list:t.G[t.i],title:`8강 ${t.i+1}경기`};if(t.stage=='S')return{list:[t.qw[t.i*2],t.qw[t.i*2+1]],title:`4강 ${t.i+1}경기`};return{list:t.sw,title:'결승'}};
 const br=()=>{
  const t=TN,n=p=>p?p.name:'대진 대기',col=p=>p&&p.col?p.col:'#68758b';
