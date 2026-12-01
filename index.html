@@ -1763,7 +1763,7 @@ A.mvp=id=>{if(TN.sp==='football'&&TN.stage==='S'&&String(id).includes('|')){cons
 function wcTimeField(key,title){
  const defaults={horse:30,arena:60,neon:60,tennis:35,football:40},base=defaults[TN.sp]||40;
  TN.pred=TN.pred||{};TN.pred.times=TN.pred.times||{};
- let value=Number(TN.pred.times[key]);if(!Number.isFinite(value)||value<5||value>300)value=base;
+ let value=Number(TN.pred.times[key]);if(!Number.isFinite(value)||value<5||value>300)value=base;TN.pred.times[key]=value;
  return '<div class="gc wide" style="margin-top:7px;padding:9px;text-align:left"><h4>⏱️ '+title+' 시간 예측</h4><p class="sm">이 경기 한 판의 예상 시간 · 최대 +50점</p><input type="number" min="5" max="300" step="0.1" value="'+value+'" oninput="TN.pred.times=TN.pred.times||{};TN.pred.times[\''+key+'\']=Number(this.value)" style="width:100%;max-width:210px;padding:9px;border-radius:9px;font-size:18px"><span class="sm"> 초</span></div>';
 }
 A.intro=()=>{
