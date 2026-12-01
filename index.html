@@ -2188,7 +2188,7 @@ function rtcFrameStart(ref){
   let busy=false,sequence=0;
   const sendFrame=()=>{
    const peers=Array.from(rtcHostPeers.values());
-   if(peers.length&&peers.every(entry=>entry.peer&&entry.peer.connectionState==='connected'))return;
+   if(!peers.length||peers.every(entry=>entry.peer&&entry.peer.connectionState==='connected'))return;
    if(busy||!rtcFrameCanvas||!source.width||!source.height)return;
    try{
     frameCtx.fillStyle='#05080e';frameCtx.fillRect(0,0,w,h);
