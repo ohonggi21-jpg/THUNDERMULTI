@@ -1152,7 +1152,7 @@ const Football=(()=>{
   window.Football=api;if(typeof TN!=='undefined'&&TN.sp==='football'&&TN.on)TN.mvpPred=TN.mvpPred||null;
   PT=[];MODE='football';if(!tournament&&!deferStart){go('F_MATCH');setM('g',140,.35);sfx('gun');say('⚽ 축구 경기 시작! 40초 풀타임입니다!',2);last=performance.now();scheduleLoop();}
  }
- function logEvent(def,actor,detail){const [name,type]=def;st.event=name+(actor?` · ${actor.name}`:'')+(detail?` — ${detail}`:'');st.eventType=type;st.eventT=2.25;st.eventCount=(st.eventCount||0)+1;st.log.push({t:st.t,tx:st.event});if(st.log.length>100)st.log.shift();window.THUNDER_AI?.pushEvent({type:type==='shot'||type==='goal'||type==='penalty'?'score':'football_event',text:st.event,source:'football-event',importance:type==='goal'||type==='red'?'critical':type==='shot'?'high':'normal'});if(!st.tournament||['goal','shot','red','save','penalty'].includes(type))say(st.event,type==='goal'||type==='red'?3:2);if(!st.tournament||['goal','shot','red','save','penalty'].includes(type))sfx(type==='goal'?'fan':type==='shot'?'up':type==='red'?'down':'click');
+ function logEvent(def,actor,detail){const [name,type]=def;if(actor){actor.eventPop={text:name,type,t:2.15,d:2.15}}st.event=name+(actor?` · ${actor.name}`:'')+(detail?` — ${detail}`:'');st.eventType=type;st.eventT=2.25;st.eventCount=(st.eventCount||0)+1;st.log.push({t:st.t,tx:st.event});if(st.log.length>100)st.log.shift();window.THUNDER_AI?.pushEvent({type:type==='shot'||type==='goal'||type==='penalty'?'score':'football_event',text:st.event,source:'football-event',importance:type==='goal'||type==='red'?'critical':type==='shot'?'high':'normal'});if(!st.tournament||['goal','shot','red','save','penalty'].includes(type))say(st.event,type==='goal'||type==='red'?3:2);if(!st.tournament||['goal','shot','red','save','penalty'].includes(type))sfx(type==='goal'?'fan':type==='shot'?'up':type==='red'?'down':'click');
   if(actor&&['shot','goal','save','red','yellow'].includes(type)){st.cam.mode=type==='shot'?'shot':'player';st.cam.focus=actor.id;st.cam.hold=type==='shot'?1.1:1.35;st.cam.tz=type==='shot'?1.38:1.62;st.cam.tx=actor.x;st.cam.ty=actor.y;}
  }
  function resetBall(team){st.lastPasser=null;st.ball.x=500;st.ball.y=300;st.ball.z=0;st.ball.vx=st.ball.vy=0;const p=nearest(team,500,300,'공격수')||nearest(team,500,300);st.ball.owner=p?.id||null;st.possession=team;st.shot=null;st.pass=null;st.ballTrail=[];}
@@ -1356,6 +1356,7 @@ function beginPenalty(){
     st.ballTrail.push({x:ball.x,y:ball.y,z:ball.z||0,life:.24});if(st.ballTrail.length>9)st.ballTrail.shift();
    }
    st.players.forEach((p,i)=>{
+    if(p.eventPop){p.eventPop.t-=dt;if(p.eventPop.t<=0)p.eventPop=null}
     if(!p.active)return;
     const side=p.team,attack=side===0?1:-1,home=positions[i%6],homeX=side?1000-home.x:home.x,homeY=home.y;
     const dx=ball.x-p.x,dy=ball.y-p.y,attacking=st.possession===side,pressing=st.players.filter(q=>q.team===side&&q.active&&q.role!=='골키퍼').sort((a,b)=>Math.hypot(a.x-ball.x,a.y-ball.y)-Math.hypot(b.x-ball.x,b.y-ball.y))[0]?.id===p.id;
@@ -1447,6 +1448,21 @@ function drawPlayer(p,project){
     cx.shadowColor='#000';cx.shadowBlur=8;cx.fillStyle='#06131df5';cx.beginPath();cx.roundRect(labelPos.x-tw/2,ly,tw,21,7);cx.fill();cx.shadowBlur=0;cx.strokeStyle=p.teamCol;cx.lineWidth=1.7;cx.stroke();
     cx.fillStyle='#fff';cx.fillText(p.name,labelPos.x,ly+14);
     if(p.stamina!=null){const pct=clamp(p.stamina,0,100),bw=Math.max(44,tw),bx=labelPos.x-bw/2,by=ly+23,col=pct<=18?'#ff4141':pct<=38?'#ff873d':pct<=62?'#ffd75e':'#7dff9b';cx.fillStyle='#000e';cx.fillRect(bx,by,bw,5);cx.fillStyle=col;cx.fillRect(bx,by,bw*pct/100,5);if(pct<=60){cx.fillStyle=col;cx.font='900 8px sans-serif';cx.fillText(pct<=18?'⚠ 탈진 위험 · '+Math.round(pct)+'%':'체력 '+Math.round(pct)+'%',labelPos.x,by+14)}}cx.restore();
+   }
+   if(p.eventPop&&p.eventPop.t>0){
+    const ev=p.eventPop,labelPos=project(p.x,p.y),depth2=.79+p.y/600*.30;
+    const text=String(ev.text||'경기 이벤트').slice(0,22),fade=Math.min(1,ev.t/.28);
+    const palette={goal:'#ffd75e',shot:'#9de5ff',save:'#7dff9b',red:'#ff6262',yellow:'#ffe07a',penalty:'#ffb3dc',pass:'#8bdcff',tackle:'#ff9b72',counter:'#c9a7ff',scramble:'#ffffff'};
+    const color=palette[ev.type]||'#8de5ff';
+    cx.save();cx.globalAlpha=fade;cx.font='900 12px sans-serif';cx.textAlign='center';cx.textBaseline='middle';
+    const bw=Math.min(190,Math.max(92,cx.measureText(text).width+22)),bh=25;
+    const bx=Math.max(8,Math.min(W-bw-8,labelPos.x-bw/2)),by=Math.max(8,labelPos.y-88*depth2);
+    cx.shadowColor=color;cx.shadowBlur=12;cx.fillStyle='rgba(4,13,25,.96)';cx.strokeStyle=color;cx.lineWidth=1.8;
+    cx.beginPath();cx.roundRect(bx,by,bw,bh,8);cx.fill();cx.stroke();cx.shadowBlur=0;
+    cx.fillStyle=color;cx.fillText(text,bx+bw/2,by+bh/2+.5);
+    cx.fillStyle='rgba(4,13,25,.96)';cx.strokeStyle=color;cx.lineWidth=1.4;
+    cx.beginPath();cx.moveTo(labelPos.x-5,by+bh-1);cx.lineTo(labelPos.x+5,by+bh-1);cx.lineTo(labelPos.x,by+bh+6);cx.closePath();cx.fill();cx.stroke();
+    cx.restore();
    }
   }
 function render(){if(!st)return;cx.save();if(shk>0)cx.translate(rr(-shk,shk),rr(-shk,shk));cx.fillStyle='#07131a';cx.fillRect(0,0,W,CH);const c=st.cam,project=(x,y,z=0)=>({x:500+(x-500)-(y-300)*.085,y:300+(y-300)*.90-z});const cp=project(c.x,c.y);const scale=Math.max(.1,Math.min(W/1000,(CH-118)/600))*c.z;cx.translate(W/2,CH*.51);cx.scale(scale,scale);cx.translate(-cp.x,-cp.y);cx.save();cx.translate(500,300);cx.transform(1,0,-.085,.90,0,0);cx.translate(-500,-300);drawPitch();cx.restore();
