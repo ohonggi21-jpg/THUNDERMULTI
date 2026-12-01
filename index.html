@@ -1793,6 +1793,7 @@ function wcTimeField(key,title){
 }
 A.intro=()=>{
  const t=TN;
+ if(t.noPrediction&&t.sp==='football'&&(t.stage==='S'||t.stage==='F'))return scr('<div class="tnh">⚽ '+(t.stage==='S'?'4강 동시중계':'월드 챔피언십 결승')+'</div>'+br()+'<div class="tag">승자·시간·MVP 예측 없이 경기를 진행합니다.</div><button class="btn" type="button" data-a="go">'+(t.stage==='S'?'📺 4강 두 경기 동시 시작!':'⚽ 결승전 시작!')+'</button><button class="btn s" type="button" data-a="title">타이틀로</button>');
  if(t.sp==='football'&&t.stage==='S'){
   const pairs=[[t.qw[0],t.qw[1]],[t.qw[2],t.qw[3]]];
   return scr('<div class="tnh">⚽ 4강 동시중계 · MVP 승부예측</div>'+br()+'<div class="tag">두 준결승을 동시에 진행합니다. 각 경기 MVP를 선택하세요. 7경기 시간은 대진표 화면에서 미리 입력했고 첫 경기 시작과 함께 잠깁니다.</div><div class="gr">'+pairs.map((pair,g)=>'<div class="gc"><h4>4강 '+(g+1)+'경기 · '+pair[0].name+' vs '+pair[1].name+'</h4>'+pair.map(team=>'<div style="border-left:4px solid '+team.col+';padding-left:6px;margin:6px 0"><b style="color:'+team.col+'">'+team.name+'</b>'+team.e.players.map(p=>'<button class="pc '+(t.mvpPreds[g]===p.id?'sel':'')+'" type="button" data-a="mvp" data-v="'+g+'|'+p.id+'" style="--c:'+team.col+'"><i></i><b>'+p.name+'</b><small>'+p.role+'</small></button>').join('')+'</div>').join('')+'</div>').join('')+'</div><button class="btn" type="button" data-a="go">📺 4강 두 경기 동시 시작!</button><button class="btn s" type="button" data-a="title">타이틀로</button>');
