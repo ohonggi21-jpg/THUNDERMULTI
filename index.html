@@ -2531,7 +2531,7 @@ function rtcHostStart(ref){
   if(!manualFrames)rtcHostStream=rtcCaptureCanvas.captureStream(15);
   const videoTrack=rtcHostStream.getVideoTracks()[0];
   if(videoTrack){videoTrack.enabled=true;videoTrack.contentHint='motion'}
-  rtcCaptureTimer=setInterval(()=>{paintFrame();if(manualFrames&&videoTrack)try{videoTrack.requestFrame()}catch(e){}},1000/15);
+  rtcCaptureTimer=setInterval(()=>{if(!rtcHostPeers.size)return;paintFrame();if(manualFrames&&videoTrack)try{videoTrack.requestFrame()}catch(e){}},1000/15);
   rtcHostRef=ref;const viewers=ref.child('viewers');
   rtcHostAdded=snap=>{
    if(!snap.key||rtcHostPeers.has(snap.key))return;
