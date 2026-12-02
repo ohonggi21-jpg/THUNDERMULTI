@@ -2415,7 +2415,7 @@ function finishTennisMulti(){
  const t=TN,stage=t.stage;
  for(let g=0;g<MM.length;g++){
   const z=MM[g].result;t.i=g;
-  t.tennisRows=[{name:z.winner.name,m:200,tx:`${t.tennisSurf} 코트 · ${z.score} 승리 · ${z.time.toFixed(1)}초 · 이벤트 ${z.events||0}회`},{name:z.loser.name,m:100,tx:`${t.tennisSurf} 코트 · ${z.score} 패배 · ${z.time.toFixed(1)}초 · 이벤트 ${z.events||0}회`}];
+  t.tennisRows=[{name:z.winner.name,m:200,tx:`${t.tennisSurf} 코트 · ${z.score} 승리 · ${z.time.toFixed(1)}초 · ${z.events||0}회 이벤트 · ${MM[g].tx.pace?.label||'정석 플레이'}`},{name:z.loser.name,m:100,tx:`${t.tennisSurf} 코트 · ${z.score} 패배 · ${z.time.toFixed(1)}초 · ${z.events||0}회 이벤트 · ${MM[g].tx.pace?.label||'정석 플레이'}`}];
   rec1();
  }
  stopM();
@@ -2423,7 +2423,7 @@ function finishTennisMulti(){
  else if(stage==='S'){t.stage='F';t.i=0;adv('4강 종료!','두 준결승 경기 완료 · 승자들이 결승에 진출',t.sw,'🏆 결승전 시작')}
  else{t.i=0;res()}
 }
-function finishM(){const t=TN,stage=t.stage;if(t.sp==='football'){for(let g=0;g<MM.length;g++){ld(g);t.i=g;t.mvpPred=t.mvpPreds?.[g]||null;rec1()}stopM();t.mvpPred=null;t.mvpPreds=[null,null];if(stage==='Q'){t.stage='S';t.i=0;adv('8강 종료!','8강 4경기 동시중계 완료 · 승리한 4팀이 4강 진출',t.qw,'⚔️ 4강 두 경기 시작')}else{t.stage='F';t.i=0;adv('4강 종료!','준결승 2경기 동시중계 완료 · 두 승자가 결승에 진출',t.sw,'🏆 결승전 시작')}return}for(let g=0;g<4;g++){if(t.sp==='tennis'){const m=MM[g],z=m.result;t.i=g;t.tennisRows=[{name:z.winner.name,m:200,tx:`${t.tennisSurf} 코트 · ${z.score} 승리`},{name:z.loser.name,m:100,tx:`${t.tennisSurf} 코트 · ${z.score} 패배`}];rec1()}else{ld(g);t.i=g;rec1()}}t.stage='S';t.i=0;adv('예선 종료!','4강 진출자 발표 · 각 '+unit()+' 우승자',t.qw,'⚔️ 4강 시작')}
+function finishM(){const t=TN,stage=t.stage;if(t.sp==='football'){for(let g=0;g<MM.length;g++){ld(g);t.i=g;t.mvpPred=t.mvpPreds?.[g]||null;rec1()}stopM();t.mvpPred=null;t.mvpPreds=[null,null];if(stage==='Q'){t.stage='S';t.i=0;adv('8강 종료!','8강 4경기 동시중계 완료 · 승리한 4팀이 4강 진출',t.qw,'⚔️ 4강 두 경기 시작')}else{t.stage='F';t.i=0;adv('4강 종료!','준결승 2경기 동시중계 완료 · 두 승자가 결승에 진출',t.sw,'🏆 결승전 시작')}return}for(let g=0;g<4;g++){if(t.sp==='tennis'){const m=MM[g],z=m.result;t.i=g;t.tennisRows=[{name:z.winner.name,m:200,tx:`${t.tennisSurf} 코트 · ${z.score} 승리 · ${z.time.toFixed(1)}초 · ${m.tx.pace?.label||'정석 플레이'}`},{name:z.loser.name,m:100,tx:`${t.tennisSurf} 코트 · ${z.score} 패배 · ${z.time.toFixed(1)}초 · ${m.tx.pace?.label||'정석 플레이'}`}];rec1()}else{ld(g);t.i=g;rec1()}}t.stage='S';t.i=0;adv('예선 종료!','4강 진출자 발표 · 각 '+unit()+' 우승자',t.qw,'⚔️ 4강 시작')}
 function syncTNZoomGuide(){const z=!!(TN&&TN.multi&&TN.zoom>=0);$('tnReturn').hidden=!z;document.querySelectorAll('#mv .mq').forEach((q,i)=>{const base=q.dataset.baseLabel||q.firstChild?.textContent?.replace(/ \(터치하여 4분할 복귀 🔍\)$/,'')||'';if(!q.dataset.baseLabel)q.dataset.baseLabel=base;if(q.firstChild)q.firstChild.textContent=base+(z&&TN.zoom===i?' (터치하여 4분할 복귀 🔍)':'')})}
 $('tnReturn').onclick=()=>{if(!TN||!TN.multi)return;TN.zoom=-1;syncTNZoomGuide();sfx('click')};
 $('mv').addEventListener('click',e=>{const q=e.target.closest('.mq');if(!q||!TN.multi||TN.matchCount===1)return;const g=+q.id.slice(2);TN.zoom=TN.zoom==g?-1:g;syncTNZoomGuide();sfx('click')});
@@ -3158,6 +3158,19 @@ const STL={atk:'공격형 베이스라이너',def:'수비형 베이스라이너'
 const SUN={hard:'하드 코트',clay:'클레이 코트',grass:'잔디 코트'};
 const STB={atk:{hard:2,clay:0,grass:1},def:{hard:0,clay:3,grass:-1},sv:{hard:1,clay:-2,grass:4},all:{hard:1,clay:1,grass:1},big:{hard:2,clay:-1,grass:3},rly:{hard:0,clay:3,grass:-2},ctr:{hard:1,clay:2,grass:0}};
 const OC={hard:'#1d6b43',clay:'#8f4a2c',grass:'#2f7a34'},CC={hard:'#2c6db7',clay:'#c8683a',grass:'#4aa043'},C0='#ffd75e',C1='#4fc3f7';
+const TENNIS_PACES=[
+ {label:'⚡ 번개 속공',weight:14,rally:.72,shot:.88,rest:.86},
+ {label:'🚀 빠른 전개',weight:20,rally:.87,shot:.94,rest:.94},
+ {label:'🎾 정석 플레이',weight:24,rally:1,shot:1,rest:1},
+ {label:'🧠 전술 접전',weight:20,rally:1.16,shot:1.04,rest:1.08},
+ {label:'🔥 긴 랠리 대결',weight:15,rally:1.38,shot:1.10,rest:1.15},
+ {label:'🏆 마라톤 혈투',weight:7,rally:1.58,shot:1.16,rest:1.22}
+];
+function rollTennisPace(){
+ let n=R()*TENNIS_PACES.reduce((sum,p)=>sum+p.weight,0);
+ for(const p of TENNIS_PACES){n-=p.weight;if(n<=0)return{...p}}
+ return{...TENNIS_PACES[2]};
+}
 /* 이름,국적,나이,랭킹,성별,스타일,주력코트, 서브,포핸드,백핸드,발리,스피드,체력,집중력,멘탈,경험 */
 const PL=[
 ['민준 하','KR',24,12,'M','atk','hard',84,87,80,66,82,78,76,72,68],['카를로스 벨라','ES',29,3,'M','rly','clay',76,85,88,62,90,92,84,88,92],
@@ -3172,7 +3185,7 @@ const cl=(x,a,b)=>Math.max(a,Math.min(b,x)),ovr=p=>p.sv*.22+(p.fh+p.bh)/2*.3+p.v
 const wr=l=>{let t=l.reduce((a,x)=>a+x[1],0),r=R()*t;for(const x of l)if((r-=x[1])<0)return x[0];return l[0][0]};
 const rec=()=>{try{const v=JSON.parse(localStorage.getItem('txRec')||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch(e){return{}}},saveRec=o=>{try{localStorage.setItem('txRec',JSON.stringify(o))}catch(e){}};
 function mkP(b){const c=Math.round(rr(-6,6)),p={name:b[0],cc:b[1],age:b[2],rank:b[3],sex:b[4],sty:b[5],fav:b[6],cond:c},balance=tmBalanceMultiplier('tennis',p.name);['sv','fh','bh','vo','sp','st','fo','me','ex'].forEach((k,i)=>p[k]=cl((b[7+i]+c)*balance,40,99));return p}
-function mk(A,B,su){return{P:[A,B],surf:su,stam:[100,100],rw:[0,0],g:[0,0],pt:[0,0],srv:R()<.5?0:1,side:0,rounds:[],fx:[],cd:{},n:0,evc:1+Math.floor(R()*2),evn:0,eventLog:[],strk:[0,0],S:{ace:[0,0],df:[0,0],win:[0,0],pts:[0,0],rally:0},done:false,win:null,noEv:false}}
+function mk(A,B,su){return{P:[A,B],surf:su,pace:null,stam:[100,100],rw:[0,0],g:[0,0],pt:[0,0],srv:R()<.5?0:1,side:0,rounds:[],fx:[],cd:{},n:0,evc:1+Math.floor(R()*2),evn:0,eventLog:[],strk:[0,0],S:{ace:[0,0],df:[0,0],win:[0,0],pts:[0,0],rally:0},done:false,win:null,noEv:false}}
 /* ---------- 이벤트 70종: [이름, 설명, 가중치, 지속(포인트), 대상(c), 효과, 즉시효과] ---------- */
 const EVT=[
 ['에이스 폭격','서브 성공률이 크게 상승!',8,6,c=>c.rnd,{sv:.12,ace:.12}],
@@ -3259,7 +3272,7 @@ function ctxOf(st){const[a,b]=st.pt,[ga,gb]=st.g,o=[ovr(st.P[0]),ovr(st.P[1])],l
 return{rnd:R()<.5?0:1,srv:st.srv,lowSt:st.stam[li]<78?li:-1,trP,trG,und:Math.abs(o[0]-o[1])>=5&&(trG==1-fav||st.rw[fav]>st.rw[1-fav])?1-fav:-1,prs:Math.max(a,b)>=3,dec:st.rw[0]==1&&st.rw[1]==1}}
 function randomEvent(st){if(st.noEv||st.done)return null;const c=ctxOf(st),eligible=[];for(let k=0;k<EVT.length;k++){const who=EVT[k][4](c);if(who>=0)eligible.push({k,who})}if(!eligible.length)return null;const pick=eligible[Math.floor(R()*eligible.length)],k=pick.k,e=EVT[k],who=pick.who;if(st.fx.length>=8)st.fx.shift();st.fx.push({who,left:e[3],m:e[5]});st.evn=(st.evn||0)+1;if(!st.eventLog)st.eventLog=[];st.eventLog.push({name:e[0],point:st.n+1,who,good:!!GOOD[k]});if(e[6]&&who!==2)e[6](st,who);if(st.eventLog.length>60)st.eventLog.splice(0,st.eventLog.length-60);return{name:e[0],desc:e[1],who,good:!!GOOD[k]}}
 function label(st,w,n){const p=st.P[w],net=p.sty=='sv'?1.6:p.sty=='atk'?.9:.5,L=[['포핸드 위너',p.fh],['백핸드 위너',p.bh*.9],['크로스 대각선 위너',(p.fh+p.bh)/2*.8],['다운더라인 위너',(p.fh+p.bh)/2*.7],['환상적인 발리',p.vo*net*.6],['완벽한 드롭샷',p.sp*.35],['슈퍼 로브',p.sp*.3]];if(n<=3)L.push(['슈퍼 리턴',p.bh*.9]);return wr(L)}
-function rallyN(st){const su=st.surf,rl=x=>x=='rly'||x=='def'?1.5:x=='sv'||x=='big'?-1.2:0,style=(rl(st.P[0].sty)+rl(st.P[1].sty))*.18;return Math.max(8,Math.round(10+R()*3.5+(su=='clay'?1:su=='grass'?-.6:0)+style))}
+function rallyN(st){const su=st.surf,rl=x=>x=='rly'||x=='def'?1.5:x=='sv'||x=='big'?-1.2:0,style=(rl(st.P[0].sty)+rl(st.P[1].sty))*.18,pace=st.pace?.rally||1,fatigue=Math.min(1.1,(st.n||0)*.1),swing=rr(.78,1.24);return Math.max(5,Math.min(23,Math.round((10+R()*3.5+(su=='clay'?1:su=='grass'?-.6:0)+style+fatigue)*pace*swing)))}
 /* 한 포인트 진행: 이벤트 → 확률 계산 → 결과 → 점수/게임/판 갱신 */
 function step(st){const s=st.srv,r=1-s,E=[eff(st,0),eff(st,1)],S=E[s],Rr=E[r],m=[mods(st,0),mods(st,1)],prs=Math.max(st.pt[0],st.pt[1])>=3,su=st.surf,
 mp=[0,1].some(x=>st.rw[x]==1&&st.g[x]==2&&st.pt[x]>=3),vr=cl(m[0].vr+m[1].vr,0,.6);
@@ -3277,7 +3290,7 @@ return info}
 function oddsP(A,B,su){let a=0;const N=240;for(let k=0;k<N;k++){const st=mk(A,B,su);st.noEv=true;st.srv=k&1;let g=0;while(!st.done&&g++<400)step(st);if(st.win===0)a++}const p=cl(a/N,.04,.96);return[p,1-p]}
 TX._t={mk,step,oddsP,PL,mkP,EVT};
 TX._multi={
- prepare:(a,b,surf)=>{TX.on=0;TX.surf=surf;TX.multiEv=null;TX.pl=[{...a.e,cc:a.raw?a.raw[1]:a.e.cc},{...b.e,cc:b.raw?b.raw[1]:b.e.cc}];TX.prob=oddsP(TX.pl[0],TX.pl[1],surf);TX.odds=TX.prob.map(p=>cl(.94/p,1.05,9.9));TX.st=mk(TX.pl[0],TX.pl[1],surf);resetView();TX.cf=[];return TX._multi.save()},
+ prepare:(a,b,surf)=>{TX.on=0;TX.surf=surf;TX.multiEv=null;TX.pl=[{...a.e,cc:a.raw?a.raw[1]:a.e.cc},{...b.e,cc:b.raw?b.raw[1]:b.e.cc}];TX.prob=oddsP(TX.pl[0],TX.pl[1],surf);TX.odds=TX.prob.map(p=>cl(.94/p,1.05,9.9));TX.st=mk(TX.pl[0],TX.pl[1],surf);TX.st.pace=rollTennisPace();resetView();TX.cf=[];return TX._multi.save()},
  save:()=>{const o={};for(const k of Object.keys(TX)){if(k==='_t'||k==='_multi'||typeof TX[k]==='function')continue;try{o[k]=structuredClone(TX[k])}catch(e){o[k]=TX[k]}}return o},
  load:o=>{for(const k of Object.keys(o))TX[k]=structuredClone(o[k]);TX.on=0;S='T_MATCH'},
  step:(dt)=>{TX.t0+=dt;tick(dt,dt);movePlayers(dt);if(flash>0)flash=Math.max(0,flash-dt*1.6);shk*=.9},
@@ -3286,7 +3299,7 @@ TX._multi={
  result:()=>{const st=TX.st,w=st.win,l=1-w;return{winner:st.P[w],loser:st.P[l],score:st.rw[w]+':'+st.rw[l],time:TX.time,events:st.evn||0,eventLog:(st.eventLog||[]).slice(-5)}}
 };
 /* ---------- 매치 준비 ---------- */
-function newMatch(){const sex=R()<.5?'M':'F',pool=shuffle(PL.filter(b=>b[4]===sex)).slice(0,2),su=['hard','clay','grass'][R()*3|0];TX.sex=sex;TX.surf=su;TX.pl=pool.map(mkP);TX.prob=oddsP(TX.pl[0],TX.pl[1],su);TX.odds=TX.prob.map(p=>cl(.94/p,1.05,9.9));TX.st=mk(TX.pl[0],TX.pl[1],su);resetView()}
+function newMatch(){const sex=R()<.5?'M':'F',pool=shuffle(PL.filter(b=>b[4]===sex)).slice(0,2),su=['hard','clay','grass'][R()*3|0];TX.sex=sex;TX.surf=su;TX.pl=pool.map(mkP);TX.prob=oddsP(TX.pl[0],TX.pl[1],su);TX.odds=TX.prob.map(p=>cl(.94/p,1.05,9.9));TX.st=mk(TX.pl[0],TX.pl[1],su);TX.st.pace=rollTennisPace();resetView()}
 function resetView(){TX.resultSaved=0;TX.anim=null;TX.gap=0;TX.time=0;TX.win=null;TX.saved=0;TX.pu=[0,0];TX.py=TX.st?(TX.st.side===0?[.97,.03]:[.03,.97]):[.97,.03];TX.vel=[0,0];TX.z=1;TX.cf=[];TX.pop=null;TX.fin=0;TX.evT=0;TX.eventPopup=null;TX.nextEventIn=.55+R()*.85;TX.last=null;TX.hl=[0,0]}
 TX.qr=()=>TX.pl.map((p,i)=>({name:p.name,col:i?C1:C0,desc:FL[p.cc]+' 세계 '+p.rank+'위 · '+STL[p.sty]+' · 배당 '+TX.odds[i].toFixed(2)+'배'}));
 const ov=h=>{$('oTX').innerHTML=h;$('oTX').scrollTop=0};
@@ -3295,8 +3308,8 @@ function pcard(i,hide){const p=TX.pl[i],r=rec()[p.name]||{w:0,l:0};if(hide)retur
 return`<div class="tpc" style="--c:${i?C1:C0}"><div class="fl">${FL[p.cc]}</div><h3>${p.name}</h3><p class="sm">${p.cc} · ${p.age}세 · 세계 ${p.rank}위</p><p class="sm">${STL[p.sty]} · 주력 ${SUN[p.fav]}</p><p class="cd ${p.cond>=0?'up':'dn'}">컨디션 ${p.cond>0?'+':''}${p.cond}</p>${[['서브',p.sv],['포핸드',p.fh],['백핸드',p.bh],['발리',p.vo],['스피드',p.sp],['체력',p.st],['집중력',p.fo],['멘탈',p.me],['경험',p.ex]].map(x=>bar(x[0],x[1])).join('')}<p class="sm">전적 ${r.w}승 ${r.l}패</p><div class="odd">배당 <b>${TX.odds[i].toFixed(2)}</b>배 · 승률 ${Math.round(TX.prob[i]*100)}%</div></div>`}
 function start(){soloTimeDrafts.tennis=null;soloTimeGuess=null;soloStartLock=false;TX.on=1;aud();go('T_ROULETTE');MODE='tennis';setM('r',150);newMatch();ov('<div class="tnh">🎾 TENNIS</div><div class="tag">추첨볼로 선수 대진을 공개합니다.</div>');window.TM_runDrawBall(TX.pl.map((p,i)=>({name:p.name,col:i?C1:C0,meta:p.cc+' · 세계 '+p.rank+'위'})),{title:'테니스 선수 추첨',subtitle:'두 선수를 차례로 추첨해 대진을 확정합니다.',icon:'racket'},()=>{sfx('big');flash=.7;confirmUI()})}
 function confirmUI(){go('T_CONFIRM');MODE='tennis';const sx=TX.sex=='M'?'남자':'여자';if(!TX.prediction||TX.prediction.locked)TX.prediction={winner:null,score:null,locked:false};
-ov(`<div class="tnh">🎾 TENNIS</div><div class="tag">${sx} 단식 · ${SUN[TX.surf]} · 1게임 승부 · 노애드</div><div class="tcs">${pcard(0)}<div class="vsx">VS</div>${pcard(1)}</div><div class="gc wide" style="margin:12px auto;max-width:900px"><h4>🎯 경기 결과 예측</h4><p class="sm">경기 시작 버튼을 누르면 예측이 마감돼요. 승리할 선수를 선택하세요.</p><div class="vs">${[0,1].map(i=>`<button class="pc ${TX.prediction.winner===i?'sel':''}" type="button" data-tx="pred" data-v="${i}|1-0">${TX.pl[i].name} 승리 · 단판</button>`).join('')}</div></div>${soloTimePanelHTML('tennis')}<div class="tbt"><button class="btn" type="button" data-tx="go">🎾 경기 시작! · 예측 마감</button><button class="btn s QRB" type="button" onclick="TM_openHost('single')">📱 친구 예측 QR</button><button class="btn s QRB" type="button" onclick="TM_openHost('live')">📺 실시간 관전·응원 QR</button><button class="btn s QRB" type="button" onclick="TM_openHost('both')">🔗 통합 QR (예측+관전+응원)</button><div class="tmFriends"></div><button class="btn s" type="button" data-tx="re">🔄 선수 다시 뽑기</button><button class="btn s" type="button" data-tx="home">타이틀로</button></div>`);bindSoloTimePanel('tennis');if(window.TM_paint)window.TM_paint()}
-function ready(){if(TX.prediction)TX.prediction.locked=true;go('T_READY');MODE='tennis';setM('d',126,.3);TX.st=mk(TX.pl[0],TX.pl[1],TX.surf);resetView();hud();ov('');say('코트 위에 선수들이 입장합니다!');runMatchCountdown('PLAY!',begin,'tennis')}
+ov(`<div class="tnh">🎾 TENNIS</div><div class="tag">${sx} 단식 · ${SUN[TX.surf]} · ${TX.st.pace?.label||'정석 플레이'} · 1게임 승부 · 노애드</div><div class="tcs">${pcard(0)}<div class="vsx">VS</div>${pcard(1)}</div><div class="gc wide" style="margin:12px auto;max-width:900px"><h4>🎯 경기 결과 예측</h4><p class="sm">경기 시작 버튼을 누르면 예측이 마감돼요. 승리할 선수를 선택하세요.</p><div class="vs">${[0,1].map(i=>`<button class="pc ${TX.prediction.winner===i?'sel':''}" type="button" data-tx="pred" data-v="${i}|1-0">${TX.pl[i].name} 승리 · 단판</button>`).join('')}</div></div>${soloTimePanelHTML('tennis')}<div class="tbt"><button class="btn" type="button" data-tx="go">🎾 경기 시작! · 예측 마감</button><button class="btn s QRB" type="button" onclick="TM_openHost('single')">📱 친구 예측 QR</button><button class="btn s QRB" type="button" onclick="TM_openHost('live')">📺 실시간 관전·응원 QR</button><button class="btn s QRB" type="button" onclick="TM_openHost('both')">🔗 통합 QR (예측+관전+응원)</button><div class="tmFriends"></div><button class="btn s" type="button" data-tx="re">🔄 선수 다시 뽑기</button><button class="btn s" type="button" data-tx="home">타이틀로</button></div>`);bindSoloTimePanel('tennis');if(window.TM_paint)window.TM_paint()}
+function ready(){if(TX.prediction)TX.prediction.locked=true;go('T_READY');MODE='tennis';setM('d',126,.3);const matchPace=TX.st&&TX.st.pace?TX.st.pace:rollTennisPace();TX.st=mk(TX.pl[0],TX.pl[1],TX.surf);TX.st.pace=matchPace;resetView();hud();ov('');say('코트 위에 선수들이 입장합니다!');runMatchCountdown('PLAY!',begin,'tennis')}
 function begin(){go('T_MATCH');MODE='tennis';$('oTX').innerHTML='';setM('g',140,.55);sfx('gun');shk=6;say('경기 시작! 1게임 승부');TX.gap=.4}
 TX.restart=ready;TX.start=start;
 /* ===== THUNDER DAILY · 경기 기반 신문 시스템 ===== */
@@ -3402,13 +3415,13 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-archive-close]'
 /* ---------- 진행 ---------- */
 const say=t=>{const e=$('txc');if(e)e.textContent=t},pt4=['0','15','30','40'];
 function hud(){const st=TX.st,P=st.P,row=i=>`<div class="tr"><b>${FL[P[i].cc]} ${P[i].name}</b><span class="rw">${'●'.repeat(st.rw[i])}${'○'.repeat(2-st.rw[i])}</span><span class="gm">${st.g[i]}</span><span class="pt">${st.pt[i]>3?'게임':pt4[st.pt[i]]}</span><i>${st.srv===i?'🎾':''}</i><em style="width:${st.stam[i]}%;background:${i?C1:C0}"></em></div>`;
-$('txh').firstElementChild.innerHTML=row(0)+row(1)+`<div class="ts">${SUN[st.surf]} · 1게임 승부 · 체력바 표시${st.pt[0]==3&&st.pt[1]==3?' · 노애드 결승 포인트':''}</div>`}
+$('txh').firstElementChild.innerHTML=row(0)+row(1)+`<div class="ts">${SUN[st.surf]} · ${st.pace?.label||'정석 플레이'} · 1게임 승부 · 체력바 표시${st.pt[0]==3&&st.pt[1]==3?' · 노애드 결승 포인트':''}</div>`}
 function showEv(ev){const P=TX.st.P,w=ev.who===2?'양 선수':P[ev.who]?.name||'선수',txt=`⚡ ${ev.name} · ${w} — ${ev.desc}`;window.THUNDER_AI?.pushEvent({type:'tennis_event',text:`${ev.name} · ${w} — ${ev.desc}`,source:'tennis-event',importance:'normal',data:{player:w,event:ev.name,description:ev.desc,good:!!ev.good}});const box=$('txe');if(box)box.style.display='none';TX.eventPopup={name:ev.name,desc:ev.desc,who:ev.who,good:!!ev.good,t:1.08};TX.multiEv={text:txt,good:!!ev.good};sfx(ev.good?'up':'down')}
 function build(info){
- const st=TX.st,nr=st.side?1:0,vB=i=>i===nr?.97:.03,s=info.s,sh=[];let t=0;
+ const st=TX.st,nr=st.side?1:0,vB=i=>i===nr?.97:.03,s=info.s,sh=[],pace=st.pace||TENNIS_PACES[2],fatigue=1+Math.min(.12,(st.n||0)*.018),pointFlow=rr(.84,1.18)*fatigue;let t=0;
  if(info.type==='df'){
-  for(let q=0;q<2;q++){sh.push({h:s,a:{u:TX.pu[s],v:vB(s)},b:{u:q?-1.25:1.25,v:s===nr?.22:.78},t0:t,t1:t+.28,arc:32,out:1,type:info.type,curve:rr(-.08,.08),spin:1});t+=.3}
-  return{sh,dur:t+.28,info,t:0,q:-1};
+  for(let q=0;q<2;q++){const shot=.28*pace.shot*pointFlow*rr(.92,1.08);sh.push({h:s,a:{u:TX.pu[s],v:vB(s)},b:{u:q?-1.25:1.25,v:s===nr?.22:.78},t0:t,t1:t+shot,arc:32,out:1,type:info.type,curve:rr(-.08,.08),spin:1});t+=shot*1.07}
+  return{sh,dur:t+.18*pace.rest*pointFlow,info,t:0,q:-1};
  }
  const want=info.type==='err'?1-info.w:info.w;let cnt=Math.max(1,info.n);
  while(((s+cnt-1)%2)!==want)cnt++;
@@ -3418,11 +3431,11 @@ function build(info){
   const a={u:q?pu:TX.pu[h],v:q?pv0:vB(h)};
   const b=q===0?{u:(R()<.5?-1:1)*rr(.3,.6),v:h===nr?.34:.66}:{u:(R()<.5?-1:1)*rr(.1,.75),v:h===nr?.1:.9};
   if(out){b.u=R()<.5?-1.22:1.22;if(R()<.4){b.u=rr(-.4,.4);b.v=h===nr?.56:.44}}
-  const shotDur=q?.40:.48,curve=rr(-.16,.16)*(st.surf==='grass'?.72:1),arc=(q?30:42)+(st.surf==='clay'?7:0);
+  const shotDur=(q?.40:.48)*pace.shot*pointFlow*rr(.92,1.08),curve=rr(-.16,.16)*(st.surf==='grass'?.72:1),arc=(q?30:42)+(st.surf==='clay'?7:0);
   sh.push({h,a,b,t0:t,t1:t+shotDur,arc,out,type:info.type,curve,spin:st.surf==='clay'?1.35:st.surf==='grass'?.8:1});
   t+=shotDur;pu=b.u;pv0=b.v;
  }
- return{sh,dur:t+.22,info,t:0,q:-1};
+ return{sh,dur:t+(.14+R()*.16)*pace.rest*pointFlow,info,t:0,q:-1};
 }
 function movePlayers(dt){
  const st=TX.st;if(!st)return;
@@ -3452,7 +3465,7 @@ if(TX.gap>0){TX.gap-=d;return}
 if(!TX.anim){const info=step(st);TX.last=info;TX.anim=build(info);if(info.mp)say('🔥 매치 포인트!');return}
 const a=TX.anim;a.t+=d;
 if(a.t>=a.dur){const i=a.info;TX.anim=null;hud();TX.pop={t:0,txt:i.type=='ace'?'ACE!':i.type=='df'?'DF':'+1',w:i.w};say(i.text+(i.game?' — '+(i.round?'세트 종료!':'게임 종료!'):''));window.THUNDER_AI?.pushEvent({type:i.done?'finish':'score',text:`${st.P[i.w].name} 득점! ${st.P[0].name} ${st.pt[0]} : ${st.P[1].name} ${st.pt[1]}${i.game?' · 게임 종료':''}`,source:'tennis-score',importance:i.done?'critical':'high',data:{scorer:st.P[i.w].name,score:[st.pt[0],st.pt[1]],games:[st.g[0],st.g[1]],sets:[st.rw[0],st.rw[1]],event:i.text}});
- sfx(i.w===0?'lock':'beep');TX.gap=i.round?1.2:i.game?.55:.22;if(i.done)finish()}}
+ sfx(i.w===0?'lock':'beep');const pausePace=st.pace?.rest||1;TX.gap=(i.round?rr(.9,1.55):i.game?rr(.4,.86):rr(.12,.42))*pausePace;if(i.done)finish()}}
 function finish(){const st=TX.st;TX.win=st.win;if(!(TN&&TN.on&&TN.sp==='tennis'))window.TM_newsPublish?.('tennis',st.P[st.win].name,`${st.P[0].name} vs ${st.P[1].name} · ${st.P[st.win].name} 우승`,[TX.last?.text].filter(Boolean));if(TN&&TN.multi&&TN.sp==='tennis')return;go('T_FINISH');MODE='tennis';TX.fin=3.4;flash=1;shk=7;sfx('fan');after(500,()=>sfx('fin'));say('🏆 '+st.P[st.win].name+' 우승!');
 for(let i=0;i<90;i++)TX.cf.push({x:rr(0,W),y:rr(-CH*.5,0),vx:rr(-40,40),vy:rr(60,200),c:['#ffd75e','#e63946','#fff','#4fc3f7','#7dff9b'][i%5]})}
 function result(){if(TX.resultSaved)return;TX.resultSaved=1;const st=TX.st,w=st.win,l=1-w,P=st.P,S0=st.S,R0=rec();R0.g=R0.g||{aces:0,rally:0,fast:999};
@@ -3465,7 +3478,7 @@ if(!(typeof TN!=='undefined'&&TN.on&&TN.sp==='tennis'))hallRecord('tennis',P.map
 go('T_RESULT');MODE='tennis';setM('',0);
 const tennisBadge=Math.max(...S0.ace)>0?`🎯 서브 에이스 왕 ${P[S0.ace.indexOf(Math.max(...S0.ace))].name} (${Math.max(...S0.ace)}개)`:`🏃 마라톤 랠리 ${S0.rally}구`;ov(`<div class="card"><h2>🏆 우승!</h2><h3 style="color:${w?C1:C0}">${FL[P[w].cc]} ${P[w].name}</h3>${badgeHTML(tennisBadge)}<p>${st.rw[w]}:${st.rw[l]}로 승리했습니다!${upset?' <b style="color:#ffd75e">🔥 대이변! (배당 '+TX.odds[w].toFixed(2)+'배)</b>':''}</p>
 <ol class="rl" style="list-style:none">${st.rounds.map((r,i)=>`<li style="--c:${r.w?C1:C0}"><b>${i+1}판</b> ${r.g[0]} : ${r.g[1]} <small>${P[r.w].name} 승</small></li>`).join('')}</ol>
-<p class="sm">에이스 ${S0.ace[0]}/${S0.ace[1]} · 더블폴트 ${S0.df[0]}/${S0.df[1]} · 위너 ${S0.win[0]}/${S0.win[1]} · 최장 랠리 ${S0.rally}구 · 경기 시간 ${t}초</p>${soloTimeResultHtml(TX.time)}
+<p class="sm">에이스 ${S0.ace[0]}/${S0.ace[1]} · 더블폴트 ${S0.df[0]}/${S0.df[1]} · 위너 ${S0.win[0]}/${S0.win[1]} · 최장 랠리 ${S0.rally}구 · 경기 시간 ${t}초 · 전개 ${st.pace?.label||'정석 플레이'}</p>${soloTimeResultHtml(TX.time)}
 <p class="sm">누적 전적 ${P[w].name} ${nw.w}승 ${nw.l}패(현재 ${nw.s}연승) · ${P[l].name} ${nl.w}승 ${nl.l}패</p><p class="sm">🎯 내 예측: ${pred.locked&&pred.winner!=null?`${TX.pl[pred.winner].name} ${pred.score} · ${predExact?'정확히 적중!':predHit?'승자는 적중 · 스코어는 빗나감':'빗나감'}`:'참여하지 않음'}</p>${nb.length?'<p class="sm">🏅 신기록! '+nb.join(' · ')+'</p>':''}
 <div class="b2"><button class="btn" type="button" data-tx="next">다음 게임!</button><button class="btn s" type="button" data-tx="home">타이틀로 돌아가기</button></div></div>`)}
 /* ---------- 그리기 ---------- */
