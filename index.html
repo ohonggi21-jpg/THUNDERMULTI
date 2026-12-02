@@ -2937,24 +2937,46 @@ function bootInfo(h){const b=document.getElementById('tmBoot');if(b)b.innerHTML=
  }
  window.TM_popCheer=popCheerRain;
  function watchSpectator(id,room,p,onBack){
-   const ref=db.ref('tmRooms/'+id),rf=ref.child('matchState'),cf=ref.child('cheers');let current=null,closed=false,off=()=>{};
+   const ref=db.ref('tmRooms/'+id),rf=ref.child('matchState'),cf=ref.child('cheers');let current=null,closed=false,off=()=>{},activeRound=Number(room.roundNo)||1;
    const draw=v=>{current=v||{status:'방장이 경기를 시작하기를 기다리는 중',names:(room.list||arr(room.groups).flat()).map(x=>x.name)};const names=arr(current.names),stats=arr(current.stats);const activeVideo=document.getElementById('tmSpectatorVideo');if(activeVideo){rtcSetStatus('tmLiveStatus',current.status||'경기 대기 중');const te=document.getElementById('tmLiveTime');if(te)te.textContent='경기 시간 '+Number(current.time||0).toFixed(1)+'초';const ee=document.getElementById('tmLiveEvent');if(ee)ee.textContent=current.event||'';const we=document.getElementById('tmLiveWinner');if(we)we.textContent=current.winner?'🏆 우승: '+current.winner:'';return}let h=`<div class="live-card"><h2>📺 ${esc(room.sportName)} 실시간 관전</h2><p>${esc(p.icon)} ${esc(p.nick)}님 환영해요!</p><div style="position:relative;overflow:hidden;background:#02060c;border:1px solid #ffd75e88;border-radius:12px;padding:6px;margin:10px 0"><img id="tmSpectatorFrame" alt="방장의 실시간 경기 화면" style="display:block;width:100%;max-height:58vh;min-height:180px;object-fit:contain;background:#000;border-radius:8px"><video id="tmSpectatorVideo" autoplay playsinline webkit-playsinline muted controls style="display:none;width:100%;max-height:58vh;min-height:180px;object-fit:contain;background:#000;border-radius:8px"></video><div id="tmSpectatorCheerRain" class="tmCheerRain watch"></div><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button id="tmStartPlayback" type="button">▶ 영상 재생</button><button id="tmRetryVideo" type="button">↻ 다시 연결</button></div><p id="tmStreamStatus" class="tmMuted">방장의 실제 경기 화면을 연결하고 있어요…</p></div><h3 id="tmLiveStatus">${esc(current.status||'경기 대기 중')}</h3><p id="tmLiveTime">경기 시간 ${Number(current.time||0).toFixed(1)}초</p>`;
      if(names.length)h+=`<div>${names.map((n,i)=>{const st=stats[i]||{};return `<div class="live-row"><b>${esc(n)}</b><span>${esc(st.label||'참가 중')}</span></div><div class="live-meter"><i style="width:${Math.max(0,Math.min(100,Number(st.progress)||0))}%"></i></div>`}).join('')}</div>`;
      if(current.event)h+=`<p id="tmLiveEvent" style="color:#ffd75e;font-weight:900">${esc(current.event)}</p>`;else h+='<p id="tmLiveEvent"></p>';h+='<h2 id="tmLiveWinner">'+(current.winner?'🏆 우승: '+esc(current.winner):'')+'</h2>';
      h+=`<button id="tmCheerNow">📣 응원 보내기</button><button id="tmLiveClose">${onBack?'↩ 예측 점수로 돌아가기':'관전 나가기'}</button><p class="tmMuted">경기 진행 정보는 Firebase를 통해 실시간 공유돼요. 응원은 경기 능력치에 영향을 주지 않아요.</p></div>`;
      show(h);document.getElementById('tmCheerNow').onclick=()=>{cf.push({nick:p.nick,at:Date.now()}).catch(e=>alert(fbErr(e)));sfx('click')};document.getElementById('tmStartPlayback').onclick=()=>{const v=document.getElementById('tmSpectatorVideo');if(v){v.muted=true;v.play().then(()=>rtcSetStatus('tmStreamStatus','🔴 방장 경기 화면 재생 중')).catch(()=>rtcSetStatus('tmStreamStatus','브라우저에서 영상 재생을 허용해 주세요'))}};document.getElementById('tmRetryVideo').onclick=()=>{rtcSetStatus('tmStreamStatus','영상 연결을 새로 시작하고 있어요…');rtcViewerConnect(ref,'tmSpectatorVideo','tmStreamStatus')};document.getElementById('tmLiveClose').onclick=()=>{closed=true;off();rtcViewerStop();rtcFrameWatchStop();if(onBack)onBack();else close();};
    };
-   const cb=s=>draw(s.val());rf.on('value',cb);const cheerListenAt=Date.now(),cheerCb=snap=>{const v=snap.val()||{};if((v.at||0)>=cheerListenAt)window.TM_popCheer?.('tmSpectatorCheerRain',v.nick||'친구')};cf.on('child_added',cheerCb);off=()=>{rf.off('value',cb);cf.off('child_added',cheerCb)};liveOff=off;draw(room.live||null);
+   const cb=s=>draw(s.val());rf.on('value',cb);
+   const cheerListenAt=Date.now(),cheerCb=snap=>{const v=snap.val()||{};if((v.at||0)>=cheerListenAt)window.TM_popCheer?.('tmSpectatorCheerRain',v.nick||'친구')};cf.on('child_added',cheerCb);
+   const roundRef=ref.child('roundNo'),roundCb=snap=>{
+    const nextRound=Number(snap.val())||1;if(nextRound<=activeRound)return;activeRound=nextRound;
+    ref.once('value').then(full=>{if(closed)return;const data=full.val();if(!data)return;room=data;current=data.matchState||{status:'새 경기 대기 중',names:[]};draw(current)}).catch(e=>console.warn('다음 경기 관전 정보 갱신 실패',e));
+   };roundRef.on('value',roundCb);
+   off=()=>{rf.off('value',cb);roundRef.off('value',roundCb);cf.off('child_added',cheerCb)};liveOff=off;draw(room.live||null);
    // 관전자별 WebRTC 수신 연결
    rtcFrameWatch(ref,'tmSpectatorFrame','tmStreamStatus');
    rtcViewerConnect(ref,'tmSpectatorVideo','tmStreamStatus');
  }
  function chooseCombined(id,room,p){show(`<h2>🔗 통합 초대에 참가했어요!</h2><p>${esc(p.icon)} ${esc(p.nick)}님, 원하는 참가 방식을 골라 주세요.</p><button id="tmChoosePred">📱 친구 예측 참여하기</button><button id="tmChooseWatch">📺 실시간 관전·응원하기</button><button onclick="TM_close()">닫기</button><p class="tmMuted">예측과 관전은 같은 경기 방을 사용해요. 두 기능 모두 이용하려면 한 가지를 마친 뒤 초대 링크를 다시 열어 다른 방식을 선택하면 돼요.</p>`);document.getElementById('tmChoosePred').onclick=()=>{bootInfo('<h2>📱 친구 예측 모드</h2><p>예측을 제출해 보세요!</p>');(room.type==='both'&&room.groups)?renderPred(id,room,p):renderSingle(id,room,p)};document.getElementById('tmChooseWatch').onclick=()=>watchSpectator(id,room,p)}
- function watchLive(id,room,pred,p){let last='',shown=false,cdT=null;const unit=room.sport==='horse'?'팀':'조';let fab=document.getElementById('tmFab');
+ function watchLive(id,room,pred,p){let last='',shown=false,cdT=null,activeRound=Number(room.roundNo)||1;const unit=room.sport==='horse'?'팀':'조';let fab=document.getElementById('tmFab');
  if(!fab){fab=document.createElement('button');fab.id='tmFab';fab.textContent='📊 점수·랭킹';fab.style.cssText=FAB;document.body.appendChild(fab)}
  fab.style.display='';fab.onclick=()=>show(last);
  const row=(l,m,r)=>`<p class="tmRow"><b>${esc(l)}</b><br>내 예측 <b>${esc(m)}</b> → 실제 ${r?'<b>'+esc(r)+'</b>':'?'} ${!r?'⏳':r===m?'✅ 적중':'❌ 빗나감'}</p>`;
- const view=r=>{if(ended)return;r=r||{};const live=r.live||{},rows=arr(r.board),done=!!r.done,sc=scoreOf(pred.pick!=null?{pick:pred.pick,time:pred.time,score:pred.score}:{prediction:pred},live,room);
+ const view=r=>{
+  if(ended)return;
+  r=r||{};
+  const observedRound=Number(r.roundNo)||activeRound;
+  if(room.keepOpen&&observedRound>activeRound){
+   activeRound=observedRound;shown=false;last='';
+   const nextRoom=Object.assign({},r);
+   try{liveOff()}catch(e){}liveOff=()=>{};
+   rtcViewerStop();rtcFrameWatchStop();predLockOff();
+   if(nextRoom.groups&&(nextRoom.type==='tour'||nextRoom.type==='both')){
+    if(nextRoom.sport==='football')renderFootballTournamentPred(id,nextRoom,p);
+    else renderPred(id,nextRoom,p);
+   }else if(nextRoom.list)renderSingle(id,nextRoom,p);
+   else watchSpectator(id,nextRoom,p);
+   return;
+  }
+  const live=r.live||{},rows=arr(r.board),done=!!r.done,sc=scoreOf(pred.pick!=null?{pick:pred.pick,time:pred.time,score:pred.score}:{prediction:pred},live,room);
  let h=`<h2>${done?'🏆 최종 결과':'🎉 예측 제출 완료!'}</h2><p>${esc(p.icon)} ${esc(p.nick)}님 · 방장의 경기가 실시간으로 중계돼요.</p><div style="background:#02060c;border:1px solid #ffd75e88;border-radius:12px;padding:6px;margin:10px 0"><img id="tmPredictionFrame" alt="방장의 실시간 경기 화면" style="display:block;width:100%;max-height:58vh;min-height:180px;object-fit:contain;background:#000;border-radius:8px"><video id="tmPredictionVideo" autoplay playsinline webkit-playsinline muted controls style="display:none;width:100%;max-height:58vh;min-height:180px;object-fit:contain;background:#000;border-radius:8px"></video><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button id="tmPredPlay" type="button">▶ 영상 재생</button><button id="tmPredRetry" type="button">↻ 다시 연결</button></div><p id="tmPredictionStreamStatus" class="tmMuted">방장의 실제 경기 화면을 연결하고 있어요…</p></div>`;
  if(pred.pick!=null){h+=row('우승',pred.pick,live.winner);if(pred.score&&live.football){const idx=live.football.teams.indexOf(pred.pick),g=live.football.score||[],actual=idx>=0&&g.length===2?g[idx]+'-'+g[1-idx]:'미정';h+='<p class="tmRow">⚽ 스코어 예측 <b>'+esc(pred.score)+'</b> → 실제 <b>'+esc(actual)+'</b> · 스코어 보너스 <b>+'+(sc.scorePts||0)+'점</b></p>'}}else{const qw=live.qw||{},sw=live.sw||{};pred.q.forEach((n,i)=>{h+=row(`${'ABCD'[i]}${unit} 우승`,n,qw[i])});pred.s.forEach((n,i)=>{h+=row(`4강 ${i+1}경기 승자`,n,sw[i])});h+=row('🏆 월드 챔피언',pred.f,live.champ)}
  if(room.sport==='football'&&pred.scores&&live.scores){
@@ -3115,7 +3137,7 @@ function renderPred(id,room,p){
    lockRef.once('value').then(snap=>{
     const state=snap.val();if(state&&state.locked){predictionLocked=true;draw();return false}
     if(submitting)return false;submitting=true;
-    return db.ref('tmRooms/'+id+'/participants/'+uid).set({uid,nick:p.nick,icon:p.icon,prediction:prediction,submitted:true,submittedAt:Date.now()}).then(()=>true);
+    return db.ref('tmRooms/'+id+'/participants/'+uid).update({uid,nick:p.nick,icon:p.icon,prediction:prediction,submitted:true,submittedAt:Date.now()}).then(()=>true);
    }).then(ok=>{if(ok){predLockOff();watchLive(id,room,prediction,p)}}).catch(e=>{submitting=false;showError('제출 실패: '+fbErr(e))});
   };
   document.getElementById('tmSubmit').onclick=()=>submitPrediction('full');
@@ -3158,14 +3180,14 @@ function renderSingle(id,room,p){
    if(isFootball){
     if(!scoreGuess)return show('<h2>예상 스코어를 골라 줘</h2><p>선택한 팀 기준 예상 스코어를 선택해 줘.</p><button onclick="TM_close()">닫기</button>');
     const pred={pick:pick,score:scoreGuess};
-    db.ref('tmRooms/'+id+'/participants/'+uid).set({uid:uid,nick:p.nick,icon:p.icon,pick:pick,score:scoreGuess,submitted:true,submittedAt:Date.now()}).then(()=>watchLive(id,room,pred,p)).catch(e=>show('<h2>제출 실패</h2><p>'+esc(fbErr(e))+'</p><button onclick="TM_close()">닫기</button>'));
+    db.ref('tmRooms/'+id+'/participants/'+uid).update({uid:uid,nick:p.nick,icon:p.icon,pick:pick,score:scoreGuess,submitted:true,submittedAt:Date.now()}).then(()=>watchLive(id,room,pred,p)).catch(e=>show('<h2>제출 실패</h2><p>'+esc(fbErr(e))+'</p><button onclick="TM_close()">닫기</button>'));
     return;
    }
    const raw=Number(document.getElementById('tmTimeGuess').value);
    if(!Number.isFinite(raw)||raw<5||raw>300)return show('<h2>시간을 확인해 줘</h2><p>5초에서 300초 사이로 입력해 줘.</p><button onclick="TM_close()">닫기</button>');
    timeGuess=Number(raw.toFixed(1));
    const pred={pick:pick,time:timeGuess};
-   db.ref('tmRooms/'+id+'/participants/'+uid).set({uid:uid,nick:p.nick,icon:p.icon,pick:pick,time:timeGuess,submitted:true,submittedAt:Date.now()}).then(()=>watchLive(id,room,pred,p)).catch(e=>show('<h2>제출 실패</h2><p>'+esc(fbErr(e))+'</p><button onclick="TM_close()">닫기</button>'));
+   db.ref('tmRooms/'+id+'/participants/'+uid).update({uid:uid,nick:p.nick,icon:p.icon,pick:pick,time:timeGuess,submitted:true,submittedAt:Date.now()}).then(()=>watchLive(id,room,pred,p)).catch(e=>show('<h2>제출 실패</h2><p>'+esc(fbErr(e))+'</p><button onclick="TM_close()">닫기</button>'));
   };
  };
  draw();
