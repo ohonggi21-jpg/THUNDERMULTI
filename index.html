@@ -1547,25 +1547,49 @@ function beginPenalty(){
   if(pk.kicker){pk.kicker.x=pk.fromX;pk.kicker.y=300;pk.kicker.runPhase=0;pk.kicker.tx=pk.fromX;pk.kicker.ty=300}
   if(pk.keeper){pk.keeper.x=pk.team===0?935:65;pk.keeper.y=300;pk.keeper.runPhase=0}
   st.ball.x=pk.team===0?878:122;st.ball.y=300;st.ball.owner=null;
-  st.cam.mode='wide';st.cam.tx=500;st.cam.ty=300;st.cam.tz=1.12;
-  logEvent(['승부차기 준비!','penalty'],pk.kicker,`${st.teams[pk.team].name} ${pk.attempts[pk.team]+1}번째 키커`);
+  // 승부차기 전용 구도: 해당 공격 방향의 키커·골키퍼·골대가 함께 보이도록 한다.
+  st.cam.mode='penalty';st.cam.focus=pk.kicker?pk.kicker.id:null;st.cam.hold=0;
+  st.cam.tx=pk.team===0?900:100;st.cam.ty=300;st.cam.tz=1.34;
+  logEvent(['승부차기 준비!','penalty'],pk.kicker,st.teams[pk.team].name+' '+(pk.attempts[pk.team]+1)+'번째 키커');
  }
  function finishFootball(){
   if(st.done)return;
   for(let i=0;i<110;i++){const a=R()*Math.PI*2,sp=rr(70,260),x=W*(.18+R()*.64),y=CH*(.18+R()*.42);PT.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-80,g:95,l:rr(1.5,2.8),m:2.8,c:['#ffd75e','#fff','#7dff9b','#4a9eff','#ff6b9a'][i%5],s:rr(2,5)})}
-  flash=Math.max(flash,.35);shk=8;st.done=true;if(!st.tournament){window.TM_newsPublish?.('football',st.teams[st.winner].name,`${st.teams[0].name} ${st.score[0]} : ${st.score[1]} ${st.teams[1].name}${st.penalty?' · 승부차기 '+st.penalty:''} · MVP ${Football.mvp()?.name||'미정'}`,st.log.slice(-4).map(x=>x.tx));window.recordFootballHall?.(st)}st.cam.mode='wide';st.cam.focus=null;st.cam.tx=500;st.cam.ty=300;st.cam.tz=1;st.finT=0;if(!st.tournament)go('F_FINISH');sfx('fan');
+  flash=Math.max(flash,.35);shk=8;st.done=true;
+  if(!st.tournament){window.TM_newsPublish?.('football',st.teams[st.winner].name,st.teams[0].name+' '+st.score[0]+' : '+st.score[1]+' '+st.teams[1].name+(st.penalty?' · 승부차기 '+st.penalty:'')+' · MVP '+(Football.mvp()?.name||'미정'),st.log.slice(-4).map(x=>x.tx));window.recordFootballHall?.(st)}
+  st.cam.mode='wide';st.cam.focus=null;st.cam.hold=0;st.cam.tx=500;st.cam.ty=300;st.cam.tz=1;
+  if(st.penalty){st.cam.x=500;st.cam.y=300;st.cam.z=1;}
+  st.finT=0;if(!st.tournament)go('F_FINISH');sfx('fan');
  }
  function updatePenalty(dt){
   const pk=st.pk;if(!pk)return;
   pk.timer+=dt;
-  if(pk.phase==='setup'){preparePenaltyKick();return}
-  if(pk.phase==='run'){
+  if(pk.phase==='setup'){
+   preparePenaltyKick();
+  }else if(pk.phase==='run'){
    if(pk.kicker){pk.kicker.x+=((pk.team===0?862:138)-pk.kicker.x)*Math.min(1,dt*2.4);pk.kicker.runPhase+=dt*18}
-   if(pk.timer>.52){pk.phase='flight';pk.timer=0;st.ball.x=pk.team===0?878:122;st.ball.y=300;st.cam.tz=1.42;st.cam.tx=500;st.cam.ty=300;}
+   if(pk.timer>.52){
+    pk.phase='flight';pk.timer=0;st.ball.x=pk.team===0?878:122;st.ball.y=300;
+    st.cam.mode='penalty';st.cam.focus=pk.keeper?pk.keeper.id:null;
+    st.cam.tx=pk.team===0?914:86;st.cam.ty=300;st.cam.tz=1.42;
+   }
   }else if(pk.phase==='flight'){
    const k=Math.min(1,pk.timer/.62);st.ball.x=(pk.team===0?878:122)+(pk.team===0?72:-72)*k;st.ball.y=300+(pk.targetY-300)*k;
    if(pk.keeper){const dive=pk.goal?pk.targetY:300+(pk.targetY-300)*.65;pk.keeper.y+=(dive-pk.keeper.y)*Math.min(1,dt*7);pk.keeper.runPhase+=dt*15}
-   if(k>=1){pk.phase='result';pk.timer=0;if(pk.goal){pk.scores[pk.team]++;if(pk.kicker){pk.kicker.goals++;pk.kicker.ratings+=4}logEvent(['골인!','goal'],pk.kicker,`${st.teams[pk.team].name} 성공 · ${pk.scores[0]} : ${pk.scores[1]}`)}else{if(pk.keeper){pk.keeper.saves++;pk.keeper.ratings+=3}logEvent(['골키퍼 선방!','save'],pk.keeper,`${st.teams[pk.team].name} 실패 · ${pk.scores[0]} : ${pk.scores[1]}`)}pk.attempts[pk.team]++;pk.history.push({team:pk.team,goal:pk.goal});}
+   if(k>=1){
+    pk.phase='result';pk.timer=0;
+    if(pk.goal){
+     pk.scores[pk.team]++;if(pk.kicker){pk.kicker.goals++;pk.kicker.ratings+=4}
+     logEvent(['골인!','goal'],pk.kicker,st.teams[pk.team].name+' 성공 · '+pk.scores[0]+' : '+pk.scores[1]);
+    }else{
+     if(pk.keeper){pk.keeper.saves++;pk.keeper.ratings+=3}
+     logEvent(['골키퍼 선방!','save'],pk.keeper,st.teams[pk.team].name+' 실패 · '+pk.scores[0]+' : '+pk.scores[1]);
+    }
+    // 일반 득점·선방 연출이 카메라를 경기장 중앙이나 선수 얼굴로 급히 당기지 않도록 한다.
+    st.cam.mode='penalty';st.cam.focus=pk.goal?(pk.kicker?pk.kicker.id:null):(pk.keeper?pk.keeper.id:null);
+    st.cam.hold=0;st.cam.tx=pk.team===0?900:100;st.cam.ty=300;st.cam.tz=1.30;
+    pk.attempts[pk.team]++;pk.history.push({team:pk.team,goal:pk.goal});
+   }
   }else if(pk.phase==='result'&&pk.timer>0.72){
    const a=pk.attempts[0],b=pk.attempts[1],remainingA=Math.max(0,5-a),remainingB=Math.max(0,5-b);
    let winner=null;
@@ -1573,9 +1597,16 @@ function beginPenalty(){
    else if(a<5&&pk.scores[0]>pk.scores[1]+remainingB)winner=0;
    else if(b<5&&pk.scores[1]>pk.scores[0]+remainingA)winner=1;
    else if(a>=5&&b>=5&&a===b&&pk.scores[0]===pk.scores[1]){ /* sudden death continues */ }
-   if(winner!==null){st.winner=winner;st.penalty=pk.scores.join('-');logEvent(['승부차기 종료!','goal'],null,`${st.teams[winner].name} 승리 (${st.penalty})`);st.pk=null;finishFootball();return;}
+   if(winner!==null){
+    st.winner=winner;st.penalty=pk.scores.join('-');
+    logEvent(['승부차기 종료!','goal'],null,st.teams[winner].name+' 승리 ('+st.penalty+')');
+    st.pk=null;finishFootball();return;
+   }
    pk.turn++;pk.phase='setup';pk.timer=0;
   }
+  // 승부차기 중에는 update()의 일반 경기 카메라 로직이 실행되지 않으므로 여기서 직접 보간한다.
+  const cam=st.cam,rate=pk.phase==='flight'?7.2:5.8,ease=1-Math.exp(-Math.max(0,dt)*rate);
+  cam.x+=(cam.tx-cam.x)*ease;cam.y+=(cam.ty-cam.y)*ease;cam.z+=(cam.tz-cam.z)*ease;
  }
  function update(dt){if(!st)return;st.players.forEach(p=>{if(p.eventPop){p.eventPop.t-=dt;if(p.eventPop.t<=0)p.eventPop=null}});PT=PT.filter(p=>{p.l-=dt;if(p.l<=0)return false;p.vy+=((p.g||0)*dt);p.x+=(p.vx||0)*dt;p.y+=(p.vy||0)*dt;return true});if(st.pk){updatePenalty(dt);return;}if(st.done){if(st.tournament)return;st.finT=(st.finT||0)+dt;if(st.finT>2.4&&!st.resultShown){st.resultShown=true;go('F_RESULT');if(st.solo)showSoloResult()}return;}st.t=Math.min(40,st.t+dt);st.eventT-=dt;st.nextEvent-=dt;st.goalFlash=Math.max(0,st.goalFlash-dt);
   const ball=st.ball;let owner=playerById(ball.owner);
