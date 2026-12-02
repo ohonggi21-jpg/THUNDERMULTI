@@ -490,6 +490,122 @@ if(window.Element&&!Element.prototype.replaceChildren){
 }
 const $=i=>document.getElementById(i),R=Math.random,rr=(a,b)=>a+R()*(b-a),cv=$('cv'),cx=cv.getContext('2d');
 const shuffle=items=>{const out=items.slice();for(let i=out.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[out[i],out[j]]=[out[j],out[i]]}return out};
+
+/* ===== 자동 밸런스 패치 시스템: 10경기마다 통계 기반 조정 ===== */
+const TM_BALANCE_KEY='tmBalanceV1';
+const TM_BALANCE_GAMES=['horse','pro','neon','tennis','football'];
+const TM_BALANCE_LABELS={horse:'경마',pro:'프로게이머',neon:'네온 팽이',tennis:'테니스',football:'축구'};
+function tmBalanceGameKey(game){return game==='arena'?'pro':game}
+function tmBalanceData(){
+ try{
+  const raw=JSON.parse(localStorage.getItem(TM_BALANCE_KEY)||'{}');
+  const d=raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:{};
+  if(!d.stats||typeof d.stats!=='object')d.stats={};
+  if(!d.mods||typeof d.mods!=='object')d.mods={};
+  if(!Array.isArray(d.patches))d.patches=[];
+  d.matches=Math.max(0,Number(d.matches)||0);
+  d.sincePatch=Math.max(0,Number(d.sincePatch)||0);
+  return d;
+ }catch(e){return{version:1,matches:0,sincePatch:0,stats:{},mods:{},patches:[]}}
+}
+function tmBalanceSave(d){try{localStorage.setItem(TM_BALANCE_KEY,JSON.stringify(d))}catch(e){console.warn('밸런스 데이터 저장 실패',e)}}
+function tmBalanceMultiplier(game,name){
+ const key=tmBalanceGameKey(game);
+ if(!TM_BALANCE_GAMES.includes(key)||!name)return 1;
+ const d=tmBalanceData(),entry=d.mods&&d.mods[key]&&d.mods[key][String(name)];
+ const level=Math.max(-4,Math.min(4,Number(entry&&entry.level)||0));
+ return 1+level*.015;
+}
+function tmBalanceEsc(value){
+ return String(value==null?'':value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function tmBalanceToast(patch){
+ if(!patch||!patch.changes||!patch.changes.length)return;
+ const old=document.getElementById('tmBalanceToast');if(old)old.remove();
+ const el=document.createElement('div');el.id='tmBalanceToast';
+ el.style.cssText='position:fixed;z-index:100000;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(92vw,620px);padding:13px 16px;border:2px solid #ffd75e;border-radius:14px;background:linear-gradient(135deg,#14263d,#07131f);color:#fff;box-shadow:0 10px 34px #000b;font:800 13px/1.55 sans-serif;text-align:center;pointer-events:none;white-space:pre-line';
+ const lines=patch.changes.map(x=>(TM_BALANCE_LABELS[x.game]||x.game)+' · '+x.name+' '+(x.kind==='nerf'?'너프':'버프')+' ('+x.from+' → '+x.to+')');
+ el.textContent='⚖️ 자동 밸런스 패치 #'+patch.number+' 적용!\n'+lines.join('\n');
+ document.body.appendChild(el);
+ window.setTimeout(()=>{if(el.parentNode){el.style.transition='opacity .45s';el.style.opacity='0';window.setTimeout(()=>el.remove(),500)}},6500);
+}
+function tmBalanceRecord(game,rows){
+ const key=tmBalanceGameKey(game);
+ if(!TM_BALANCE_GAMES.includes(key)||!Array.isArray(rows)||rows.length<2)return;
+ const valid=rows.filter(x=>x&&x.name);
+ if(valid.length<2)return;
+ const d=tmBalanceData(),n=valid.length;
+ if(!d.stats[key]||typeof d.stats[key]!=='object')d.stats[key]={};
+ valid.forEach((x,i)=>{
+  const name=String(x.name).slice(0,60);if(!name)return;
+  const place=Math.max(1,Math.min(n,Math.round(Number(x.place)||i+1)));
+  const score=1-(place-1)/Math.max(1,n-1);
+  const bucket=d.stats[key];
+  const rec=bucket[name]&&typeof bucket[name]==='object'?bucket[name]:(bucket[name]={games:0,recent:[]});
+  rec.games=(Number(rec.games)||0)+1;
+  if(!Array.isArray(rec.recent))rec.recent=[];
+  rec.recent.push(Math.max(0,Math.min(1,score)));
+  if(rec.recent.length>10)rec.recent=rec.recent.slice(-10);
+ });
+ d.matches++;d.sincePatch++;
+ if(d.sincePatch>=10){
+  const candidates=[];
+  TM_BALANCE_GAMES.forEach(g=>{
+   const group=d.stats[g]||{},mods=d.mods[g]||{};
+   Object.keys(group).forEach(name=>{
+    const recent=Array.isArray(group[name].recent)?group[name].recent:[];
+    const level=Math.max(-4,Math.min(4,Number(mods[name]&&mods[name].level)||0));
+    if(recent.length<3)return;
+    const avg=recent.reduce((a,b)=>a+(Number(b)||0),0)/recent.length;
+    candidates.push({game:g,name,avg,level,count:recent.length});
+   });
+  });
+  const strongest=candidates.filter(x=>x.avg>=.68&&x.level>-4).sort((a,b)=>b.avg-a.avg||b.count-a.count)[0];
+  const weakest=candidates.filter(x=>x.avg<=.32&&x.level<4).sort((a,b)=>a.avg-b.avg||b.count-a.count)[0];
+  const changes=[];
+  if(strongest){
+   if(!d.mods[strongest.game])d.mods[strongest.game]={};
+   const from=strongest.level,to=Math.max(-4,from-1);
+   d.mods[strongest.game][strongest.name]={level:to};
+   changes.push({game:strongest.game,name:strongest.name,kind:'nerf',from,to,avg:strongest.avg});
+  }
+  if(weakest){
+   if(!d.mods[weakest.game])d.mods[weakest.game]={};
+   const from=weakest.level,to=Math.min(4,from+1);
+   d.mods[weakest.game][weakest.name]={level:to};
+   changes.push({game:weakest.game,name:weakest.name,kind:'buff',from,to,avg:weakest.avg});
+  }
+  const patch={number:d.patches.length+1,matches:d.matches,at:new Date().toISOString(),changes};
+  d.patches.push(patch);if(d.patches.length>8)d.patches=d.patches.slice(-8);
+  d.sincePatch=0;
+  tmBalanceSave(d);
+  if(changes.length)tmBalanceToast(patch);
+  return;
+ }
+ tmBalanceSave(d);
+}
+function tmBalancePanelHTML(){
+ const d=tmBalanceData(),progress=Math.min(10,d.sincePatch),last=d.patches[d.patches.length-1];
+ const active=[];
+ TM_BALANCE_GAMES.forEach(game=>{
+  const group=d.mods[game]||{};
+  Object.keys(group).forEach(name=>{
+   const level=Math.max(-4,Math.min(4,Number(group[name]&&group[name].level)||0));
+   if(level)active.push({game,name,level});
+  });
+ });
+ const activeHtml=active.length?active.sort((a,b)=>a.game.localeCompare(b.game)||a.level-b.level).map(x=>'<li><b>'+tmBalanceEsc(x.name)+'</b> · '+TM_BALANCE_LABELS[x.game]+' · '+(x.level>0?'버프 ':'너프 ')+Math.abs(x.level*1.5).toFixed(1)+'%</li>').join(''):'<p class="sm">아직 적용된 밸런스 변경이 없어요. 10경기 결과를 모으는 중입니다.</p>';
+ const lastHtml=last?(last.changes&&last.changes.length?last.changes.map(x=>'<li>'+TM_BALANCE_LABELS[x.game]+' · <b>'+tmBalanceEsc(x.name)+'</b> '+(x.kind==='nerf'?'너프':'버프')+' ('+x.from+' → '+x.to+')</li>').join(''):'<li>최소 출전 표본을 충족한 과도한 강·약 캐릭터가 없어 이번 회차는 변경하지 않았어요.</li>'):'<li>첫 밸런스 패치 전입니다.</li>';
+ return '<div class="gc wide" style="border:1px solid #7ab8ff88;background:linear-gradient(135deg,#10243a,#0b1726);padding:12px;text-align:left">'+
+  '<h4 style="color:#9dd4ff">⚖️ 자동 밸런스 연구소</h4>'+
+  '<p class="sm">전체 경기 결과 '+d.matches+'판 누적 · 다음 밸런스 점검까지 '+progress+'/10판</p>'+
+  '<div style="height:9px;border-radius:9px;background:#0008;overflow:hidden;margin:7px 0 10px"><div style="height:100%;width:'+(progress*10)+'%;background:linear-gradient(90deg,#4a9eff,#7dff9b);border-radius:9px"></div></div>'+
+  '<p class="sm">최근 출전 성적을 기준으로 3회 이상 참가한 대상만 평가해요. 가장 강한 대상은 1단계 너프, 가장 약한 대상은 1단계 버프하며 종목별 조정은 최대 ±6%예요.</p>'+
+  '<h4 style="margin-top:10px">현재 적용 중인 조정</h4><ul class="rl">'+activeHtml+'</ul>'+
+  '<h4 style="margin-top:10px">최근 패치 기록</h4><ul class="rl">'+lastHtml+'</ul>'+
+  '<p class="sm" style="color:#9eb2c8">밸런스 통계와 패치는 이 브라우저에 저장됩니다. 다른 기기와 자동 공유되지는 않아요.</p></div>';
+}
+
 const P=(n,a,b)=>n+((n.charCodeAt(n.length-1)-44032)%28?a:b);
 let MODE='menu',S='TITLE',tok=0,T=[],W,CH,dpr,tt=0,flash=0,shk=0,exc=0,isRandom=false,aCheerIdx=-1,nCheerIdx=-1;
 /* ===== 오디오 ===== */
@@ -509,7 +625,7 @@ const tri=t=>t=='s'?'⚡선행':t=='l'?'🔥추입':'⚖️밸런스';
 const POOL=[["골든 플래시","#f5c542","초반 질주가 인상적인 금빛 경주마","s"],["실버 스톰","#c4ced8","꾸준한 페이스를 유지하는 은빛 경주마","m"],["크림슨 볼트","#d62839","후반 역전을 노리는 붉은 경주마","l"],["미드나잇 블루","#2f6fe4","어둠 속에서 더 빛나는 푸른 경주마","m"],["에메랄드 윈드","#1fb87a","바람처럼 가볍게 달리는 초록 경주마","s"],["선셋 로어","#f0792b","노을빛 갈기의 끈질긴 승부사","l"],["로열 퍼플","#9a52d6","기품 있는 주행의 보랏빛 경주마","m"],["스노우 팬텀","#eef3f7","눈처럼 조용히 다가오는 백마","l"]];
 const dk=c=>{const n=parseInt(c.slice(1),16);return`rgb(${(n>>16)*.55|0},${(n>>8&255)*.55|0},${(n&255)*.55|0})`};
 const horseCondLabel=v=>v>=90?'최상':v>=75?'양호':v>=55?'보통':v>=35?'불안':'위험';
-const mk=(p,i)=>{const raw=p[4],cond=Number.isFinite(Number(raw))&&Number(raw)>0?Math.max(0,Math.min(100,Number(raw))):raw==='최상'?96:raw==='양호'?86:raw==='보통'?76:82;return{i,name:p[0],col:p[1],dk:dk(p[1]),bio:p[2],tr:p[3],cond,num:i+1,pos:0,v:0,base:48*rr(.95,1.05),fx:[],out:0,fin:0,ft:0,ph:R()*6,cd:rr(.8,1.6),sk:0,ec:0,bd:null,seed:R()*9,stop:0};};
+const mk=(p,i)=>{const raw=p[4],cond=Number.isFinite(Number(raw))&&Number(raw)>0?Math.max(0,Math.min(100,Number(raw))):raw==='최상'?96:raw==='양호'?86:raw==='보통'?76:82;return{i,name:p[0],col:p[1],dk:dk(p[1]),bio:p[2],tr:p[3],cond,num:i+1,pos:0,v:0,base:48*rr(.95,1.05)*tmBalanceMultiplier('horse',p[0]),fx:[],out:0,fin:0,ft:0,ph:R()*6,cd:rr(.8,1.6),sk:0,ec:0,bd:null,seed:R()*9,stop:0};};
 const DM=POOL.slice(0,3).map(mk);
 let HS=[],G=null,SEL=[],cheerIdx=-1,sb,ty0,ty1,lh,sx0,fx,hs=1,scroll=0,PT=[],cmq=[],cmT=0,shown=[],CRW=[],gSt;
 const ad=(h,m,t,w,d,onStart)=>h.fx.push({m,t,w,d:d||0,onStart});
@@ -745,7 +861,7 @@ const A_s = (() => {
   function cheer(){if(!st.fighters.length)return;let f = (aCheerIdx>=0 && st.fighters[aCheerIdx]) ? st.fighters[aCheerIdx] : (alive()[0]||st.fighters[0]);if(!f)return;[523,659,784,1047].forEach((fq,i)=>tone(fq,.16,'triangle',.14,i*.05));shk=4;const cols=['#ffd75e','#ff2a85','#00e5ff','#7dff9b','#fff'];for(let i=0;i<24;i++)pT.push({x:f.x+rr(-50,50),y:f.y-40+rr(-20,20),vx:rr(-180,180),vy:rr(-300,-80),l:1,m:1,c:cols[i%5],s:5.5,g:360});say(f.alive?`📣 ${f.n} 화이팅!`:`📣 ${f.n} 선수에게 응원!`,1)}
   function reset(){st.hallSaved=0;aCheerIdx=-1;st.sel=[];st.fighters=[];st.t=0;st.evT=1.4;st.won=null;st.overtime=0;st.isOT=false;st.finT=0;st.cmq=[];st.cmT=0;st.shown=[];st.log=[];st.last={};st.evn=0;st.lastChance=0;pT=[];cam.x=600;cam.y=490;cam.z=.85;try{$('act').textContent=''}catch(e){}}
   function startRoulette(){soloTimeDrafts.arena=null;soloTimeGuess=null;soloStartLock=false;reset();go('A_ROULETTE');st.sel=shuffle(CHARS).slice(0,5).map(p=>({...p,gear:Math.round(rr(35,100))}));$('art').textContent='추첨볼로 전투원 추첨 중...';const cd=$('acd');cd.innerHTML=[0,1,2,3,4].map(i=>'<div class="rc sp" id="arc'+i+'"><i>?</i><div class="nm">???</div><small>&nbsp;</small></div>').join('');window.TM_runDrawBall(st.sel.map(p=>({name:p.n,col:p.c,meta:p.w+' · '+p.ab})),{title:'프로게이머 참가자 추첨',subtitle:'5명의 전투원을 한 명씩 중복 없이 추첨합니다.',icon:'gun'},()=>{st.sel.forEach((p,i)=>{const e=$('arc'+i);if(e){e.className='rc lk';e.innerHTML='<i style="background:'+p.c+'">'+(i+1)+'</i><div class="nm">'+p.n+'</div><small>'+p.w+'<br>'+p.ab+'<br>장비 '+Math.round(p.gear)+'% · '+gearGrade(p.gear)+'</small>'}});go('A_CONFIRM');mountSoloTimePanel('arena','bAC');$('art').textContent='전투원 결정 완료! (카드를 눌러 응원 선수 선택)';showPowerNotes();flash=.7;shk=5})}
-  function startReady(){const saved=st.sel.slice();go('A_READY');reset();st.sel=saved;const sp5=[[240,640],[330,485],[600,345],[870,485],[960,640]];const spawns=st.sel.length==2?[sp5[0],sp5[4]]:sp5;st.fighters=st.sel.map((ch,i)=>{const Wp=WEAPONS[ch.w],speed=Wp.type==='melee'?(ch.st==='rusher'?215:185):(ch.st==='sniper'?135:165);return{...ch,gear:Number.isFinite(Number(ch.gear))?Math.max(0,Math.min(100,Number(ch.gear))):Math.round(rr(35,100)),hp:100,maxHp:100,x:spawns[i][0],y:spawns[i][1],vx:0,vy:0,onGround:true,platIdx:i===2?3:(i===1||i===3?1:0),target:null,cd:rr(.2,.7),ammo:Wp.ammo||0,reloadT:0,alive:true,kills:0,damageDealt:0,hitFlash:0,facing:spawns[i][0]<600?0:Math.PI,speed,eff:{},seed:R()*6,deathT:0,walkPh:R()*6,atkAnim:0}});st.gearEvT=rr(2.8,4.2);let t=0;[['READY...',900],['3',560],['2',560],['1',560]].forEach(([x,d])=>{after(t,()=>{$('acnt').innerHTML='<span>'+x+'</span>';sfx(x[0]==='R'?'lock':'beep')});t+=d});after(t,()=>{go('A_BATTLE');$('go').classList.remove('on');void $('go').offsetWidth;$('go').classList.add('on');sfx('gun');shk=10;say(`GO! ${st.fighters.length}인 배틀로얄 시작!`,3)})}
+  function startReady(){const saved=st.sel.slice();go('A_READY');reset();st.sel=saved;const sp5=[[240,640],[330,485],[600,345],[870,485],[960,640]];const spawns=st.sel.length==2?[sp5[0],sp5[4]]:sp5;st.fighters=st.sel.map((ch,i)=>{const Wp=WEAPONS[ch.w],balance=Math.sqrt(tmBalanceMultiplier('pro',ch.n)),speed=(Wp.type==='melee'?(ch.st==='rusher'?215:185):(ch.st==='sniper'?135:165))*balance;return{...ch,balance,gear:Number.isFinite(Number(ch.gear))?Math.max(0,Math.min(100,Number(ch.gear))):Math.round(rr(35,100)),hp:100*balance,maxHp:100*balance,x:spawns[i][0],y:spawns[i][1],vx:0,vy:0,onGround:true,platIdx:i===2?3:(i===1||i===3?1:0),target:null,cd:rr(.2,.7),ammo:Wp.ammo||0,reloadT:0,alive:true,kills:0,damageDealt:0,hitFlash:0,facing:spawns[i][0]<600?0:Math.PI,speed,eff:{},seed:R()*6,deathT:0,walkPh:R()*6,atkAnim:0}});st.gearEvT=rr(2.8,4.2);let t=0;[['READY...',900],['3',560],['2',560],['1',560]].forEach(([x,d])=>{after(t,()=>{$('acnt').innerHTML='<span>'+x+'</span>';sfx(x[0]==='R'?'lock':'beep')});t+=d});after(t,()=>{go('A_BATTLE');$('go').classList.remove('on');void $('go').offsetWidth;$('go').classList.add('on');sfx('gun');shk=10;say(`GO! ${st.fighters.length}인 배틀로얄 시작!`,3)})}
   function update(dt){
    for(let i=pT.length-1;i>=0;i--){const p=pT[i];p.l-=dt;if(p.l<=0){pT.splice(i,1);continue}if(p.beam||p.slash||p.ko)continue;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=p.g*dt}
    if(st.won){
@@ -911,7 +1027,7 @@ const N_s = (() => {
   function endBattle(w) { if (st.won) return; if(w){w.alive=true;w.rpm=Math.max(1,Number(w.rpm)||0)} st.won = w; if(!(typeof TN!=='undefined'&&TN.on&&TN.sp==='neon')){window.TM_newsPublish?.('neon',w.n,`${w.n}가 ${st.t.toFixed(1)}초의 격전 끝에 최후까지 회전했습니다.`,st.log.slice(-4).map(x=>x.tx));window.recordArenaHall(st,'neon')} go('N_FINISH'); st.finT = 0; sfx('fin'); after(500, () => sfx('fan')); say(`🏆 GAME SET! 최후의 팽이는 ${w.n}!`, 3); flash = 1; shk = 12; for (let i = 0; i < 120; i++) { const a = rr(0, Math.PI * 2), sp = rr(80, 340); pT.push({ x: w.x, y: w.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, l: 2.5, m: 2.5, c: ['#ff2a85', '#00e5ff', '#ffd75e', '#fff'][i % 4], s: 6, g: 0 }); } }
   function reset() { st.hallSaved=0;nCheerIdx=-1; st.sel = []; st.tops = []; st.t = 0; st.won = null; st.evT = 1.2; st.phase = 0; st.finT = 0; st.isOT = false; st.overtime = 0; st.lastChance = 0; st.cmq = []; st.cmT = 0; st.shown = []; st.log = []; st.last = {}; st.evn = 0; st.gearEvT=rr(2.5,3.8); pT = []; cam.x = ACX; cam.y = ACY; cam.z = Math.min(W / (ARENA_R * 2 + 100), CH * .85 / (ARENA_R * 2 + 100)); const el = $('nct'); if (el) el.textContent = ''; }
   function startRoulette() { soloTimeDrafts.neon=null;soloTimeGuess=null;soloStartLock=false;reset(); go('N_ROULETTE'); st.sel=shuffle(NCH).slice(0,5).map(p=>({...p,gear:Math.round(rr(35,100))})); $('nrt').textContent='추첨볼로 팽이 추첨 중...'; const cd=$('ncd'); cd.innerHTML=[0,1,2,3,4].map(i=>'<div class="rc sp" id="nrc'+i+'"><i>?</i><div class="nm">???</div><small>&nbsp;</small></div>').join(''); window.TM_runDrawBall(st.sel.map(p=>({name:p.n,col:safeColor(p.c),meta:'질량 '+(p.mass||1)+' · '+(p.ab||'')})),{title:'팽이 참가자 추첨',subtitle:'5개의 팽이를 하나씩 중복 없이 추첨합니다.',icon:'top'},()=>{st.sel.forEach((p,i)=>{const e=$('nrc'+i);if(e){e.className='rc lk';e.innerHTML='<i style="background:'+safeColor(p.c)+'">'+(i+1)+'</i><div class="nm">'+(p.n||'???')+'</div><small>질량 '+(p.mass||1)+'<br>'+(p.ab||'')+'<br>장비 '+Math.round(p.gear)+'% · '+gearGrade(p.gear)+'</small>'}});go('N_CONFIRM');mountSoloTimePanel('neon','bNC');$('nrt').textContent='팽이 결정 완료! (카드를 눌러 응원 팽이 선택)';showPowerNotes();flash=.7;shk=5})}
-  function startReady() { const saved = st.sel.slice(); go('N_READY'); reset(); st.sel = saved; const sp5 = [[ACX, ACY - 300], [ACX + 280, ACY - 100], [ACX - 280, ACY - 100], [ACX + 200, ACY + 220], [ACX - 200, ACY + 220]]; const spawns = st.sel.length == 2 ? [sp5[1], sp5[2]] : sp5; st.tops = st.sel.map((ch, i) => { const base = ch || { n: '???', c: '#ffffff', mass: 1, drain: 2.5, spd: 1, ab: '' }; const col = safeColor(base.c); const gear = Number.isFinite(Number(base.gear))?Math.max(0,Math.min(100,Number(base.gear))):Math.round(rr(35,100)); const a = Math.atan2(ACY - spawns[i][1], ACX - spawns[i][0]); return { ...base, gear, c: col, col: col, x: spawns[i][0], y: spawns[i][1], vx: Math.cos(a + rr(-0.5, 0.5)) * 200, vy: Math.sin(a + rr(-0.5, 0.5)) * 200, angle: R() * 6, rpm: Math.round(270+gear*.3), maxRpm: 300, alive: true, kills: 0, damageDealt: 0, hitFlash: 0, eff: {}, deathT: 0, trail: [], massBoost: null }; }); let t = 0; [['READY...', 900], ['3', 560], ['2', 560], ['1', 560]].forEach(([x, d]) => { after(t, () => { $('ncnt').innerHTML = '<span>' + x + '</span>'; sfx(x[0] === 'R' ? 'lock' : 'beep'); }); t += d; }); after(t, () => { go('N_BATTLE'); $('go').classList.remove('on'); void $('go').offsetWidth; $('go').classList.add('on'); sfx('gun'); shk = 10; say(`GO! ${st.tops.length}개 팽이 아레나 입장!`, 3); }); }
+  function startReady() { const saved = st.sel.slice(); go('N_READY'); reset(); st.sel = saved; const sp5 = [[ACX, ACY - 300], [ACX + 280, ACY - 100], [ACX - 280, ACY - 100], [ACX + 200, ACY + 220], [ACX - 200, ACY + 220]]; const spawns = st.sel.length == 2 ? [sp5[1], sp5[2]] : sp5; st.tops = st.sel.map((ch, i) => { const base = ch || { n: '???', c: '#ffffff', mass: 1, drain: 2.5, spd: 1, ab: '' }; const col = safeColor(base.c); const gear = Number.isFinite(Number(base.gear))?Math.max(0,Math.min(100,Number(base.gear))):Math.round(rr(35,100)); const a = Math.atan2(ACY - spawns[i][1], ACX - spawns[i][0]); const balance=Math.sqrt(tmBalanceMultiplier('neon',base.n)); return { ...base, balance, spd:(Number(base.spd)||1)*balance, drain:(Number(base.drain)||2.5)/balance, gear, c: col, col: col, x: spawns[i][0], y: spawns[i][1], vx: Math.cos(a + rr(-0.5, 0.5)) * 200, vy: Math.sin(a + rr(-0.5, 0.5)) * 200, angle: R() * 6, rpm: Math.round(270+gear*.3), maxRpm: 300, alive: true, kills: 0, damageDealt: 0, hitFlash: 0, eff: {}, deathT: 0, trail: [], massBoost: null }; }); let t = 0; [['READY...', 900], ['3', 560], ['2', 560], ['1', 560]].forEach(([x, d]) => { after(t, () => { $('ncnt').innerHTML = '<span>' + x + '</span>'; sfx(x[0] === 'R' ? 'lock' : 'beep'); }); t += d; }); after(t, () => { go('N_BATTLE'); $('go').classList.remove('on'); void $('go').offsetWidth; $('go').classList.add('on'); sfx('gun'); shk = 10; say(`GO! ${st.tops.length}개 팽이 아레나 입장!`, 3); }); }
   function update(dt) {
     const finished=!!st.won;
     if(!finished){st.t+=dt;st.phase=st.t<8?0:st.t<20?1:st.t<30?2:3}
@@ -1143,7 +1259,7 @@ $('bReset').onclick=()=>{
  if(S!=='TITLE')return;
  const ok=confirm('정말 게임 데이터를 초기화할까요?\\n\\n명예의 전당 기록, 테니스 기록, 닉네임, 사운드 설정이 이 브라우저에서 삭제됩니다. 이 작업은 되돌릴 수 없습니다.');
  if(!ok)return;
- ['tmHallV1','txRec','tmSettingsV1','tmProfile','tmHostRoom','tmHosted','tmNewsArchiveV1'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+ ['tmHallV1','txRec','tmBalanceV1','tmSettingsV1','tmProfile','tmHostRoom','tmHosted','tmNewsArchiveV1'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
  location.reload();
 };
 $('bA').onclick=()=>{if(S!=='TITLE')return;isRandom=false;aud();sfx('click');A_s.startRoulette()};
@@ -1176,7 +1292,7 @@ const Football=(()=>{
  function nearest(team,x,y,role){return st.players.filter(p=>p.team===team&&p.active&&(!role||p.role===role)).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0]}
  function start(list,solo=false,tournament=false,deferStart=false){
   const pair=list.map((team,side)=>({name:team.name,col:team.col,e:team.e||team,sp:'football'}));
-  const players=[];pair.forEach((team,side)=>team.e.players.forEach((p,i)=>{const pos=positions[i],mirror=side?1000-pos.x:pos.x;players.push({...p,team:side,teamName:team.name,teamCol:team.col,x:mirror,y:pos.y,tx:mirror,ty:pos.y,vx:0,vy:0,kickT:0,tackleT:0,celebrateT:0,goals:0,assists:0,passes:0,tackles:0,saves:0,shots:0,ratings:0,stamina:100,red:false,yellow:0,active:true,runPhase:R()*6.28})}));
+  const players=[];pair.forEach((team,side)=>{const teamBalance=tmBalanceMultiplier('football',team.name);team.e.players.forEach((p,i)=>{const pos=positions[i],mirror=side?1000-pos.x:pos.x;players.push({...p,balance:teamBalance,team:side,teamName:team.name,teamCol:team.col,x:mirror,y:pos.y,tx:mirror,ty:pos.y,vx:0,vy:0,kickT:0,tackleT:0,celebrateT:0,goals:0,assists:0,passes:0,tackles:0,saves:0,shots:0,ratings:0,stamina:100,red:false,yellow:0,active:true,runPhase:R()*6.28})})});
   st={teams:pair,players,t:0,score:[0,0],lastPasser:null,ball:{x:500,y:300,vx:0,vy:0,owner:null},possession:0,event:'킥오프! 경기가 시작됩니다.',eventType:'restart',eventT:2.8,nextEvent:.48,extraEventLast:{},eventCount:0,log:[],cam:{x:500,y:300,z:1,tx:500,ty:300,tz:1,mode:'wide',focus:null,hold:0,shake:0},solo,prediction:solo?{...FB_prediction}:null,done:false,tournament:!!tournament,penalty:null,kickoff:0,shot:null,pass:null,ballTrail:[],goalFlash:0,tournamentStage:tournament&&typeof TN!=='undefined'&&TN.on&&TN.sp==='football'?TN.stage:null};
   st.ball.owner=players.find(p=>p.team===0&&p.role==='공격수')?.id||players[0].id;
   window.Football=api;if(typeof TN!=='undefined'&&TN.sp==='football'&&TN.on)TN.mvpPred=TN.mvpPred||null;
@@ -1402,7 +1518,7 @@ function beginPenalty(){
      else{tx=clamp(ball.x-attack*(lane?84:112),105,895);ty=clamp(ball.y*.70+homeY*.30+lane*78,55,545)}
     }
     if(owner===p){tx=clamp(p.x+attack*92,55,945);ty=clamp(p.y+(300-p.y)*.08,60,540);}
-    p.tx=tx;p.ty=ty;const oldX=p.x,oldY=p.y,dist=Math.max(1,Math.hypot(tx-p.x,ty-p.y)),stamina=clamp(p.stamina??100,0,100),boost=owner===p?1.18:pressing?1.12:attacking?1.02:.96,fatiguePace=.48+.52*stamina/100,v=(p.role==='공격수'?132:p.role==='골키퍼'?82:110)*boost*fatiguePace;
+    p.tx=tx;p.ty=ty;const oldX=p.x,oldY=p.y,dist=Math.max(1,Math.hypot(tx-p.x,ty-p.y)),stamina=clamp(p.stamina??100,0,100),boost=owner===p?1.18:pressing?1.12:attacking?1.02:.96,fatiguePace=.48+.52*stamina/100,v=(p.role==='공격수'?132:p.role==='골키퍼'?82:110)*boost*fatiguePace*(p.balance||1);
     const step=Math.min(1,dt*v/dist);p.x+=(tx-p.x)*step;p.y+=(ty-p.y)*step;if(p.role!=='골키퍼'){if(dist>22){const drain=owner===p?3.6:pressing?2.55:attacking?1.7:1.15;p.stamina=Math.max(0,stamina-dt*drain*(stamina<22?1.12:1))}else p.stamina=Math.min(100,stamina+dt*(stamina<55?1.9:.8))}p.vx=(p.x-oldX)/Math.max(dt,.001);p.vy=(p.y-oldY)/Math.max(dt,.001);p.kickT=Math.max(0,(p.kickT||0)-dt);p.tackleT=Math.max(0,(p.tackleT||0)-dt);p.celebrateT=Math.max(0,(p.celebrateT||0)-dt);const movement=Math.hypot(p.x-oldX,p.y-oldY)/Math.max(dt,.001);p.runPhase+=dt*(2.5+Math.min(1,movement/180)*14);
    });
    if(st.nextEvent<=0&&!st.shot&&!st.pass){st.nextEvent=rr(.40,.68);act()}
@@ -2035,7 +2151,7 @@ function extract(){const sp=TN.sp;if(sp==='football')return Football.resultRows(
 const st=(sp=='arena'?A_s:N_s).st,L=sp=='arena'?st.fighters:st.tops,hp=f=>sp=='arena'?f.hp:f.rpm,r=L.slice().sort((a,b)=>(b.alive-a.alive)||(hp(b)-hp(a))||(b.damageDealt-a.damageDealt));
 if(st.won){const i=r.indexOf(st.won);if(i>0){r.splice(i,1);r.unshift(st.won)}}
 return r.map(f=>({name:f.n,m:(f.alive?1000:0)+hp(f)+f.kills*50+f.damageDealt*.1,tx:`${f.alive?'생존':'탈락'} · ${sp=='arena'?'HP':'RPM'} ${hp(f)|0} · 처치 ${f.kills} · 피해 ${f.damageDealt|0}`}))}
-function rec1(){const t=TN,m=t.mt(),r=extract(),w=m.list.find(p=>p.name==(r[0]||{}).name)||m.list[0];
+function rec1(){const t=TN,m=t.mt(),r=extract(),w=m.list.find(p=>p.name==(r[0]||{}).name)||m.list[0];tmBalanceRecord(t.sp,r.map((x,i)=>({name:x.name,place:i+1,win:i===0})));
  let elapsed=null;if(t.sp==='tennis'&&t.multi)elapsed=MM[t.i]?.result?.time;else if(t.sp==='football')elapsed=Football.st?.t;else if(t.sp==='horse')elapsed=G?.t;else if(t.sp==='arena')elapsed=A_s.st?.t;else if(t.sp==='neon')elapsed=N_s.st?.t;
  if(Number.isFinite(Number(elapsed))&&Number(elapsed)>0){t.matchDurations=t.matchDurations||{};const mk=(t.stage==='Q'?'Q':t.stage==='S'?'S':'F')+t.i;t.matchDurations[mk]=Math.round(Number(elapsed)*10)/10}
  r.forEach((x,i)=>t.rec[x.name]={place:i+1,m:x.m});if(t.stage=='Q'){t.qw[t.i]=w;t.lvl[w.name]=1}else if(t.stage=='S'){t.sw[t.i]=w;t.lvl[w.name]=2}else{t.lvl[w.name]=3;t.champ=w}
@@ -2732,7 +2848,7 @@ const PL=[
 const cl=(x,a,b)=>Math.max(a,Math.min(b,x)),ovr=p=>p.sv*.22+(p.fh+p.bh)/2*.3+p.vo*.08+p.sp*.15+p.st*.1+(p.fo+p.me)/2*.15;
 const wr=l=>{let t=l.reduce((a,x)=>a+x[1],0),r=R()*t;for(const x of l)if((r-=x[1])<0)return x[0];return l[0][0]};
 const rec=()=>{try{const v=JSON.parse(localStorage.getItem('txRec')||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch(e){return{}}},saveRec=o=>{try{localStorage.setItem('txRec',JSON.stringify(o))}catch(e){}};
-function mkP(b){const c=Math.round(rr(-6,6)),p={name:b[0],cc:b[1],age:b[2],rank:b[3],sex:b[4],sty:b[5],fav:b[6],cond:c};['sv','fh','bh','vo','sp','st','fo','me','ex'].forEach((k,i)=>p[k]=cl(b[7+i]+c,40,99));return p}
+function mkP(b){const c=Math.round(rr(-6,6)),p={name:b[0],cc:b[1],age:b[2],rank:b[3],sex:b[4],sty:b[5],fav:b[6],cond:c},balance=tmBalanceMultiplier('tennis',p.name);['sv','fh','bh','vo','sp','st','fo','me','ex'].forEach((k,i)=>p[k]=cl((b[7+i]+c)*balance,40,99));return p}
 function mk(A,B,su){return{P:[A,B],surf:su,stam:[100,100],rw:[0,0],g:[0,0],pt:[0,0],srv:R()<.5?0:1,side:0,rounds:[],fx:[],cd:{},n:0,evc:1+Math.floor(R()*2),evn:0,eventLog:[],strk:[0,0],S:{ace:[0,0],df:[0,0],win:[0,0],pts:[0,0],rally:0},done:false,win:null,noEv:false}}
 /* ---------- 이벤트 70종: [이름, 설명, 가중치, 지속(포인트), 대상(c), 효과, 즉시효과] ---------- */
 const EVT=[
@@ -2889,6 +3005,7 @@ function hallRecord(game,rows){
  r.games++;r.points+=p;r.best=Math.max(r.best,p);r.bestPlace=Math.min(r.bestPlace,Math.max(1,x.place||99));if(x.win)r.wins++;
  d[game][n]=r});
  hallSave(d);
+ tmBalanceRecord(game,rows);
 }
 function hallRows(game){
  const all=hallData(),raw=all[game],d=raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:{};
@@ -2944,6 +3061,7 @@ function showHall(){
  const top=overall.slice(0,10),star=top[0];
  $('oTX').style.display='flex';$('oTX').style.zIndex='22';
  ov(`<div class="tnh">🏆 명예의 전당</div><div class="tag">경마 · 프로게이머 경기 · 네온 팽이 · 테니스 · 축구 기록 · 이 브라우저에 저장돼요.</div>
+ ${tmBalancePanelHTML()}
  ${star?`<div class="gc wide" style="border:2px solid #ffd75e;background:linear-gradient(135deg,#3b2b08,#101b18);padding:14px"><h4>👑 역대 최고 득점 플레이어</h4><h3 style="color:#ffd75e">${star.name}</h3><b>${star.best.toLocaleString()}점</b><p class="sm">${star.game} · 누적 ${star.points.toLocaleString()}점 · ${star.wins}승 / ${star.games}경기</p></div>`:''}
  <div class="gc wide"><h4>🌟 전체 게임 최고 점수 TOP 10</h4>${top.length?`<ol class="rl">${top.map((p,i)=>`<li><b>${i+1}위 ${p.name}</b><small>${p.game} · 최고 ${p.best.toLocaleString()}점 · 누적 ${p.points.toLocaleString()}점</small></li>`).join('')}</ol>`:'<p class="sm">아직 기록이 없어요. 게임을 플레이하면 여기에 등록됩니다!</p>'}</div>
  <div class="gc wide"><h4>🎯 승부예측 누적 점수 TOP 10</h4><div id="hallPredTotal"><p class="sm">온라인 명예의 전당을 불러오는 중...</p></div><button class="btn s" type="button" data-hall-more="total">더 많은 순위 보기 · TOP 30</button></div>
