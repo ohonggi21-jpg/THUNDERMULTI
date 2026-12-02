@@ -619,39 +619,40 @@ function tmBalanceRecord(game,rows){
  });
  d.matches++;d.sincePatch++;
  if(d.sincePatch>=10){
+  const group=d.stats[key]||{},mods=d.mods[key]||{};
+  const headToHead=key==='tennis'||key==='football';
+  const minGames=headToHead?5:3,strongCut=headToHead ? 0.80 : 0.68,weakCut=headToHead ? 0.20 : 0.32;
   const candidates=[];
-  TM_BALANCE_GAMES.forEach(g=>{
-   const group=d.stats[g]||{},mods=d.mods[g]||{};
-   Object.keys(group).forEach(name=>{
-    const recent=Array.isArray(group[name].recent)?group[name].recent:[];
-    const level=Math.max(-4,Math.min(4,Number(mods[name]&&mods[name].level)||0));
-    if(recent.length<3)return;
-    const avg=recent.reduce((a,b)=>a+(Number(b)||0),0)/recent.length;
-    candidates.push({game:g,name,avg,level,count:recent.length});
-   });
+  Object.keys(group).forEach(name=>{
+   const recent=Array.isArray(group[name].recent)?group[name].recent:[];
+   const level=Math.max(-4,Math.min(4,Number(mods[name]&&mods[name].level)||0));
+   if(recent.length<minGames)return;
+   const avg=recent.reduce((a,b)=>a+(Number(b)||0),0)/recent.length;
+   candidates.push({game:key,name,avg,level,count:recent.length});
   });
-  const strongest=candidates.filter(x=>x.avg>=.68&&x.level>-4).sort((a,b)=>b.avg-a.avg||b.count-a.count)[0];
-  const weakest=candidates.filter(x=>x.avg<=.32&&x.level<4).sort((a,b)=>a.avg-b.avg||b.count-a.count)[0];
+  const strongest=candidates.filter(x=>x.avg>=strongCut&&x.level>-4).sort((a,b)=>b.avg-a.avg||b.count-a.count)[0];
+  const weakest=candidates.filter(x=>x.avg<=weakCut&&x.level<4).sort((a,b)=>a.avg-b.avg||b.count-a.count)[0];
   const changes=[];
   if(strongest){
-   if(!d.mods[strongest.game])d.mods[strongest.game]={};
+   if(!d.mods[key])d.mods[key]={};
    const from=strongest.level,to=Math.max(-4,from-1);
-   d.mods[strongest.game][strongest.name]={level:to};
-   changes.push({game:strongest.game,name:strongest.name,kind:'nerf',from,to,avg:strongest.avg});
+   d.mods[key][strongest.name]={level:to};
+   changes.push({game:key,name:strongest.name,kind:'nerf',from,to,avg:strongest.avg});
   }
   if(weakest){
-   if(!d.mods[weakest.game])d.mods[weakest.game]={};
+   if(!d.mods[key])d.mods[key]={};
    const from=weakest.level,to=Math.min(4,from+1);
-   d.mods[weakest.game][weakest.name]={level:to};
-   changes.push({game:weakest.game,name:weakest.name,kind:'buff',from,to,avg:weakest.avg});
+   d.mods[key][weakest.name]={level:to};
+   changes.push({game:key,name:weakest.name,kind:'buff',from,to,avg:weakest.avg});
   }
-  const patch={number:d.patches.length+1,matches:d.matches,at:new Date().toISOString(),changes};
+  const patch={number:d.patches.length+1,matches:d.matches,at:new Date().toISOString(),scope:key,changes};
   d.patches.push(patch);if(d.patches.length>8)d.patches=d.patches.slice(-8);
   d.sincePatch=0;
   tmBalanceSave(d);
   if(changes.length)tmBalanceToast(patch);
   return;
  }
+
  tmBalanceSave(d);
 }
 function tmBalancePanelHTML(){
@@ -718,7 +719,7 @@ function sim(dt){G.t+=dt;if(S==='RACING'){G.condT-=dt;if(G.condT<=0){G.condT=rr(
 function win(h){G.won=h;if(!(typeof TN!=='undefined'&&TN.on&&TN.sp==='horse'))window.TM_newsPublish?.('horse',h.name,`${h.name}가 ${G.t.toFixed(1)}초의 레이스 끝에 가장 먼저 결승선을 통과했습니다.`,G.log.slice(-4).map(x=>x.tx));window.THUNDER_AI?.pushEvent({type:'finish',text:`${h.name} 결승선 통과! 경마 우승!`,source:'horse-finish',importance:'critical',data:{winner:h.name,time:G.t.toFixed(1)}});go('FINISH');G.ts=.5;G.finT=0;sfx('fin');after(500,()=>sfx('fan'));say(`결승선! ${h.name} 우승!`,3);flash=1;shk=8;for(let i=0;i<110;i++)PT.push({x:rr(0,W),y:rr(-40,ty0),vx:rr(-60,60),vy:rr(20,140),l:3,m:3,c:['#ffd75e','#e63946','#fff','#4f8bff','#3ddc84'][i%5],s:5,g:60});after(1500,()=>G.ts=1)}
 const after=(ms,f)=>{const k=tok;T.push(setTimeout(()=>{if(k==tok)f()},ms))};
 let matchCountdownToken=0;
-function go(s){const modal=document.getElementById('oTX');if(modal){modal.style.removeProperty('display');modal.style.removeProperty('z-index');modal.scrollTop=0;}if(s!=='F_READY'&&s!=='T_READY'){matchCountdownToken++;const mc=$('matchCountdown');if(mc){mc.className='';mc.replaceChildren()}}if(s==='RESULT'&&MODE==='horse')window.recordHorseHall?.();if(s==='TITLE'&&typeof TX!=='undefined')TX.on=0;if(TN&&TN.on&&TN.cap&&TN.cap(s))return;S=s;tok++;T.forEach(clearTimeout);T=[];document.body.className=s;
+function go(s){const modal=document.getElementById('oTX');if(modal){modal.style.removeProperty('display');modal.style.removeProperty('z-index');modal.scrollTop=0;}if(s!=='F_READY'&&s!=='T_READY'){matchCountdownToken++;const mc=$('matchCountdown');if(mc){mc.className='';mc.replaceChildren()}}if(s==='RESULT'&&MODE==='horse'&&!(TN&&TN.on))window.recordHorseHall?.();if(s==='TITLE'&&typeof TX!=='undefined')TX.on=0;if(TN&&TN.on&&TN.cap&&TN.cap(s))return;S=s;tok++;T.forEach(clearTimeout);T=[];document.body.className=s;
 const OVS={oT:['TITLE'],oR:['ROULETTE','HORSE_CONFIRM'],oAR:['A_ROULETTE','A_CONFIRM'],oNR:['N_ROULETTE','N_CONFIRM'],oD:['READY'],oAD:['A_READY'],oND:['N_READY'],oX:['RESULT'],oAX:['A_RESULT'],oNX:['N_RESULT']};
 Object.keys(OVS).forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none'});
 Object.keys(OVS).forEach(id=>{if(OVS[id].includes(s)){const el=document.getElementById(id);if(el)el.style.display='block'}});
@@ -820,14 +821,14 @@ function soloTimeResultHtml(actual){
 
 function addPowerNote(cardId,text){const e=$(cardId);if(e&&!e.querySelector(".power-note")){const n=document.createElement("small");n.className="power-note";n.textContent=text;e.appendChild(n)}}
 function showPowerNotes(){
- const horse=SEL.map(p=>({score:.6+((Number(p[4])||({최상:96,양호:86,보통:76}[p[4]]||78))/100)*.6})),hsum=horse.reduce((a,x)=>a+x.score,0)||1;
- horse.forEach((x,i)=>{const pct=Math.max(1,Math.round(x.score/hsum*100));addPowerNote("rc"+i,`승률 ${pct}% · 배당 ${(0.94/(pct/100)).toFixed(2)}배`)});
- const ar=A_s.st.sel||[],as=ar.map(x=>(x.st==="rusher"?3:x.st==="sniper"?2.6:2.3)+(x.hp||100)/100+(Number(x.gear)||80)/100*.35),asum=as.reduce((a,x)=>a+x,0)||1;
- as.forEach((v,i)=>{const pct=Math.max(1,Math.round(v/asum*100));addPowerNote("arc"+i,`승률 ${pct}% · 배당 ${(0.94/(pct/100)).toFixed(2)}배`)});
- const ns=N_s.st.sel||[],scores=ns.map(x=>(x.spd||1)*.45+(x.mass||1)*.3+(1/(x.drain||2.5))*.25+(Number(x.gear)||80)/100*.22),nsum=scores.reduce((a,x)=>a+x,0)||1;
- scores.forEach((v,i)=>{const pct=Math.max(1,Math.round(v/nsum*100));addPowerNote("nrc"+i,`승률 ${pct}% · 배당 ${(0.94/(pct/100)).toFixed(2)}배`)});
+ const balanceNote=(game,name)=>{const m=tmBalanceMultiplier(game,name),pct=(m-1)*100;return Math.abs(pct)>.001?' · ⚖️ 밸런스 '+(pct>0?'+':'')+pct.toFixed(1)+'%':''};
+ const horse=SEL.map(p=>({score:(.6+((Number(p[4])||({최상:96,양호:86,보통:76}[p[4]]||78))/100)*.6)*tmBalanceMultiplier('horse',p[0])})),hsum=horse.reduce((a,x)=>a+x.score,0)||1;
+ horse.forEach((x,i)=>{const pct=Math.max(1,Math.round(x.score/hsum*100));addPowerNote("rc"+i,`승률 ${pct}% · 배당 ${(0.94/(pct/100)).toFixed(2)}배`+balanceNote('horse',SEL[i][0]))});
+ const ar=A_s.st.sel||[],as=ar.map(x=>((x.st==="rusher"?3:x.st==="sniper"?2.6:2.3)+(x.hp||100)/100+(Number(x.gear)||80)/100*.35)*tmBalanceMultiplier('pro',x.n)),asum=as.reduce((a,x)=>a+x,0)||1;
+ as.forEach((v,i)=>{const pct=Math.max(1,Math.round(v/asum*100));addPowerNote("arc"+i,`승률 ${pct}% · 배당 ${(0.94/(pct/100)).toFixed(2)}배`+balanceNote('pro',ar[i].n))});
+ const ns=N_s.st.sel||[],scores=ns.map(x=>((x.spd||1)*.45+(x.mass||1)*.3+(1/(x.drain||2.5))*.25+(Number(x.gear)||80)/100*.22)*tmBalanceMultiplier('neon',x.n)),nsum=scores.reduce((a,x)=>a+x,0)||1;
+ scores.forEach((v,i)=>{const pct=Math.max(1,Math.round(v/nsum*100));addPowerNote("nrc"+i,`승률 ${pct}% · 배당 ${(0.94/(pct/100)).toFixed(2)}배`+balanceNote('neon',ns[i].n))});
 }
-
 function startR(){soloTimeDrafts.horse=null;soloTimeGuess=null;soloStartLock=false;go('ROULETTE');G=null;SEL=shuffle(POOL).slice(0,3).map(p=>[...p,Math.round(rr(25,100))]);cheerIdx=-1;$('rt').textContent='추첨볼로 출전마를 뽑는 중...';const cd=$('cd');cd.innerHTML=[0,1,2].map(i=>'<div class="rc sp" id="rc'+i+'"><i>?</i><div class="nm">???</div><small>&nbsp;</small></div>').join('');const fill=(i,p)=>{const e=$('rc'+i);if(!e)return;e.className='rc lk';e.innerHTML='<i style="background:'+p[1]+'">'+(i+1)+'</i><div class="nm">'+p[0]+'</div><small>'+tri(p[3])+' · 컨디션 '+horseCondLabel(p[4])+' '+Math.round(p[4])+'%<br>'+p[2]+'</small>'};window.TM_runDrawBall(SEL.map(p=>({name:p[0],col:p[1],meta:p[2]+' · '+p[3]})),{title:'경마 출전마 추첨',subtitle:'3마리의 출전마를 한 마리씩 중복 없이 추첨합니다.',icon:'horse'},()=>{SEL.forEach((p,i)=>fill(i,p));go('HORSE_CONFIRM');mountSoloTimePanel('horse','bC');$('rt').textContent='출전마 결정 완료! (카드를 눌러 응원마 선택)';showPowerNotes();flash=.7;shk=5})}
 function startReady(){go('READY');newRace();let t=0;[['READY...',900],['3',560],['2',560],['1',560]].forEach(([x,d])=>{after(t,()=>{$('cnt').innerHTML='<span>'+x+'</span>';sfx(x[0]=='R'?'lock':'beep')});t+=d});after(t,()=>{go('RACING');$('go').classList.remove('on');void $('go').offsetWidth;$('go').classList.add('on');sfx('gun');shk=10;scroll=0;say(`출발! ${SEL.length}마리 힘차게 뛰쳐나갑니다!`,2)})}
 function showRes(){const w=G.won,fin=G.fin.slice().sort((a,b)=>a.ft-b.ft),rest=HS.filter(h=>!h.fin&&!h.out).sort((a,b)=>b.pos-a.pos),outs=HS.filter(h=>h.out),od=[...fin,...rest,...outs];const sw=G.log.filter(x=>x.tx).slice(-18);const cheerHS=cheerIdx>=0&&SEL[cheerIdx]?SEL[cheerIdx]:null;let cheerLine='';if(cheerHS){if(cheerHS[0]===w.name)cheerLine=`<p style="color:#7dff9b;font-weight:900">★ 응원마 적중! ${w.name} 우승!</p>`;else cheerLine=`<p>응원마: ${cheerHS[0]} — 아쉽게 우승 실패.</p>`}const finInfo=h=>{if(h.out)return'경주 이탈';if(!h.fin)return'결승선 미통과';const gap=h===w?0:h.ft-w.ft;return`완주 ${h.ft.toFixed(2)}초`+(gap>0?` (+${gap.toFixed(2)}초)`:'')};const favorite=HS.slice().sort((a,b)=>(b.base||0)-(a.base||0))[0],gapRunner=fin.length>1?fin[1]:null,badge=fin.length?`🏁 완주 ${w.ft.toFixed(2)}초${gapRunner?` · 2위와 ${(gapRunner.ft-w.ft).toFixed(2)}초 차`:''}`:'🏁 선두 질주';$('xc').innerHTML=`<h2>🏆 우승!</h2><h3 style="color:${w.col}">${w.name}</h3>${badgeHTML(badge)}<p>가장 먼저 결승선을 통과했습니다!</p>${cheerLine}${soloTimeResultHtml(G?.t)}<ol>${od.map((h,i)=>`<li style="border-left:5px solid ${h.col};padding-left:8px">${i+1}위 · ${h.num}번 ${h.name} — ${finInfo(h)} · 컨디션 ${horseCondLabel(h.cond)} ${Math.round(h.cond)}%</li>`).join('')}</ol><p><b>주요 이벤트</b></p><ul>${sw.map(x=>`<li>${x.t.toFixed(1)}초 · ${x.tx}</li>`).join('')||'<li>기록 없음</li>'}</ul><p>총 ${G.evn}개 이벤트 발생${G.retired?', 1마리 이탈':''}.</p><div class="b2"><button class="btn" id="bN1" type="button">다음 게임!</button><button class="btn s" id="bT1" type="button">타이틀로</button></div>`;$('bN1').onclick=()=>{if(S!='RESULT')return;aud();sfx('click');if(isRandom)startRandom();else startR()};$('bT1').onclick=()=>{if(S!='RESULT')return;aud();sfx('click');go('TITLE')}}
@@ -1556,7 +1557,8 @@ function beginPenalty(){
   if(st.done)return;
   for(let i=0;i<110;i++){const a=R()*Math.PI*2,sp=rr(70,260),x=W*(.18+R()*.64),y=CH*(.18+R()*.42);PT.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-80,g:95,l:rr(1.5,2.8),m:2.8,c:['#ffd75e','#fff','#7dff9b','#4a9eff','#ff6b9a'][i%5],s:rr(2,5)})}
   flash=Math.max(flash,.35);shk=8;st.done=true;
-  if(!st.tournament){window.TM_newsPublish?.('football',st.teams[st.winner].name,st.teams[0].name+' '+st.score[0]+' : '+st.score[1]+' '+st.teams[1].name+(st.penalty?' · 승부차기 '+st.penalty:'')+' · MVP '+(Football.mvp()?.name||'미정'),st.log.slice(-4).map(x=>x.tx));window.recordFootballHall?.(st)}
+  const isWcMatch=st.tournament||(typeof TN!=='undefined'&&TN.on&&TN.sp==='football');
+  if(!isWcMatch){window.TM_newsPublish?.('football',st.teams[st.winner].name,st.teams[0].name+' '+st.score[0]+' : '+st.score[1]+' '+st.teams[1].name+(st.penalty?' · 승부차기 '+st.penalty:'')+' · MVP '+(Football.mvp()?.name||'미정'),st.log.slice(-4).map(x=>x.tx));window.recordFootballHall?.(st)}
   st.cam.mode='wide';st.cam.focus=null;st.cam.hold=0;st.cam.tx=500;st.cam.ty=300;st.cam.tz=1;
   if(st.penalty){st.cam.x=500;st.cam.y=300;st.cam.z=1;}
   st.finT=0;if(!st.tournament)go('F_FINISH');sfx('fan');
@@ -1816,7 +1818,19 @@ function render(){if(!st)return;cx.save();if(shk>0)cx.translate(rr(-shk,shk),rr(
  function mvp(){if(!st)return null;const ranked=st.players.slice().sort((a,b)=>scorePlayer(b)-scorePlayer(a));const p=ranked[0];if(!p)return null;return{id:p.id,name:p.name,team:p.teamName,role:p.role,reason:`득점 ${p.goals} · 도움 ${p.assists} · 패스 ${p.passes} · 태클 ${p.tackles} · 선방 ${p.saves}`,rating:scorePlayer(p)}}
  function resultRows(){if(!st)return[];const wi=st.winner??(st.score[0]>=st.score[1]?0:1),a=st.teams[wi],b=st.teams[1-wi];return[{name:a.name,m:st.score[wi],tx:`승리 · ${st.score[0]} : ${st.score[1]}${st.penalty?' · 승부차기 '+st.penalty:''}`},{name:b.name,m:st.score[1-wi],tx:`패배 · ${st.score[0]} : ${st.score[1]}`} ]}
  function findPlayer(id){return playerById(id)}
- function showSoloResult(){const win=st.teams[st.winner],lose=st.teams[1-st.winner],best=mvp(),pred=st.prediction||{},hit=pred.locked&&pred.winner===st.winner,actualPredScore=st.penalty?'승부차기 승':`${st.score[st.winner]}-${st.score[1-st.winner]}`,exact=hit&&pred.score===actualPredScore;$('oTX').innerHTML=`<div class="tnh">⚽ FULL TIME</div><h2 style="color:#ffd75e">${win.name} 승리!</h2><div class="tag" style="font-size:24px">${st.score[0]} : ${st.score[1]} ${st.penalty?' · 승부차기 '+st.penalty:''}</div><div class="gc wide"><h4>🎯 경기 전 승부예측</h4><p>${pred.locked&&pred.winner!=null?`내 예측: ${st.teams[pred.winner].name} 승리 · ${(typeof pred.score==='string'?pred.score.replace('-', ' : '):'스코어 미예측')} · ${exact?'정확한 스코어 적중!':hit?'승리 팀 적중!':'예측 실패'}`:'승부예측 미참여'}</p></div><div class="gc wide"><h3>🏅 경기 MVP · ${best.name}</h3><p>${best.team} · ${best.role}</p><p>${best.reason}</p></div>${footballPredictionResultHtml(st)}<p>${lose.name}도 멋진 경기를 펼쳤습니다.</p><ul class="rl">${st.log.slice(-12).map(e=>`<li><small>${e.t.toFixed(1)}초 · ${e.tx}</small></li>`).join('')}</ul><div class="b2"><button class="btn" type="button" onclick="if(isRandom)startRandom();else startFootballSolo()">⚽ 다시 경기하기</button><button class="btn s" type="button" onclick="go('TITLE')">타이틀로</button></div>`;$('oTX').scrollTop=0;}
+ function showSoloResult(){
+  const win=st.teams[st.winner],lose=st.teams[1-st.winner],best=mvp();
+  const prediction=footballPredictionResultHtml(st);
+  $('oTX').innerHTML='<div class="tnh">⚽ FULL TIME</div>'+
+   '<h2 style="color:#ffd75e">'+win.name+' 승리!</h2>'+
+   '<div class="tag" style="font-size:24px">'+st.score[0]+' : '+st.score[1]+' '+(st.penalty?' · 승부차기 '+st.penalty:'')+'</div>'+
+   '<div class="gc wide"><h4>🎯 경기 전 승부예측</h4>'+prediction+'</div>'+
+   '<div class="gc wide"><h3>🏅 경기 MVP · '+(best?.name||'미정')+'</h3><p>'+(best?.team||'')+' · '+(best?.role||'')+'</p><p>'+(best?.reason||'MVP 기록 없음')+'</p></div>'+
+   '<p>'+lose.name+'도 멋진 경기를 펼쳤습니다.</p>'+
+   '<ul class="rl">'+st.log.slice(-12).map(e=>'<li><small>'+e.t.toFixed(1)+'초 · '+e.tx+'</small></li>').join('')+'</ul>'+
+   '<div class="b2"><button class="btn" type="button" onclick="if(isRandom)startRandom();else startFootballSolo()">⚽ 다시 경기하기</button><button class="btn s" type="button" onclick="go(\'TITLE\')">타이틀로</button></div>';
+  $('oTX').scrollTop=0;
+ }
  const api={teams,start,update,render,hud,resultRows,mvp,findPlayer,save:()=>st,load:v=>{if(v&&typeof v==='object')st=v},get st(){return st}};return api;
 })();
 function runMatchCountdown(label,done,theme){
@@ -1930,7 +1944,7 @@ function runFootballTeamIntro(groups,multi,done,headline,subline){
 }
 function startFootballCountdown(list,solo){
  TN.zoom=-1;TN.matchCount=1;
- Football.start(list,!!solo,!!(TN&&TN.on&&TN.sp==='football'),true);
+ Football.start(list,!!solo,false,true);
  go('F_READY');
  scheduleLoop();
  runMatchCountdown('KICK OFF!',()=>{if(S!=='F_READY'||!Football.st)return;go('F_MATCH');setM('g',140,.35);sfx('gun');shk=10;say('⚽ 킥오프! 40초 풀타임 경기가 시작됩니다!',2);last=performance.now();scheduleLoop()},'football');
@@ -1967,7 +1981,7 @@ function cheer(){
   say(`${h.name}, 힘내세요! 관중의 응원이 쏟아집니다!`,1);
 }
 const SPEEDS=[0.5,1,1.5,2],speedLabel=v=>v===0.5?'🐢 0.5x':v===1?'▶ 1x':v===1.5?'⏩ 1.5x':'⏩ 2x';function setGameSpeed(v){gameSpd=v;TX.spd=1;const a=$('gameSpeed'),b=$('txs');if(a)a.textContent=speedLabel(v);if(b)b.textContent=speedLabel(v)}window.TM_liveSnapshot=()=>{const c=document.body.className;let names=[],stats=[],time=0,status='경기 준비 중',event='';if((c==='F_MATCH'||c==='F_FINISH'||c==='F_RESULT')&&Football.st){const f=Football.st;return{mode:'football',status:c==='F_RESULT'?'경기 종료':'축구 경기 진행 중',time:f.t,names:f.players.map(p=>p.name),stats:f.players.map(p=>({label:p.active?`${p.role} · ${p.goals}골`:'퇴장',progress:p.active?100:0})),event:f.event,winner:f.winner!=null?(f.teams[f.winner]?.name||''):'',at:Date.now()}};if(c==='RACING'||c==='FINISH'||c==='RESULT'){time=G?.t||0;names=HS.map(h=>h.name);stats=HS.map(h=>({label:h.out?'이탈':h.fin?`완주 ${h.ft.toFixed(2)}초`:`${Math.round(h.pos)}m`,progress:Math.max(0,Math.min(100,h.pos/10))}));event=G?.log?.filter(x=>x.tx).slice(-1)[0]?.tx||'';status=c==='RESULT'?'경기 종료':c==='FINISH'?'결승선 통과':'경기 진행 중';return{mode:'horse',status,time,names,stats,event,winner:G?.won?.name||'' ,at:Date.now()}}
-if(c==='A_BATTLE'||c==='A_FINISH'||c==='A_RESULT'){time=A_s.st.t;names=A_s.st.fighters.map(f=>f.n);stats=A_s.st.fighters.map(f=>({label:f.alive?`HP ${Math.max(0,f.hp)|0} · ${f.kills}킬`:'KO',progress:Math.max(0,Math.min(100,f.hp))}));event=A_s.st.log?.filter(x=>x.tx).slice(-1)[0]?.tx||'';status=c==='A_RESULT'?'경기 종료':'프로게이머 경기 진행 중';return{mode:'arena',status,time,names,stats,event,winner:A_s.st.won?.n||'',at:Date.now()}}
+if(c==='A_BATTLE'||c==='A_FINISH'||c==='A_RESULT'){time=A_s.st.t;names=A_s.st.fighters.map(f=>f.n);stats=A_s.st.fighters.map(f=>({label:f.alive?`HP ${Math.max(0,f.hp)|0}/${Math.max(1,f.maxHp||100)|0} · ${f.kills}킬`:'KO',progress:Math.max(0,Math.min(100,(Number(f.hp)||0)/Math.max(1,Number(f.maxHp)||100)*100))}));event=A_s.st.log?.filter(x=>x.tx).slice(-1)[0]?.tx||'';status=c==='A_RESULT'?'경기 종료':'프로게이머 경기 진행 중';return{mode:'arena',status,time,names,stats,event,winner:A_s.st.won?.n||'',at:Date.now()}}
 if(c==='N_BATTLE'||c==='N_FINISH'||c==='N_RESULT'){time=N_s.st.t;names=N_s.st.tops.map(f=>f.n);stats=N_s.st.tops.map(f=>({label:f.alive?`${Math.round(f.rpm)} RPM · ${f.kills}킬`:'링아웃',progress:Math.max(0,Math.min(100,f.rpm/3))}));event=N_s.st.log?.filter(x=>x.tx).slice(-1)[0]?.tx||'';status=c==='N_RESULT'?'경기 종료':'네온 팽이 경기 진행 중';return{mode:'neon',status,time,names,stats,event,winner:N_s.st.won?.n||'',at:Date.now()}}
 if(c==='T_MATCH'||c==='T_FINISH'||c==='T_RESULT'){const st=TX.st;names=st?.P?.map(x=>x.name)||[];stats=names.map((n,i)=>({label:`${st?.rw?.[i]||0}세트 · ${st?.g?.[i]||0}게임 · ${st?.pt?.[i]||0}점`,progress:Math.max(0,Math.min(100,(st?.rw?.[i]||0)*50+(st?.g?.[i]||0)*10+(st?.pt?.[i]||0)*2))}));time=TX.time||0;status=c==='T_RESULT'?'경기 종료':'테니스 경기 진행 중';event=TX.last?.text||'';return{mode:'tennis',status,time,names,stats,event,winner:st?.win!=null?st.P[st.win].name:'',at:Date.now()}}
 if(c==='TN_M'&&TN){status='월드 챔피언십 동시 중계';names=(TN.M||[]).map((m,i)=>`${'ABCD'[i]}조 ${m.wn||'경기 중'}`);stats=(TN.M||[]).map(m=>({label:m.fd>=0?'경기 종료':'진행 중'}));time=TN.allT||0;return{mode:'world',status,time,names,stats,at:Date.now()}}
@@ -2288,10 +2302,10 @@ A.intro=()=>{
  }
  if(t.sp==='tennis'&&t.stage==='S'){
   const duel=i=>[t.qw[i*2],t.qw[i*2+1]].map(p=>chip(p,'adv','disabled')).join('<em>VS</em>');
-  return scr('<div class="tnh">⚔️ 테니스 4강 동시 중계</div>'+br()+'<div class="tag">두 경기를 동시에 진행합니다. 7경기 스코어 예측은 첫 경기 시작과 함께 이미 잠겼습니다.</div><div class="gr"><div class="gc"><h4>4강 1경기</h4><div class="vs">'+duel(0)+'</div>'+'</div><div class="gc"><h4>4강 2경기</h4><div class="vs">'+duel(1)+'</div>'+'</div></div>'+pl()+'<button class="btn" type="button" data-a="go">📺 4강 두 경기 동시 시작!</button><button class="btn s" type="button" data-a="title">타이틀로</button>');
+  return scr('<div class="tnh">⚔️ 테니스 4강 동시 중계</div>'+br()+'<div class="tag">두 경기를 동시에 진행합니다. 7경기 시간 예측은 첫 경기 시작과 함께 이미 잠겼습니다.</div><div class="gr"><div class="gc"><h4>4강 1경기</h4><div class="vs">'+duel(0)+'</div>'+'</div><div class="gc"><h4>4강 2경기</h4><div class="vs">'+duel(1)+'</div>'+'</div></div>'+pl()+'<button class="btn" type="button" data-a="go">📺 4강 두 경기 동시 시작!</button><button class="btn s" type="button" data-a="title">타이틀로</button>');
  }
  if(t.stage==='Q'){
-  return scr('<div class="tnh">'+(t.sp==='football'?'⚽ 8강 동시중계 · 4경기':'📺 예선 동시 중계')+'</div>'+br()+'<div class="tag">'+(t.sp==='football'?'8개 팀이 4경기를 동시에 진행합니다 · 7경기 스코어 예측은 첫 경기 시작과 함께 이미 잠겼습니다.': '4개 조 경기를 동시에 시작합니다 · 7경기 스코어 예측은 첫 경기 시작과 함께 이미 잠겼습니다.')+'</div><div class="gr">'+t.G.map((l,g)=>'<div class="gc"><h4>'+('ABCD'[g])+(unit())+'</h4>'+l.map(p=>'<div class="pc" style="--c:'+p.col+'"><i></i><b>'+p.name+'</b></div>').join('')+'</div>').join('')+'</div>'+pl()+'<button class="btn" type="button" data-a="go">'+(t.sp==='football'?'⚽ 8강 경기 시작!':'📺 4경기 동시 시작!')+'</button><button class="btn s" type="button" data-a="title">타이틀로</button>');
+  return scr('<div class="tnh">'+(t.sp==='football'?'⚽ 8강 동시중계 · 4경기':'📺 예선 동시 중계')+'</div>'+br()+'<div class="tag">'+(t.sp==='football'?'8개 팀이 4경기를 동시에 진행합니다 · 7경기 스코어 예측은 첫 경기 시작과 함께 이미 잠겼습니다.': '4개 조 경기를 동시에 시작합니다 · 7경기 시간 예측은 첫 경기 시작과 함께 이미 잠겼습니다.')+'</div><div class="gr">'+t.G.map((l,g)=>'<div class="gc"><h4>'+('ABCD'[g])+(unit())+'</h4>'+l.map(p=>'<div class="pc" style="--c:'+p.col+'"><i></i><b>'+p.name+'</b></div>').join('')+'</div>').join('')+'</div>'+pl()+'<button class="btn" type="button" data-a="go">'+(t.sp==='football'?'⚽ 8강 경기 시작!':'📺 4경기 동시 시작!')+'</button><button class="btn s" type="button" data-a="title">타이틀로</button>');
  }
  const m=t.mt(),isFinal=t.stage==='F',key=isFinal?'F0':'S'+t.i,label=isFinal?'결승':'4강 '+(t.i+1)+'경기';
  return scr('<div class="tnh '+(isFinal?'fin':'')+'">'+(isFinal?'🏆 결승전 🏆':m.title)+'</div>'+br()+'<div class="tag">'+(t.sp==='horse'?(m.list.length===2?'두 마리 맞대결':m.list.length+'마리 출전'):'선수 소개 · '+m.list.length+'명 출전')+'</div><ul class="rl">'+m.list.map(p=>'<li style="--c:'+p.col+'"><b>'+p.name+'</b><small>'+ds(p)+'</small></li>').join('')+'</ul>'+pl()+'<button class="btn" type="button" data-a="go">🏁 경기 시작!</button><button class="btn s" type="button" data-a="title">타이틀로</button>');
@@ -2362,7 +2376,7 @@ A.final=()=>{
  }):[];
  const scorePoints=scoreRows.reduce((sum,x)=>sum+x.points,0);
  const timeRows=isFootball?[]:matchLabels.map(([key,label])=>{const rawGuess=P.times?.[key],guess=rawGuess==null||String(rawGuess).trim()===''?NaN:Number(rawGuess),actual=Number(t.matchDurations?.[key]);if(Number.isFinite(guess)&&guess>=5&&Number.isFinite(actual)&&actual>0){const diff=Math.abs(guess-actual),errorPct=diff/actual*100,points=Math.max(0,Math.min(50,Math.round(50*(1-errorPct/50))));return{key,label,guess,actual,diff,errorPct,points}}return{key,label,guess,actual,points:0}});
- const timePoints=timeRows.reduce((sum,x)=>sum+x.points,0),predictionBonus=isFootball?scorePoints:timePoints,predictionTotal=q*10+s*20+c*40+predictionBonus,lab=i=>i===0?'🏆 월드 챔피언':i===1?'🥈 준우승':i<4?'4강 탈락':'예선 탈락';
+ const timePoints=timeRows.reduce((sum,x)=>sum+x.points,0),predictionBonus=isFootball?scorePoints:timePoints,winnerPoints=q*100+s*200+c*400,predictionTotal=winnerPoints+predictionBonus,lab=i=>i===0?'🏆 월드 챔피언':i===1?'🥈 준우승':i<4?'4강 탈락':'예선 탈락';
  const row=(a,b,ok)=>'<li style="--c:'+(ok?'#7dff9b':'#ff7d7d')+'">'+a+' <b>'+b+'</b> '+(ok?'적중 ✔':'빗나감 ✘')+'</li>';
  const timeReport=timeRows.map(x=>'<li>⏱️ '+x.label+' · 예측 '+(Number.isFinite(x.guess)&&x.guess>=5?x.guess.toFixed(1)+'초':'미입력')+' · 실제 '+(Number.isFinite(x.actual)?x.actual.toFixed(1)+'초':'기록 없음')+' · 추가 +'+x.points+'점</li>').join('');
  const scoreReport=scoreRows.map(x=>'<li>⚽ '+x.label+' · '+(x.winner||'승리 팀 미예측')+' 기준 예측 '+(x.guess||'미입력')+' · 실제 '+(x.actual||'기록 없음')+' · 스코어 보너스 +'+x.points+'점</li>').join('');
@@ -2596,7 +2610,7 @@ $('pT').onclick=()=>ask('타이틀로 돌아갈까요? 진행 중인 경기'+(TN
   const odd=scoreClamp(Number.isFinite(Number(odds))?Number(odds):2,1,9.9);
   const oddsFactor=scoreClamp(odd/2,.65,2.5);
   const stateFactor=scoreClamp(1+(50-st)/250,.8,1.2);
-  return Math.max(1,Math.round(40*oddsFactor*stateFactor));
+  return Math.max(1,Math.round(300*oddsFactor*stateFactor));
  };
  const addScoreMeta=(items,weights,statuses,label,knownOdds)=>{
   const total=weights.reduce((a,v)=>a+Math.max(.001,Number(v)||.001),0)||1;
@@ -2615,16 +2629,16 @@ $('pT').onclick=()=>ask('타이틀로 돌아갈까요? 진행 중인 경기'+(TN
   if(MODE==='horse'){
    const horses=SEL||[],items=horses.map(e=>({name:e[0],col:e[1],desc:String(e[2]||'')}));
    const states=horses.map(e=>{const v=Number(e[4]);return Number.isFinite(v)?v:({최상:96,양호:86,보통:76}[e[4]]||78)});
-   const weights=states.map(v=>.6+(v/100)*.6);
+   const weights=states.map((v,i)=>(.6+(v/100)*.6)*tmBalanceMultiplier('horse',horses[i][0]));
    l=addScoreMeta(items,weights,states,'컨디션');
   }else if(MODE==='arena'){
    const fighters=A_s.st.sel||[],items=fighters.map(c=>({name:c.n,col:c.c,desc:(c.w||'')+' · '+(c.ab||'')}));
-   const weights=fighters.map(c=>(c.st==='rusher'?3:c.st==='sniper'?2.6:2.3)+(c.hp||100)/100+(Number(c.gear)||80)/100*.35);
+   const weights=fighters.map(c=>((c.st==='rusher'?3:c.st==='sniper'?2.6:2.3)+(c.hp||100)/100+(Number(c.gear)||80)/100*.35)*tmBalanceMultiplier('pro',c.n));
    const states=fighters.map(c=>Number(c.gear)||80);
    l=addScoreMeta(items,weights,states,'장비 내구도');
   }else if(MODE==='neon'){
    const tops=N_s.st.sel||[],items=tops.map(c=>({name:c.n,col:c.c,desc:String(c.ab||'')}));
-   const weights=tops.map(c=>(c.spd||1)*.45+(c.mass||1)*.3+(1/(c.drain||2.5))*.25+(Number(c.gear)||80)/100*.22);
+   const weights=tops.map(c=>((c.spd||1)*.45+(c.mass||1)*.3+(1/(c.drain||2.5))*.25+(Number(c.gear)||80)/100*.22)*tmBalanceMultiplier('neon',c.n));
    const states=tops.map(c=>Number(c.gear)||80);
    l=addScoreMeta(items,weights,states,'장비 내구도');
   }else if(MODE==='tennis'&&TX.pl){
@@ -2633,7 +2647,7 @@ $('pT').onclick=()=>ask('타이틀로 돌아갈까요? 진행 중인 경기'+(TN
    l=addScoreMeta(items,weights,states,'컨디션',TX.odds);
   }else if(MODE==='football'&&FB_pair){
    const teams=FB_pair,items=teams.map(t=>({name:t.name,col:t.col,desc:t.e?.players?.map(p=>p.name).join(' · ')||''}));
-   const weights=teams.map(t=>{const ps=t.e?.players||[];return ps.length?ps.reduce((n,p)=>n+(Number(p.rating)||75),0)/ps.length:75});
+   const weights=teams.map(t=>{const ps=t.e?.players||[];return (ps.length?ps.reduce((n,p)=>n+(Number(p.rating)||75),0)/ps.length:75)*tmBalanceMultiplier('football',t.name)});
    const states=teams.map(()=>100);
    l=addScoreMeta(items,weights,states,'선수단 상태');
   }
@@ -3093,14 +3107,14 @@ function renderSingle(id,room,p){
    tot=1;
    if(live.winner&&live.winner===pt.pick){
     const item=arr(room&&room.list).find(x=>x&&x.name===pt.pick),dynamic=Number(item&&item.awardPoints);
-    const winnerPts=Number.isFinite(dynamic)&&dynamic>0?Math.round(dynamic):40;
+    const winnerPts=Number.isFinite(dynamic)&&dynamic>0?Math.round(dynamic):300;
     pts+=winnerPts;hit++;
    }
   }else if(P){
    const qw=live.qw||{},sw=live.sw||{};
-   arr(P.q).forEach((n,i)=>{if(!n)return;tot++;if(qw[i]&&qw[i]===n){pts+=10;hit++}});
-   arr(P.s).forEach((n,i)=>{if(!n)return;tot++;if(sw[i]&&sw[i]===n){pts+=20;hit++}});
-   if(P.f){tot++;if(live.champ&&live.champ===P.f){pts+=40;hit++}}
+   arr(P.q).forEach((n,i)=>{if(!n)return;tot++;if(qw[i]&&qw[i]===n){pts+=100;hit++}});
+   arr(P.s).forEach((n,i)=>{if(!n)return;tot++;if(sw[i]&&sw[i]===n){pts+=200;hit++}});
+   if(P.f){tot++;if(live.champ&&live.champ===P.f){pts+=400;hit++}}
   }
   if(room&&room.sport==='football'){
    let scorePts=0,scoreRows=[];
