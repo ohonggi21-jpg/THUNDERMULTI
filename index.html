@@ -362,7 +362,77 @@ kbd{display:inline-block;padding:1px 6px;border:1px solid #8ab6d9;border-radius:
  .ov { -webkit-overflow-scrolling:touch; }
 }
 button,.btn,.mode-btn,.pc,a { -webkit-tap-highlight-color:transparent; }
-</style></head><body class="TITLE">
+</style>
+<style id="tmMobilePolish">
+@media (max-width:680px) and (orientation:portrait){
+ .ov{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+ .ov>.wrap{justify-content:flex-start;align-items:stretch;gap:10px;width:100%;min-height:100%;padding:max(12px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+ .TITLE #oT>.wrap{justify-content:center;align-items:center}
+ .menu{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+ .mode-btn{min-width:0;max-width:none;min-height:108px;padding:10px 6px;border-width:2px;border-radius:14px}
+ .mode-btn .mi{font-size:clamp(28px,8vw,38px)}
+ .mode-btn .mt{font-size:clamp(12px,3.5vw,15px);line-height:1.25;overflow-wrap:anywhere}
+ .mode-btn .md{font-size:10px;line-height:1.3}
+ .btn{min-height:46px;padding:10px 14px;font-size:15px;line-height:1.3;white-space:normal}
+ #oTN{padding:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+ #oTN>.wrap{justify-content:flex-start;align-items:stretch;gap:10px;width:100%;min-height:100%;padding:max(12px,env(safe-area-inset-top)) 10px max(18px,env(safe-area-inset-bottom))}
+ #tnw{width:100%;max-width:100%;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:9px;padding-bottom:5px}
+ #tnw .tnh{font-size:clamp(25px,7vw,37px);line-height:1.08;text-align:center;overflow-wrap:anywhere}
+ #tnw .tag{font-size:13px;line-height:1.5;text-align:center;white-space:normal}
+ #tnw .gr{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;width:100%}
+ #tnw .gr.one{grid-template-columns:1fr}
+ #tnw .gc{min-width:0;padding:9px;border-radius:11px}
+ #tnw .gc h4{font-size:13px;line-height:1.35}
+ #tnw .pc{min-width:0;min-height:44px;padding:9px 7px;font-size:13px;line-height:1.25;overflow-wrap:anywhere}
+ #tnw .pc i{width:11px;height:11px;flex:0 0 11px}
+ #tnw .vs{flex-wrap:wrap;gap:6px}
+ #tnw .vs .pc{flex:1 1 calc(50% - 6px);min-width:0}
+ #tnw .wcScoreGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #tnw .wcScoreField{min-width:0;padding:8px;border-radius:10px}
+ #tnw .wcScoreField h4{font-size:12px}
+ #tnw .wcScoreOptions .pc{font-size:11px;min-height:40px;padding:7px 5px}
+ #tnw .tmWcBracket{grid-template-columns:1fr;gap:7px}
+ #tnw .tmWcSlots{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #tnw .tmWcSummary{grid-template-columns:1fr}
+ #tnw .tmWcPodium{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;padding:9px 10px}
+ #tnw .tmWcPodium b,#tnw .tmWcPodium small{margin:0}
+ #tnw>.btn,#tnw .btn{width:100%;max-width:460px;min-height:46px;padding:10px 12px;font-size:14px;line-height:1.3;white-space:normal}
+ #oTX{padding:max(10px,env(safe-area-inset-top)) 10px max(14px,env(safe-area-inset-bottom));gap:8px;align-items:stretch;-webkit-overflow-scrolling:touch}
+ #oTX>*{max-width:100%;min-width:0}
+ #oTX .tnh{font-size:clamp(24px,7vw,38px);line-height:1.1}
+ #oTX .tag{font-size:13px;line-height:1.45}
+ #oTX .tcs{display:grid;grid-template-columns:1fr;gap:7px;width:100%}
+ #oTX .tpc{width:100%;max-width:100%;padding:10px}
+ #oTX .vsx{font-size:18px}
+ #oTX .vs{flex-wrap:wrap;gap:6px}
+ #oTX .vs .pc{flex:1 1 calc(50% - 6px);min-width:0}
+ #oTX .gc{width:100%;max-width:100%;padding:10px}
+ #oTX .b2{width:100%;gap:7px}
+ #oTX .b2 .btn{width:100%;max-width:460px}
+ #tmShare{padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+ #tmShare .tmBox{width:100%;max-width:680px;margin:0 auto;padding:14px 10px;border-radius:15px;min-height:calc(100dvh - 16px)}
+ #tmShare button,#tmShare .tmOpt{min-height:46px;padding:10px 9px;font-size:14px;line-height:1.35}
+ #tmShare input,#tmShare select{width:100%;min-height:46px;font-size:16px}
+ #tmShare .tmPick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:8px}
+ #tmShare .tmOpt{margin:0;min-width:0;overflow-wrap:anywhere}
+ #tmShare .tmMuted{font-size:12px;line-height:1.5}
+ #tmHostFab,#tmFab{max-width:min(42vw,170px);min-height:42px;padding:8px 10px;font-size:12px;white-space:normal;line-height:1.2}
+}
+@media (max-width:380px) and (orientation:portrait){
+ #tnw .gr,#tnw .wcScoreGrid{grid-template-columns:1fr}
+ #tnw .wcScoreOptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ #tnw .wcScoreOptions .pc{margin:0}
+ #tmShare .tmPick{grid-template-columns:1fr}
+ #tmShare .tmBox{padding:12px 8px}
+}
+@media (max-height:480px) and (orientation:landscape){
+ #oTN>.wrap{max-height:100dvh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+ #tnw{padding-bottom:8px}
+ #oTX{overflow-y:auto;-webkit-overflow-scrolling:touch}
+ #tmShare .tmBox{margin:0 auto}
+}
+</style>
+</head><body class="TITLE">
 <canvas id="cv"></canvas>
 <div id="hud"><div id="tb"><b id="tm">0.0초</b><b id="ld">-</b><b id="rm">-</b></div><div id="bar"></div><div id="rk"></div></div>
 <div id="ahud"><div id="atb"><b id="atm">0.0초</b><b id="aalive">생존 5/5</b><b id="aphase">탐색</b></div><div id="afighters"></div></div>
@@ -2079,7 +2149,7 @@ A.pick=k=>{
  const t=TN,gs=SP[k].gs;
  t.sp=k;t.parts=shuf(pool(k));if(k==='tennis')t.parts=t.parts.slice(0,8);
  t.G=[0,1,2,3].map(i=>t.parts.slice(i*gs,i*gs+gs));
- t.pred={q:[null,null,null,null],s:[null,null],f:null,times:{}};t.matchDurations={};t.mvpPred=null;t.mvpPreds=[null,null];
+ t.pred={q:[null,null,null,null],s:[null,null],f:null,times:{},scores:{}};t.matchDurations={};t.matchScores={};t.mvpPred=null;t.mvpPreds=[null,null];
  t.skipped=0;t.noPrediction=0;t.timeSkipped=0;t.timeLocked=0;t.clockStartedAt=0;t.clockDuration=0;t.lvl={};t.rec={};t.qw=[];t.sw=[];t.champ=null;t.stage='Q';t.i=0;t.locked=0;
  const showGroups=()=>{sfx('big');flash=.6;A.pred()};
  const drawItems=t.parts.map(p=>({name:p.name,col:p.col,meta:tournamentDrawMeta(t,p)}));
@@ -2094,19 +2164,52 @@ A.pick=k=>{
  }else showGroups();
 };
 const fix=()=>{const p=TN.pred,q=p.q;p.s[0]=[q[0],q[1]].includes(p.s[0])?p.s[0]:null;p.s[1]=[q[2],q[3]].includes(p.s[1])?p.s[1]:null;if(![p.s[0],p.s[1]].includes(p.f))p.f=null};
-A.pred=keep=>{const t=TN,p=t.pred,q=p.q,s=p.s;let h=`<div class="tnh">📊 승부 예측</div><div class="tag">조별 우승 → 4강 → 결승 우승자를 차례로 선택 (확정 후 수정 불가 · 방장은 예측 안 해도 시작할 수 있어요)</div><div class="gr">${t.G.map((l,g)=>`<div class="gc"><h4>${'ABCD'[g]}${unit()} 우승 예상</h4>${l.map(x=>chip(x,q[g]==x.name?'sel':'',`data-a="pq" data-v="${g}|${x.name}"`)).join('')}</div>`).join('')}`;
-if(q.every(x=>x))h+=`<div class="gc wide"><h4>4강 대진 · 승자 예상</h4>${[0,1].map(i=>`<div class="vs">${[q[i*2],q[i*2+1]].map(n=>chip(by(n),s[i]==n?'sel':'',`data-a="ps" data-v="${i}|${n}"`)).join('<em>VS</em>')}</div>`).join('')}</div>`;
-if(s[0]&&s[1])h+=`<div class="gc wide"><h4>결승 · 월드 챔피언 예상</h4><div class="vs">${s.map(n=>chip(by(n),p.f==n?'sel':'',`data-a="pf" data-v="${n}"`)).join('<em>VS</em>')}</div></div>`;
-h+=`<div class="gc wide"><h4>⏱️ 대진표 7경기 시간 예측</h4><p class="sm">예선 4경기·4강 2경기·결승까지 한 번에 입력하세요. 첫 경기가 시작되는 순간 7개 입력란이 모두 잠기며, 이후에는 수정할 수 없습니다. 각 경기 최대 +50점.</p>`+
-[['Q0','예선 A조'],['Q1','예선 B조'],['Q2','예선 C조'],['Q3','예선 D조'],['S0','4강 1경기'],['S1','4강 2경기'],['F0','결승']].map(([key,label])=>wcTimeField(key,label)).join('')+`</div>`;
-h+=`</div><button class="btn s" type="button" onclick="TM_openHost()">📱 친구들과 예측 공유 · QR 만들기</button><button class="btn s" type="button" onclick="TM_openHost('live')">📺 실시간 관전·응원 QR</button><button class="btn s" type="button" onclick="TM_openHost('both')">🔗 통합 QR (예측+관전+응원)</button><div class="tmFriends"></div>${p.f?'<button class="btn" type="button" data-a="lock">🔒 승자·시간 예측 확정하고 시작</button>':''}<button class="btn s" type="button" data-a="skip">⏭️ 승자 예측 건너뛰고 시간만 예측</button>${p.f?'<button class="btn s" type="button" data-a="skipTime">⏭️ 시간 예측 건너뛰고 시작</button>':''}<button class="btn s" type="button" data-a="noPred">⏭️ 예측 안 하고 시작</button><button class="btn s" type="button" data-a="title">타이틀로</button>`;scr(h,keep===1);document.querySelectorAll('#tnw [data-wc-time]').forEach(el=>{el.oninput=()=>{TN.pred.times=TN.pred.times||{};TN.pred.times[el.dataset.wcTime]=el.value}})};
-A.pq=v=>{const[g,n]=v.split('|');TN.pred.q[+g]=n;fix();A.pred(1)};A.ps=v=>{const[i,n]=v.split('|');TN.pred.s[+i]=n;fix();A.pred(1)};A.pf=n=>{TN.pred.f=n;A.pred(1)};
-const WC_TIME_KEYS=['Q0','Q1','Q2','Q3','S0','S1','F0'];
+A.pred=keep=>{
+ const t=TN,p=t.pred,q=p.q,s=p.s,isFootball=t.sp==='football';
+ p.scores=p.scores||{};
+ const scoreOptions=['1-0','2-0','2-1','3-0','3-1','3-2','승부차기 승'];
+ const pairFor=key=>{
+  const type=key.charAt(0),idx=Number(key.slice(1));
+  if(type==='Q'){const winner=q[idx],opponent=(t.G[idx]||[]).find(x=>x.name!==winner);return{winner:winner,opponent:opponent&&opponent.name}}
+  if(type==='S'){const candidates=[q[idx*2],q[idx*2+1]],winner=s[idx];return{winner:winner,opponent:candidates.find(x=>x&&x!==winner)}}
+  const winner=p.f;return{winner:winner,opponent:s.find(x=>x&&x!==winner)};
+ };
+ const scoreField=(key,label)=>{
+  const pair=pairFor(key);if(!pair.winner||!pair.opponent)return '';
+  const color=(by(pair.winner)||{}).col||'#ffd75e';
+  return '<div class="gc wcScoreField"><h4>⚽ '+label+'</h4><p class="sm"><b>'+pair.winner+'</b> 기준 예상 스코어 · 상대 '+pair.opponent+'</p><div class="wcScoreOptions">'+scoreOptions.map(sc=>{
+   const labelText=sc==='승부차기 승'?'🥅 승부차기 승':pair.winner+' '+sc.replace('-', ' : ')+' '+pair.opponent;
+   return '<button class="pc '+(p.scores[key]===sc?'sel':'')+'" type="button" data-a="pscore" data-v="'+key+'|'+sc+'" style="--c:'+color+'"><i></i><b>'+labelText+'</b></button>';
+  }).join('')+'</div></div>';
+ };
+ let h='<div class="tnh">📊 승부 예측</div><div class="tag">'+(isFootball?'8강 4경기 → 4강 2경기 → 결승의 승리 팀과 스코어를 모두 예측하세요.':'조별 우승 → 4강 → 결승 우승자를 차례로 선택하세요.')+' (첫 경기 시작 후 수정 불가)</div><div class="gr">'+t.G.map((l,g)=>'<div class="gc"><h4>'+('ABCD'[g])+(isFootball?'경기 승리 팀':'조 우승 예상')+'</h4>'+l.map(x=>chip(x,q[g]===x.name?'sel':'','data-a="pq" data-v="'+g+'|'+x.name+'"')).join('')+'</div>').join('');
+ if(q.every(Boolean))h+='<div class="gc wide"><h4>4강 대진 · 승자 예상</h4>'+[0,1].map(i=>'<div class="vs">'+[q[i*2],q[i*2+1]].map(n=>chip(by(n),s[i]===n?'sel':'','data-a="ps" data-v="'+i+'|'+n+'"')).join('<em>VS</em>')+'</div>').join('')+'</div>';
+ if(s[0]&&s[1])h+='<div class="gc wide"><h4>결승 · 월드 챔피언 예상</h4><div class="vs">'+s.map(n=>chip(by(n),p.f===n?'sel':'','data-a="pf" data-v="'+n+'"')).join('<em>VS</em>')+'</div></div>';
+ if(isFootball){
+  const labels=[['Q0','8강 A경기'],['Q1','8강 B경기'],['Q2','8강 C경기'],['Q3','8강 D경기'],['S0','4강 1경기'],['S1','4강 2경기'],['F0','결승']];
+  h+='<div class="gc wide"><h4>⚽ 7경기 스코어 예측</h4><p class="sm">선택한 승리 팀을 기준으로 점수를 고르세요. 정확한 스코어 +50점 · 골 득실 차 적중 +30점 · 1골 차이 +15점. 승부차기 승리 예측은 +50점입니다.</p><div class="wcScoreGrid">'+labels.map(([key,label])=>scoreField(key,label)).join('')+'</div><p class="sm">8강 승리 팀을 먼저 고르면 해당 경기 스코어 입력이 열리고, 4강·결승도 진출 예상 팀을 선택하면 입력할 수 있어요.</p></div>';
+ }else{
+  h+='<div class="gc wide"><h4>⏱️ 대진표 7경기 시간 예측</h4><p class="sm">예선 4경기·4강 2경기·결승까지 한 번에 입력하세요. 첫 경기가 시작되는 순간 7개 입력란이 모두 잠깁니다. 각 경기 최대 +50점.</p>'+
+   [['Q0','예선 A조'],['Q1','예선 B조'],['Q2','예선 C조'],['Q3','예선 D조'],['S0','4강 1경기'],['S1','4강 2경기'],['F0','결승']].map(([key,label])=>wcTimeField(key,label)).join('')+'</div>';
+ }
+ h+='</div><button class="btn s" type="button" onclick="TM_openHost()">📱 친구들과 예측 공유 · QR 만들기</button><button class="btn s" type="button" onclick="TM_openHost(\'live\')">📺 실시간 관전·응원 QR</button><button class="btn s" type="button" onclick="TM_openHost(\'both\')">🔗 통합 QR (예측+관전+응원)</button><div class="tmFriends"></div>';
+ h+=p.f?'<button class="btn" type="button" data-a="lock">'+(isFootball?'🔒 승자·스코어 예측 확정하고 시작':'🔒 승자·시간 예측 확정하고 시작')+'</button>':'';
+ if(!isFootball){h+='<button class="btn s" type="button" data-a="skip">⏭️ 승자 예측 건너뛰고 시간만 예측</button>';if(p.f)h+='<button class="btn s" type="button" data-a="skipTime">⏭️ 시간 예측 건너뛰고 시작</button>'}
+ h+='<button class="btn s" type="button" data-a="noPred">⏭️ 예측 안 하고 시작</button><button class="btn s" type="button" data-a="title">타이틀로</button>';
+ scr(h,keep===1);
+ document.querySelectorAll('#tnw [data-wc-time]').forEach(el=>{el.oninput=()=>{TN.pred.times=TN.pred.times||{};TN.pred.times[el.dataset.wcTime]=el.value}});
+};
+A.pq=v=>{const[g,n]=v.split('|'),p=TN.pred;if(p.q[+g]!==n){p.scores=p.scores||{};delete p.scores['Q'+g];delete p.scores['S'+(g<2?0:1)];delete p.scores.F0}p.q[+g]=n;fix();A.pred(1)};
+A.ps=v=>{const[i,n]=v.split('|'),p=TN.pred;if(p.s[i]!==n){p.scores=p.scores||{};delete p.scores['S'+i];delete p.scores.F0}p.s[i]=n;fix();A.pred(1)};
+A.pf=n=>{const p=TN.pred;if(p.f!==n){p.scores=p.scores||{};delete p.scores.F0}p.f=n;A.pred(1)};
+A.pscore=v=>{const[key,score]=v.split('|');TN.pred.scores=TN.pred.scores||{};TN.pred.scores[key]=score;A.pred(1)};
+const WC_TIME_KEYS=['Q0','Q1','Q2','Q3','S0','S1','F0'];const WC_SCORE_KEYS=['Q0','Q1','Q2','Q3','S0','S1','F0'];
 function validateWcTimes(){const t=TN;t.pred.times=t.pred.times||{};for(const key of WC_TIME_KEYS){const raw=t.pred.times[key],v=raw==null||String(raw).trim()===''?NaN:Number(raw);if(!Number.isFinite(v)||v<5||v>300){alert('예선 4경기·4강 2경기·결승, 총 7경기의 시간을 모두 5~300초로 입력해 주세요.');return false}t.pred.times[key]=Number(v.toFixed(1))}return true}
-A.lock=()=>{const t=TN;if(!validateWcTimes())return;t.locked=1;t.skipped=0;t.noPrediction=0;t.timeSkipped=0;sfx('lock');A.intro()};
+function validateWcScores(){const t=TN;t.pred.scores=t.pred.scores||{};const allowed=['1-0','2-0','2-1','3-0','3-1','3-2','승부차기 승'];for(const key of WC_SCORE_KEYS){if(!allowed.includes(t.pred.scores[key])){alert('8강 4경기·4강 2경기·결승까지 총 7경기의 예상 스코어를 모두 선택해 주세요.');return false}}return true}
+A.lock=()=>{const t=TN;if(t.sp==='football'){if(!validateWcScores())return;t.pred.times={};t.timeSkipped=1}else if(!validateWcTimes())return;t.locked=1;t.skipped=0;t.noPrediction=0;sfx('lock');A.intro()};
 A.skip=()=>{const t=TN;if(!validateWcTimes())return;t.pred={q:[null,null,null,null],s:[null,null],f:null,times:Object.assign({},t.pred?.times||{})};t.locked=1;t.skipped=1;t.noPrediction=0;t.timeSkipped=0;sfx('lock');A.intro()};
-A.skipTime=()=>{const t=TN;if(!t.pred?.f){alert('승자 예측을 먼저 완성하거나, 시간 예측만 참여를 선택해 주세요.');return}t.pred.times={};t.locked=1;t.skipped=0;t.noPrediction=0;t.timeSkipped=1;sfx('lock');A.intro()};
-A.noPred=()=>{const t=TN;t.pred={q:[null,null,null,null],s:[null,null],f:null,times:{}};t.locked=1;t.skipped=1;t.noPrediction=1;t.timeSkipped=1;sfx('lock');A.intro()};
+A.skipTime=()=>{const t=TN;if(t.sp==='football')return;if(!t.pred?.f){alert('승자 예측을 먼저 완성하거나, 시간 예측만 참여를 선택해 주세요.');return}t.pred.times={};t.locked=1;t.skipped=0;t.noPrediction=0;t.timeSkipped=1;sfx('lock');A.intro()};
+A.noPred=()=>{const t=TN;t.pred={q:[null,null,null,null],s:[null,null],f:null,times:{},scores:{}};t.locked=1;t.skipped=1;t.noPrediction=1;t.timeSkipped=1;sfx('lock');A.intro()};
 TN.mt=()=>{const t=TN;if(t.stage=='Q')return{list:t.G[t.i],title:`8강 ${t.i+1}경기`};if(t.stage=='S')return{list:[t.qw[t.i*2],t.qw[t.i*2+1]],title:`4강 ${t.i+1}경기`};return{list:t.sw,title:'결승'}};
 const br=()=>{
  const t=TN,n=p=>p?p.name:'대진 대기',col=p=>p&&p.col?p.col:'#68758b';
@@ -2143,21 +2246,21 @@ function wcTimeField(key,title){
 }
 A.intro=()=>{
  const t=TN;
- if(t.noPrediction&&t.sp==='football'&&(t.stage==='S'||t.stage==='F'))return scr('<div class="tnh">⚽ '+(t.stage==='S'?'4강 동시중계':'월드 챔피언십 결승')+'</div>'+br()+'<div class="tag">승자·시간·MVP 예측 없이 경기를 진행합니다.</div><button class="btn" type="button" data-a="go">'+(t.stage==='S'?'📺 4강 두 경기 동시 시작!':'⚽ 결승전 시작!')+'</button><button class="btn s" type="button" data-a="title">타이틀로</button>');
+ if(t.noPrediction&&t.sp==='football'&&(t.stage==='S'||t.stage==='F'))return scr('<div class="tnh">⚽ '+(t.stage==='S'?'4강 동시중계':'월드 챔피언십 결승')+'</div>'+br()+'<div class="tag">승리 팀·스코어·MVP 예측 없이 경기를 진행합니다.</div><button class="btn" type="button" data-a="go">'+(t.stage==='S'?'📺 4강 두 경기 동시 시작!':'⚽ 결승전 시작!')+'</button><button class="btn s" type="button" data-a="title">타이틀로</button>');
  if(t.sp==='football'&&t.stage==='S'){
   const pairs=[[t.qw[0],t.qw[1]],[t.qw[2],t.qw[3]]];
-  return scr('<div class="tnh">⚽ 4강 동시중계 · MVP 승부예측</div>'+br()+'<div class="tag">두 준결승을 동시에 진행합니다. 각 경기 MVP를 선택하세요. 7경기 시간은 대진표 화면에서 미리 입력했고 첫 경기 시작과 함께 잠깁니다.</div><div class="gr">'+pairs.map((pair,g)=>'<div class="gc"><h4>4강 '+(g+1)+'경기 · '+pair[0].name+' vs '+pair[1].name+'</h4>'+pair.map(team=>'<div style="border-left:4px solid '+team.col+';padding-left:6px;margin:6px 0"><b style="color:'+team.col+'">'+team.name+'</b>'+team.e.players.map(p=>'<button class="pc '+(t.mvpPreds[g]===p.id?'sel':'')+'" type="button" data-a="mvp" data-v="'+g+'|'+p.id+'" style="--c:'+team.col+'"><i></i><b>'+p.name+'</b><small>'+p.role+'</small></button>').join('')+'</div>').join('')+'</div>').join('')+'</div><button class="btn" type="button" data-a="go">📺 4강 두 경기 동시 시작!</button><button class="btn s" type="button" data-a="title">타이틀로</button>');
+  return scr('<div class="tnh">⚽ 4강 동시중계 · MVP 승부예측</div>'+br()+'<div class="tag">두 준결승을 동시에 진행합니다. 각 경기 MVP를 선택하세요. 각 경기 승리 팀과 스코어 예측은 대진표 화면에서 미리 입력했고 첫 경기 시작과 함께 잠깁니다.</div><div class="gr">'+pairs.map((pair,g)=>'<div class="gc"><h4>4강 '+(g+1)+'경기 · '+pair[0].name+' vs '+pair[1].name+'</h4>'+pair.map(team=>'<div style="border-left:4px solid '+team.col+';padding-left:6px;margin:6px 0"><b style="color:'+team.col+'">'+team.name+'</b>'+team.e.players.map(p=>'<button class="pc '+(t.mvpPreds[g]===p.id?'sel':'')+'" type="button" data-a="mvp" data-v="'+g+'|'+p.id+'" style="--c:'+team.col+'"><i></i><b>'+p.name+'</b><small>'+p.role+'</small></button>').join('')+'</div>').join('')+'</div>').join('')+'</div><button class="btn" type="button" data-a="go">📺 4강 두 경기 동시 시작!</button><button class="btn s" type="button" data-a="title">타이틀로</button>');
  }
  if(t.sp==='football'&&t.stage==='F'){
   const m=t.mt();
-  return scr('<div class="tnh">⚽ 결승 · MVP 승부예측</div>'+br()+'<div class="tag">결승전 MVP를 선택하세요. 7경기 시간 예측은 첫 경기 시작과 함께 이미 잠겼습니다.</div><div class="gr">'+m.list.map(team=>'<div class="gc"><h4 style="color:'+team.col+'">'+team.name+'</h4>'+team.e.players.map(p=>'<button class="pc '+(t.mvpPred===p.id?'sel':'')+'" type="button" data-a="mvp" data-v="'+p.id+'" style="--c:'+team.col+'"><i></i><b>'+p.name+'</b><small>'+p.role+'</small></button>').join('')+'</div>').join('')+'</div>'+'<button class="btn" type="button" data-a="go">⚽ 결승전 시작!</button><button class="btn s" type="button" data-a="title">타이틀로</button>');
+  return scr('<div class="tnh">⚽ 결승 · MVP 승부예측</div>'+br()+'<div class="tag">결승전 MVP를 선택하세요. 7경기 스코어 예측은 첫 경기 시작과 함께 이미 잠겼습니다.</div><div class="gr">'+m.list.map(team=>'<div class="gc"><h4 style="color:'+team.col+'">'+team.name+'</h4>'+team.e.players.map(p=>'<button class="pc '+(t.mvpPred===p.id?'sel':'')+'" type="button" data-a="mvp" data-v="'+p.id+'" style="--c:'+team.col+'"><i></i><b>'+p.name+'</b><small>'+p.role+'</small></button>').join('')+'</div>').join('')+'</div>'+'<button class="btn" type="button" data-a="go">⚽ 결승전 시작!</button><button class="btn s" type="button" data-a="title">타이틀로</button>');
  }
  if(t.sp==='tennis'&&t.stage==='S'){
   const duel=i=>[t.qw[i*2],t.qw[i*2+1]].map(p=>chip(p,'adv','disabled')).join('<em>VS</em>');
-  return scr('<div class="tnh">⚔️ 테니스 4강 동시 중계</div>'+br()+'<div class="tag">두 경기를 동시에 진행합니다. 7경기 시간 예측은 첫 경기 시작과 함께 이미 잠겼습니다.</div><div class="gr"><div class="gc"><h4>4강 1경기</h4><div class="vs">'+duel(0)+'</div>'+'</div><div class="gc"><h4>4강 2경기</h4><div class="vs">'+duel(1)+'</div>'+'</div></div>'+pl()+'<button class="btn" type="button" data-a="go">📺 4강 두 경기 동시 시작!</button><button class="btn s" type="button" data-a="title">타이틀로</button>');
+  return scr('<div class="tnh">⚔️ 테니스 4강 동시 중계</div>'+br()+'<div class="tag">두 경기를 동시에 진행합니다. 7경기 스코어 예측은 첫 경기 시작과 함께 이미 잠겼습니다.</div><div class="gr"><div class="gc"><h4>4강 1경기</h4><div class="vs">'+duel(0)+'</div>'+'</div><div class="gc"><h4>4강 2경기</h4><div class="vs">'+duel(1)+'</div>'+'</div></div>'+pl()+'<button class="btn" type="button" data-a="go">📺 4강 두 경기 동시 시작!</button><button class="btn s" type="button" data-a="title">타이틀로</button>');
  }
  if(t.stage==='Q'){
-  return scr('<div class="tnh">'+(t.sp==='football'?'⚽ 8강 동시중계 · 4경기':'📺 예선 동시 중계')+'</div>'+br()+'<div class="tag">'+(t.sp==='football'?'8개 팀이 4경기를 동시에 진행합니다 · 7경기 시간 예측은 첫 경기 시작과 함께 이미 잠겼습니다.': '4개 조 경기를 동시에 시작합니다 · 7경기 시간 예측은 첫 경기 시작과 함께 이미 잠겼습니다.')+'</div><div class="gr">'+t.G.map((l,g)=>'<div class="gc"><h4>'+('ABCD'[g])+(unit())+'</h4>'+l.map(p=>'<div class="pc" style="--c:'+p.col+'"><i></i><b>'+p.name+'</b></div>').join('')+'</div>').join('')+'</div>'+pl()+'<button class="btn" type="button" data-a="go">'+(t.sp==='football'?'⚽ 8강 경기 시작!':'📺 4경기 동시 시작!')+'</button><button class="btn s" type="button" data-a="title">타이틀로</button>');
+  return scr('<div class="tnh">'+(t.sp==='football'?'⚽ 8강 동시중계 · 4경기':'📺 예선 동시 중계')+'</div>'+br()+'<div class="tag">'+(t.sp==='football'?'8개 팀이 4경기를 동시에 진행합니다 · 7경기 스코어 예측은 첫 경기 시작과 함께 이미 잠겼습니다.': '4개 조 경기를 동시에 시작합니다 · 7경기 스코어 예측은 첫 경기 시작과 함께 이미 잠겼습니다.')+'</div><div class="gr">'+t.G.map((l,g)=>'<div class="gc"><h4>'+('ABCD'[g])+(unit())+'</h4>'+l.map(p=>'<div class="pc" style="--c:'+p.col+'"><i></i><b>'+p.name+'</b></div>').join('')+'</div>').join('')+'</div>'+pl()+'<button class="btn" type="button" data-a="go">'+(t.sp==='football'?'⚽ 8강 경기 시작!':'📺 4경기 동시 시작!')+'</button><button class="btn s" type="button" data-a="title">타이틀로</button>');
  }
  const m=t.mt(),isFinal=t.stage==='F',key=isFinal?'F0':'S'+t.i,label=isFinal?'결승':'4강 '+(t.i+1)+'경기';
  return scr('<div class="tnh '+(isFinal?'fin':'')+'">'+(isFinal?'🏆 결승전 🏆':m.title)+'</div>'+br()+'<div class="tag">'+(t.sp==='horse'?(m.list.length===2?'두 마리 맞대결':m.list.length+'마리 출전'):'선수 소개 · '+m.list.length+'명 출전')+'</div><ul class="rl">'+m.list.map(p=>'<li style="--c:'+p.col+'"><b>'+p.name+'</b><small>'+ds(p)+'</small></li>').join('')+'</ul>'+pl()+'<button class="btn" type="button" data-a="go">🏁 경기 시작!</button><button class="btn s" type="button" data-a="title">타이틀로</button>');
@@ -2175,7 +2278,9 @@ if(st.won){const i=r.indexOf(st.won);if(i>0){r.splice(i,1);r.unshift(st.won)}}
 return r.map(f=>({name:f.n,m:(f.alive?1000:0)+hp(f)+f.kills*50+f.damageDealt*.1,tx:`${f.alive?'생존':'탈락'} · ${sp=='arena'?'HP':'RPM'} ${hp(f)|0} · 처치 ${f.kills} · 피해 ${f.damageDealt|0}`}))}
 function rec1(){const t=TN,m=t.mt(),r=extract(),w=m.list.find(p=>p.name==(r[0]||{}).name)||m.list[0];tmBalanceRecord(t.sp,r.map((x,i)=>({name:x.name,place:i+1,win:i===0})));
  let elapsed=null;if(t.sp==='tennis'&&t.multi)elapsed=MM[t.i]?.result?.time;else if(t.sp==='football')elapsed=Football.st?.t;else if(t.sp==='horse')elapsed=G?.t;else if(t.sp==='arena')elapsed=A_s.st?.t;else if(t.sp==='neon')elapsed=N_s.st?.t;
- if(Number.isFinite(Number(elapsed))&&Number(elapsed)>0){t.matchDurations=t.matchDurations||{};const mk=(t.stage==='Q'?'Q':t.stage==='S'?'S':'F')+t.i;t.matchDurations[mk]=Math.round(Number(elapsed)*10)/10}
+ const matchKey=(t.stage==='Q'?'Q':t.stage==='S'?'S':'F')+t.i;
+ if(Number.isFinite(Number(elapsed))&&Number(elapsed)>0){t.matchDurations=t.matchDurations||{};t.matchDurations[matchKey]=Math.round(Number(elapsed)*10)/10}
+ if(t.sp==='football'&&Football.st){const fs=Football.st;t.matchScores=t.matchScores||{};t.matchScores[matchKey]={teams:fs.teams.map(x=>x.name),score:fs.score.slice(),penalty:fs.penalty||null,winner:fs.teams[fs.winner]?.name||w.name}}
  r.forEach((x,i)=>t.rec[x.name]={place:i+1,m:x.m});if(t.stage=='Q'){t.qw[t.i]=w;t.lvl[w.name]=1}else if(t.stage=='S'){t.sw[t.i]=w;t.lvl[w.name]=2}else{t.lvl[w.name]=3;t.champ=w}
 t.last={m,r,w};if(t.sp==='football'){t.last.mvp=Football.mvp();t.last.mvpPred=t.mvpPred||null;t.last.mvpHit=!!(t.mvpPred&&t.last.mvp&&t.mvpPred===t.last.mvp.id);t.mvpPred=null;}}
 TN.cap=s=>{if(TN.multi&&/FINISH$/.test(s))return true;if(!/^(A_|N_|F_)?RESULT$/.test(s))return false;rec1();res();return true};
@@ -2216,14 +2321,27 @@ A.final=()=>{
  const rk=p=>t.lvl[p.name]||0,rc=p=>t.rec[p.name]||{place:9,m:0},L=t.parts.slice().sort((a,b)=>rk(b)-rk(a)||(rk(a)==0?rc(a).place-rc(b).place:0)||rc(b).m-rc(a).m),P=t.pred||{};
  const q=t.skipped?0:[0,1,2,3].filter(i=>P.q?.[i]&&P.q[i]===t.qw[i]?.name).length,s=t.skipped?0:[0,1].filter(i=>P.s?.[i]&&P.s[i]===t.sw[i]?.name).length,c=t.skipped?0:(P.f===champion.name?1:0);
  const matchLabels=[['Q0','예선 A조'],['Q1','예선 B조'],['Q2','예선 C조'],['Q3','예선 D조'],['S0','4강 1경기'],['S1','4강 2경기'],['F0','결승']];
- const timeRows=matchLabels.map(([key,label])=>{const rawGuess=P.times?.[key],guess=rawGuess==null||String(rawGuess).trim()===''?NaN:Number(rawGuess),actual=Number(t.matchDurations?.[key]);if(Number.isFinite(guess)&&guess>=5&&Number.isFinite(actual)&&actual>0){const diff=Math.abs(guess-actual),errorPct=diff/actual*100,points=Math.max(0,Math.min(50,Math.round(50*(1-errorPct/50))));return{key,label,guess,actual,diff,errorPct,points}}return{key,label,guess,actual,points:0}});
- const timePoints=timeRows.reduce((sum,x)=>sum+x.points,0),predictionTotal=q*10+s*20+c*40+timePoints,lab=i=>i===0?'🏆 월드 챔피언':i===1?'🥈 준우승':i<4?'4강 탈락':'예선 탈락';
+ const isFootball=t.sp==='football';
+ const actualWinnerFor=key=>key[0]==='Q'?P.q?.[Number(key[1])]:key[0]==='S'?P.s?.[Number(key[1])]:P.f;
+ const scoreRows=isFootball?matchLabels.map(([key,label])=>{
+  const guess=P.scores?.[key],actual=t.matchScores?.[key],winner=actualWinnerFor(key),idx=actual&&actual.teams?actual.teams.indexOf(winner):-1;
+  const actualScore=idx>=0&&actual.score?actual.score[idx]+'-'+actual.score[1-idx]:'';
+  const points=guess&&idx>=0?footballScoreBonus(guess,actual.score[idx],actual.score[1-idx],actual.penalty,actual.winner===winner):0;
+  return{key,label,guess:guess||'',actual:actualScore,points:points,winner:winner||''};
+ }):[];
+ const scorePoints=scoreRows.reduce((sum,x)=>sum+x.points,0);
+ const timeRows=isFootball?[]:matchLabels.map(([key,label])=>{const rawGuess=P.times?.[key],guess=rawGuess==null||String(rawGuess).trim()===''?NaN:Number(rawGuess),actual=Number(t.matchDurations?.[key]);if(Number.isFinite(guess)&&guess>=5&&Number.isFinite(actual)&&actual>0){const diff=Math.abs(guess-actual),errorPct=diff/actual*100,points=Math.max(0,Math.min(50,Math.round(50*(1-errorPct/50))));return{key,label,guess,actual,diff,errorPct,points}}return{key,label,guess,actual,points:0}});
+ const timePoints=timeRows.reduce((sum,x)=>sum+x.points,0),predictionBonus=isFootball?scorePoints:timePoints,predictionTotal=q*10+s*20+c*40+predictionBonus,lab=i=>i===0?'🏆 월드 챔피언':i===1?'🥈 준우승':i<4?'4강 탈락':'예선 탈락';
  const row=(a,b,ok)=>'<li style="--c:'+(ok?'#7dff9b':'#ff7d7d')+'">'+a+' <b>'+b+'</b> '+(ok?'적중 ✔':'빗나감 ✘')+'</li>';
  const timeReport=timeRows.map(x=>'<li>⏱️ '+x.label+' · 예측 '+(Number.isFinite(x.guess)&&x.guess>=5?x.guess.toFixed(1)+'초':'미입력')+' · 실제 '+(Number.isFinite(x.actual)?x.actual.toFixed(1)+'초':'기록 없음')+' · 추가 +'+x.points+'점</li>').join('');
+ const scoreReport=scoreRows.map(x=>'<li>⚽ '+x.label+' · '+(x.winner||'승리 팀 미예측')+' 기준 예측 '+(x.guess||'미입력')+' · 실제 '+(x.actual||'기록 없음')+' · 스코어 보너스 +'+x.points+'점</li>').join('');
  const semifinalists=L.filter(p=>rk(p)===1).slice(0,2);
  const summary='<div class="tmWcSummary"><div class="tmWcPodium" style="--wc:'+champion.col+'"><strong>🥇 우승</strong><b>'+champion.name+'</b><small>'+ds(champion)+'</small></div><div class="tmWcPodium" style="--wc:#b9c6d8"><strong>🥈 준우승</strong><b>'+(runner?runner.name:'-')+'</b><small>'+(runner?runner.tx:'')+'</small></div><div class="tmWcPodium" style="--wc:#cd8b55"><strong>🥉 4강 진출</strong><b>'+(semifinalists.length?semifinalists.map(p=>p.name).join(' · '):'-')+'</b><small>준결승에서 아쉽게 탈락</small></div></div>';
  const finalDetail=finalRows.map(x=>x.name+' · '+(x.tx||'결승')).join(' / ');
- const prediction='<div class="gc wide"><h4>🎯 승부예측 결과</h4><div class="tmWcSummary"><div class="tmWcPodium" style="--wc:#7dff9b"><strong>예선</strong><b>'+q+'/4</b><small>조별 우승자 적중</small></div><div class="tmWcPodium" style="--wc:#4fc3f7"><strong>4강</strong><b>'+s+'/2</b><small>결승 진출자 적중</small></div><div class="tmWcPodium" style="--wc:#ffd75e"><strong>결승</strong><b>'+c+'/1</b><small>월드 챔피언 적중</small></div></div><div class="tnh" style="font-size:clamp(21px,3vw,30px);margin-top:10px">'+(t.noPrediction?'승자·시간 예측 모두 미참여':t.skipped?'승자 예측 미참여 · 시간 보너스 +'+timePoints+'점':(t.timeSkipped?'시간 예측 미참여 · ':'승자 예측 ')+(q+s+c)+'/7 적중 · 시간 보너스 +'+timePoints+'점 / 최대 350점')+'</div><ul class="rl">'+(t.skipped?'<li>승자 예측은 건너뛰었습니다. 시간 예측 점수는 별도로 계산됩니다.</li>':[0,1,2,3].map(i=>row('예선 '+('ABCD'[i])+unit(),P.q?.[i]||'-',P.q?.[i]===t.qw[i]?.name)).join('')+[0,1].map(i=>row('4강 '+(i+1)+'경기',P.s?.[i]||'-',P.s?.[i]===t.sw[i]?.name)).join('')+row('월드 챔피언',P.f||'-',c===1))+timeReport+'</ul></div>';
+ const predHeadline=t.noPrediction?(isFootball?'승리 팀·스코어 예측 미참여':'승자·시간 예측 모두 미참여'):
+  t.skipped?(isFootball?'승리 팀 예측 미참여 · 스코어 보너스 +'+scorePoints+'점':'승자 예측 미참여 · 시간 보너스 +'+timePoints+'점'):
+  (isFootball?'승자 예측 '+(q+s+c)+'/7 적중 · 스코어 보너스 +'+scorePoints+'점 / 최대 350점':(t.timeSkipped?'시간 예측 미참여 · ':'승자 예측 ')+(q+s+c)+'/7 적중 · 시간 보너스 +'+timePoints+'점 / 최대 350점');
+ const prediction='<div class="gc wide"><h4>🎯 승부예측 결과</h4><div class="tmWcSummary"><div class="tmWcPodium" style="--wc:#7dff9b"><strong>예선</strong><b>'+q+'/4</b><small>조별 우승자 적중</small></div><div class="tmWcPodium" style="--wc:#4fc3f7"><strong>4강</strong><b>'+s+'/2</b><small>결승 진출자 적중</small></div><div class="tmWcPodium" style="--wc:#ffd75e"><strong>결승</strong><b>'+c+'/1</b><small>월드 챔피언 적중</small></div></div><div class="tnh" style="font-size:clamp(21px,3vw,30px);margin-top:10px">'+predHeadline+'</div><ul class="rl">'+(t.skipped?'<li>승자 예측은 건너뛰었습니다.</li>':[0,1,2,3].map(i=>row(isFootball?'8강 '+('ABCD'[i])+'경기':'예선 '+('ABCD'[i])+unit(),P.q?.[i]||'-',P.q?.[i]===t.qw[i]?.name)).join('')+[0,1].map(i=>row('4강 '+(i+1)+'경기',P.s?.[i]||'-',P.s?.[i]===t.sw[i]?.name)).join('')+row('월드 챔피언',P.f||'-',c===1))+(isFootball?scoreReport:timeReport)+'</ul></div>';
  const ranking='<div class="gc wide"><h4>📊 전체 최종 순위 · '+L.length+'명/팀</h4><ol class="rl" style="list-style:none">'+L.map((p,i)=>'<li class="'+(i===0?'win':'')+'" style="--c:'+p.col+'"><b>'+(i+1)+'위</b> '+p.name+'<small>'+lab(i)+'</small></li>').join('')+'</ol></div>';
  const tournamentDetail='<div class="gc wide"><h4>🏆 대회 리포트</h4><p class="sm">'+SP[t.sp].nm+' · 참가 '+t.parts.length+'명/팀 · 7경기 토너먼트</p><p>'+finalDetail+'</p></div>';
  scr('<div class="tnh">🏆 월드 챔피언십 최종 리포트</div>'+br()+summary+tournamentDetail+ranking+prediction+'<div class="b2" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button class="btn" type="button" data-a="menu">🏆 새 토너먼트</button><button class="btn s" type="button" data-a="title">타이틀로</button></div>');
@@ -2903,7 +3021,7 @@ function renderSingle(id,room,p){
   paintPeople()}
  function hostJoin(extra){if(!db||!roomRef||!uid)return Promise.resolve();const p=getProfile();return roomRef.child('participants/'+uid).set(Object.assign({uid,nick:String(p.nick||'방장')+'(방장)',icon:String(p.icon||'👑'),submitted:true,submittedAt:Date.now()},extra))}
  window.TM_setHostPick=name=>{if(!hostInfo||!roomRef||hostInfo.type!=='single'||!name)return;const valid=arr(hostInfo.list).some(x=>x.name===name);if(!valid)return;hostJoin({pick:name}).catch(e=>console.warn('방장 예측 저장 실패',e))};window.TM_setHostScore=score=>{if(!hostInfo||!roomRef||hostInfo.type!=='single'||hostInfo.sport!=='football'||!score)return;hostJoin({score:String(score)}).catch(e=>console.warn('방장 스코어 예측 저장 실패',e))};
- function syncHostPred(){try{const t=window.TN;if(!roomRef||!isTour()||!t.locked||t.skipped)return;const P=t.pred;if(!P||!P.f||!P.q.every(Boolean)||!P.s.every(Boolean))return;const key=JSON.stringify(P);if(key===hostPredKey)return;hostPredKey=key;hostJoin({prediction:{q:P.q.slice(),s:P.s.slice(),f:P.f,times:Object.assign({},P.times||{})}})}catch(e){}}
+ function syncHostPred(){try{const t=window.TN;if(!roomRef||!isTour()||!t.locked||t.skipped)return;const P=t.pred;if(!P||!P.f||!P.q.every(Boolean)||!P.s.every(Boolean))return;const key=JSON.stringify(P);if(key===hostPredKey)return;hostPredKey=key;hostJoin({prediction:{q:P.q.slice(),s:P.s.slice(),f:P.f,times:Object.assign({},P.times||{}),scores:Object.assign({},P.scores||{})}})}catch(e){}}
  window.TM_hostPick=()=>{if(!hostInfo)return;const L=arr(hostInfo.list);let pick=null;const draw=()=>{keep(()=>show(`<h2>🙋 방장 예측 (선택)</h2><p>${esc(hostInfo.sportName)} 우승 후보를 골라봐! 안 해도 괜찮아요.</p>${L.map((x,i)=>card(x,pick===x.name,`data-i="${i}"`)).join('')}<p><button id="tmHP">예측 저장</button><button id="tmHB">뒤로</button></p>`));
  document.querySelectorAll('#tmShare .tmOpt').forEach(b=>b.onclick=()=>{pick=L[+b.dataset.i].name;draw()});document.getElementById('tmHB').onclick=showInvite;
  document.getElementById('tmHP').onclick=()=>{if(!pick)return;hostJoin({pick}).then(showInvite).catch(e=>show('<h2>저장 실패</h2><p>'+esc(fbErr(e))+'</p><button onclick="TM_close()">닫기</button>'))}};draw()}
