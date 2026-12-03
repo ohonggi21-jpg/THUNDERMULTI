@@ -980,6 +980,7 @@ const N_s = (() => {
   const st = { sel: [], tops: [], t: 0, dur: 40, won: null, evT: 1.2, phase: 0, cmq: [], cmT: 0, shown: [], log: [], last: {}, evn: 0, finT: 0, isOT: false, overtime: 0, lastChance: 0 };
   let pT = [];
   const alive = () => st.tops.filter(t => t.alive);
+  const drainAllRpm = (amount, hitFlash = 0) => { const A = alive(); if (!A.length) return; const best = A.slice().sort((a,b) => (Number(b.rpm)||0) - (Number(a.rpm)||0))[0]; A.forEach(t => { t.rpm = Math.max(0, (Number(t.rpm)||0) - amount); if (hitFlash) t.hitFlash = hitFlash; }); if (A.every(t => t.rpm <= 0)) best.rpm = 1; };
   const gearGrade = v => v>=90?'최상':v>=78?'양호':v>=62?'보통':v>=45?'불량':'고장 직전';
   const gearPower = t => .55 + Math.max(0,Math.min(100,Number.isFinite(Number(t.gear))?Number(t.gear):80))*.0045;
   const say = (tx, pr = 1) => { if (pr < 3 && (st.shown.includes(tx) || st.cmq.some(q => q.tx === tx))) return; if (pr >= 3) st.cmq = []; st.cmq.push({ tx, pr, t: tt }); if (pr >= 2) st.cmT = Math.min(st.cmT, .25); };
@@ -1071,7 +1072,7 @@ const N_s = (() => {
     {n:'전격 방출',w:7,c:()=>alive().length>=2,r:()=>{const A=alive(),f=pick(A),t=pick(A.filter(x=>x!==f));if(!t)return null;t.rpm=Math.max(0,t.rpm-60);t.hitFlash=.4;t.lastHitBy=f;f.damageDealt+=20;pulsarBeam(f,t,'#00e5ff');shk=6;if(t.rpm<=0)killTop(t,f);return`⚡ ${f.n}의 전격! -60 RPM!`}},
     {n:'냉기 폭발',w:6,c:()=>alive().length>=2,r:()=>{const A=alive(),f=pick(A);A.filter(x=>x!==f&&Math.hypot(x.x-f.x,x.y-f.y)<160).forEach(x=>{x.eff.slow=2;x.hitFlash=.3});return`${f.n}의 냉기 폭발!`}},
     {n:'중력 이상',w:6,c:()=>alive().length>=3,r:()=>{alive().forEach(t=>{const a=Math.atan2(ACY-t.y,ACX-t.x);t.vx+=Math.cos(a)*220;t.vy+=Math.sin(a)*220});return`중력 이상! 중앙으로!`}},
-    {n:'경계 붕괴',w:5,c:()=>alive().length>=2,r:()=>{alive().forEach(t=>{t.rpm=Math.max(0,t.rpm-24);t.hitFlash=.2});shk=7;return`⚠️ 경계 붕괴! 모두 -24 RPM!`}},
+    {n:'경계 붕괴',w:5,c:()=>alive().length>=2,r:()=>{drainAllRpm(24,.2);shk=7;return`⚠️ 경계 붕괴! 모두 -24 RPM!`}},
     {n:'연쇄 반응',w:6,c:()=>alive().length>=3,r:()=>{const A=alive();for(let i=0;i<A.length;i++){const a=A[i],b=A[(i+1)%A.length];if(a!==b)doCollision(a,b)}return`연쇄 반응!`}},
     {n:'슈퍼 아머',w:5,c:()=>alive().some(t=>t.rpm<200),r:()=>{const t=pick(alive().filter(x=>x.rpm<200))||pick(alive());if(!t)return null;t.eff.drainRed=3;return`${t.n}, 슈퍼 아머!`}},
     {n:'정밀 조준',w:6,c:()=>alive().length>=2,r:()=>{const A=alive(),f=pick(A),t=pick(A.filter(x=>x!==f));if(!t)return null;const a=Math.atan2(t.y-f.y,t.x-f.x);f.vx=Math.cos(a)*600;f.vy=Math.sin(a)*600;return`${f.n}의 정밀 조준!`}},
@@ -1090,7 +1091,7 @@ const N_s = (() => {
     {n:'중앙 집중',w:5,c:()=>alive().length>=2,r:()=>{alive().forEach(t=>{t.vx+=(ACX-t.x)*2.5;t.vy+=(ACY-t.y)*2.5});return`중앙 집중!`}},
     {n:'자기 폭풍',w:6,c:()=>alive().length>=2,r:()=>{alive().forEach(t=>{const a=rr(0,Math.PI*2),sp=rr(200,380);t.vx=Math.cos(a)*sp;t.vy=Math.sin(a)*sp;t.rpm=Math.max(0,t.rpm-9)});shk=6;return`자기 폭풍!`}},
     {n:'피버 타임',w:4,c:()=>alive().length>=3,r:()=>{alive().forEach(t=>{t.eff.haste=2;t.rpm=Math.min(300,t.rpm+30)});setM('f',180);return`🔥 피버 타임!`}},
-    {n:'빛의 폭주',w:4,c:()=>alive().length>=2,r:()=>{alive().forEach(t=>{t.rpm=Math.max(0,t.rpm-30);t.hitFlash=.3});flash=.9;shk=10;return`✨ 빛의 폭주!`}},
+    {n:'빛의 폭주',w:4,c:()=>alive().length>=2,r:()=>{drainAllRpm(30,.3);flash=.9;shk=10;return`✨ 빛의 폭주!`}},
     {n:'최후의 두 개',w:6,c:()=>alive().length===2&&!st.lastChance,r:()=>{st.lastChance=1;const A=alive();setM('d',180);say(`🔥 최후의 두 팽이! ${A[0].n} vs ${A[1].n}!`,3);return null}}
   ];
   
@@ -1113,7 +1114,7 @@ const N_s = (() => {
     st.gearEvT-=dt;if(st.gearEvT<=0){st.gearEvT=rr(3.0,4.8);gearEvent()}
     const A2=alive();
     if(A2.length<=1){if(!st.won&&A2.length===1)endBattle(A2[0]);pumpCM(dt);return}
-    if(st.t>=st.dur&&!st.isOT){st.isOT=true;st.overtime=0;say("⚡ 서든데스! 회전력 급감!",3);A2.forEach(t=>t.rpm=Math.max(0,t.rpm-45));setM('d',180)}
+    if(st.t>=st.dur&&!st.isOT){st.isOT=true;st.overtime=0;say("⚡ 서든데스! 회전력 급감!",3);drainAllRpm(45);setM('d',180)}
     if(st.isOT){st.overtime+=dt;if(st.overtime>=8){const w=A2.slice().sort((a,b)=>b.rpm-a.rpm)[0];say("연장 종료! 회전력 우승!",3);endBattle(w)}}
     pumpCM(dt);
   }
@@ -1987,7 +1988,7 @@ if(c==='N_BATTLE'||c==='N_FINISH'||c==='N_RESULT'){time=N_s.st.t;names=N_s.st.to
 if(c==='T_MATCH'||c==='T_FINISH'||c==='T_RESULT'){const st=TX.st;names=st?.P?.map(x=>x.name)||[];stats=names.map((n,i)=>({label:`${st?.rw?.[i]||0}세트 · ${st?.g?.[i]||0}게임 · ${st?.pt?.[i]||0}점`,progress:Math.max(0,Math.min(100,(st?.rw?.[i]||0)*50+(st?.g?.[i]||0)*10+(st?.pt?.[i]||0)*2))}));time=TX.time||0;status=c==='T_RESULT'?'경기 종료':'테니스 경기 진행 중';event=TX.last?.text||'';return{mode:'tennis',status,time,names,stats,event,winner:st?.win!=null?st.P[st.win].name:'',at:Date.now()}}
 if(c==='TN_M'&&TN){status='월드 챔피언십 동시 중계';names=(TN.M||[]).map((m,i)=>`${'ABCD'[i]}조 ${m.wn||'경기 중'}`);stats=(TN.M||[]).map(m=>({label:m.fd>=0?'경기 종료':'진행 중'}));time=TN.allT||0;return{mode:'world',status,time,names,stats,at:Date.now()}}
 return{status:'경기 시작 대기 중',names:[],stats:[],at:Date.now()}};
-window.TM_remoteCheer=nick=>{if(S==='RACING'||S==='FINISH'||S==='A_BATTLE'||S==='A_FINISH'||S==='N_BATTLE'||S==='N_FINISH'||S==='F_MATCH'||S==='F_FINISH'){const cheerNick=String(nick||'친구').slice(0,14);remoteCheerBoost=Math.min(1.25,remoteCheerBoost+.24);window.TM_popCheer?.('tmHostCheerRain',cheerNick);cheer();say(`📣 ${cheerNick}의 원격 응원!`,1)}};
+window.TM_remoteCheer=nick=>{const isMulti=!!(typeof TN!=='undefined'&&TN.multi);if(isMulti||['RACING','FINISH','A_BATTLE','A_FINISH','N_BATTLE','N_FINISH','F_MATCH','F_FINISH','T_MATCH','T_FINISH'].includes(S)){const cheerNick=String(nick||'친구').slice(0,14);remoteCheerBoost=Math.min(1.25,remoteCheerBoost+.24);window.TM_popCheer?.('tmHostCheerRain',cheerNick);if(!isMulti){cheer();say(`📣 ${cheerNick}의 원격 응원!`,1)}}};
 $('gameSpeed').onclick=()=>{const i=SPEEDS.indexOf(gameSpd);setGameSpeed(SPEEDS[(i+1)%SPEEDS.length]);sfx('click')};$('cb').onclick=()=>cheer();
 document.addEventListener('keydown',e=>{const control=e.target?.closest?.('button,a,input,textarea,select,[contenteditable="true"]');if(e.code==='Space'&&!control&&(S==='RACING'||S==='A_BATTLE'||S==='N_BATTLE'||S==='F_MATCH'||S==='F_FINISH')){e.preventDefault();cheer()}});
 const appendRuntimeError=message=>{const box=$('errBox');if(!box)return;box.style.display='block';box.textContent=(box.textContent+String(message)+'\n').slice(-3600)};
@@ -2195,7 +2196,7 @@ A.pick=k=>{
  const t=TN,gs=SP[k].gs;
  t.sp=k;t.parts=shuf(pool(k));if(k==='tennis')t.parts=t.parts.slice(0,8);
  t.G=[0,1,2,3].map(i=>t.parts.slice(i*gs,i*gs+gs));
- t.pred={q:[null,null,null,null],s:[null,null],f:null,times:{},scores:{}};t.matchDurations={};t.matchScores={};t.mvpPred=null;t.mvpPreds=[null,null];
+ t.pred={q:[null,null,null,null],s:[null,null],f:null,times:{},scores:{}};t.matchDurations={};t.matchScores={};t.mvpPred=null;t.mvpPreds=[null,null];t.mvpResults={};
  t.skipped=0;t.noPrediction=0;t.timeSkipped=0;t.timeLocked=0;t.clockStartedAt=0;t.clockDuration=0;t.lvl={};t.rec={};t.qw=[];t.sw=[];t.champ=null;t.stage='Q';t.i=0;t.locked=0;
  const showGroups=()=>{sfx('big');flash=.6;A.pred()};
  const drawItems=t.parts.map(p=>({name:p.name,col:p.col,meta:tournamentDrawMeta(t,p)}));
@@ -2383,7 +2384,7 @@ A.final=()=>{
  const scorePoints=scoreRows.reduce((sum,x)=>sum+x.points,0);
  const timeRows=isFootball?[]:matchLabels.map(([key,label])=>{const rawGuess=P.times?.[key],guess=rawGuess==null||String(rawGuess).trim()===''?NaN:Number(rawGuess),actual=Number(t.matchDurations?.[key]);if(Number.isFinite(guess)&&guess>=5&&Number.isFinite(actual)&&actual>0){const diff=Math.abs(guess-actual),errorPct=diff/actual*100,points=Math.max(0,Math.min(50,Math.round(50*(1-errorPct/50))));return{key,label,guess,actual,diff,errorPct,points}}return{key,label,guess,actual,points:0}});
  const timePoints=timeRows.reduce((sum,x)=>sum+x.points,0),predictionBonus=isFootball?scorePoints:timePoints,winnerPoints=q*100+s*200+c*400;
- const mvpRows=isFootball?[['S0','4강 1경기 MVP',50],['S1','4강 2경기 MVP',50],['F0','결승 MVP',100]].map(([key,label,reward])=>{const v=t.mvpResults?.[key]||{};return{key,label,reward,pred:v.pred||'',actual:v.actualName||'',points:v.pred&&v.pred===v.actual?reward:0}}):[];
+ const mvpRows=isFootball?[['S0','4강 1경기 MVP',50],['S1','4강 2경기 MVP',50],['F0','결승 MVP',100]].map(([key,label,reward])=>{const v=t.mvpResults?.[key]||{};const predName=v.pred?(Football.findPlayer(v.pred)?.name||v.pred):'';return{key,label,reward,pred:predName,actual:v.actualName||'',points:v.pred&&v.pred===v.actual?reward:0}}):[];
  const mvpPoints=mvpRows.reduce((sum,x)=>sum+x.points,0),predictionTotal=winnerPoints+predictionBonus+mvpPoints,lab=i=>i===0?'🏆 월드 챔피언':i===1?'🥈 준우승':i<4?'4강 탈락':'예선 탈락';
  const row=(a,b,ok)=>'<li style="--c:'+(ok?'#7dff9b':'#ff7d7d')+'">'+a+' <b>'+b+'</b> '+(ok?'적중 ✔':'빗나감 ✘')+'</li>';
  const timeReport=timeRows.map(x=>'<li>⏱️ '+x.label+' · 예측 '+(Number.isFinite(x.guess)&&x.guess>=5?x.guess.toFixed(1)+'초':'미입력')+' · 실제 '+(Number.isFinite(x.actual)?x.actual.toFixed(1)+'초':'기록 없음')+' · 추가 +'+x.points+'점</li>').join('');
@@ -2674,7 +2675,7 @@ $('pT').onclick=()=>ask('타이틀로 돌아갈까요? 진행 중인 경기'+(TN
  if(!/^https?:$/.test(location.protocol))return hostedHelp();
  const info=roomInfo(kind);if(!info)return alert('출전마/선수 추첨이 끝난 화면(또는 월드 챔피언십 예측 화면)에서 눌러 주세요.');
  init().then(()=>{profileForm('친구 초대 방 만들기',p=>{
-  const reuse=!!(roomRef&&hostInfo&&keepRoomEnabled&&hostInfo.type===info.type);
+  const reuse=!!(roomRef&&hostInfo&&keepRoomEnabled);
   if(reuse){
    const ref=roomRef;
    ref.child('participants').once('value').then(snap=>{
@@ -2684,7 +2685,7 @@ $('pT').onclick=()=>ask('타이틀로 돌아갈까요? 진행 중인 경기'+(TN
      next[child.key]={uid:v.uid||child.key,nick:v.nick||'참가자',icon:v.icon||'🎮',submitted:false,totalPts:Number(v.totalPts)||0,settledRound:Number(v.settledRound)||0,processedRounds:v.processedRounds||{}};
     });
     hostRound=Math.max(1,Number(hostRound)||1)+1;
-    const nextInfo=Object.assign({},info,{
+    const nextInfo=Object.assign({},info,{groups:info.groups||null,list:info.list||null,
      host:uid,createdAt:Date.now(),status:'open',closed:false,done:false,keepOpen:true,roundNo:hostRound,
      predictionLocked:{locked:false},participants:next,
      live:{status:'새 경기 참가 대기 중',at:Date.now()},
@@ -2948,7 +2949,15 @@ function bootInfo(h){const b=document.getElementById('tmBoot');if(b)b.innerHTML=
    const cheerListenAt=Date.now(),cheerCb=snap=>{const v=snap.val()||{};if((v.at||0)>=cheerListenAt)window.TM_popCheer?.('tmSpectatorCheerRain',v.nick||'친구')};cf.on('child_added',cheerCb);
    const roundRef=ref.child('roundNo'),roundCb=snap=>{
     const nextRound=Number(snap.val())||1;if(nextRound<=activeRound)return;activeRound=nextRound;
-    ref.once('value').then(full=>{if(closed)return;const data=full.val();if(!data)return;room=data;current=data.matchState||{status:'새 경기 대기 중',names:[]};draw(current)}).catch(e=>console.warn('다음 경기 관전 정보 갱신 실패',e));
+    ref.once('value').then(full=>{if(closed)return;const data=full.val();if(!data)return;room=data;
+     if(onBack&&data.type!=='live'){
+      closed=true;off();rtcViewerStop();rtcFrameWatchStop();
+      if(data.groups&&(data.type==='tour'||data.type==='both')){if(data.sport==='football')renderFootballTournamentPred(id,data,p);else renderPred(id,data,p)}
+      else if(data.list)renderSingle(id,data,p);
+      return;
+     }
+     current=data.matchState||{status:'새 경기 대기 중',names:[]};draw(current);
+    }).catch(e=>console.warn('다음 경기 관전 정보 갱신 실패',e));
    };roundRef.on('value',roundCb);
    off=()=>{rf.off('value',cb);roundRef.off('value',roundCb);cf.off('child_added',cheerCb)};liveOff=off;draw(room.live||null);
    // 관전자별 WebRTC 수신 연결
@@ -2964,9 +2973,9 @@ function bootInfo(h){const b=document.getElementById('tmBoot');if(b)b.innerHTML=
   if(ended)return;
   r=r||{};
   const observedRound=Number(r.roundNo)||activeRound;
-  if(room.keepOpen&&observedRound>activeRound){
+  if((r.keepOpen||room.keepOpen)&&observedRound>activeRound&&!r.closed){
    activeRound=observedRound;shown=false;last='';
-   const nextRoom=Object.assign({},r);
+   const nextRoom=Object.assign({},room,r);room=nextRoom;
    try{liveOff()}catch(e){}liveOff=()=>{};
    rtcViewerStop();rtcFrameWatchStop();predLockOff();
    if(nextRoom.groups&&(nextRoom.type==='tour'||nextRoom.type==='both')){
@@ -2977,7 +2986,7 @@ function bootInfo(h){const b=document.getElementById('tmBoot');if(b)b.innerHTML=
    return;
   }
   const live=r.live||{},rows=arr(r.board),done=!!r.done,sc=scoreOf(pred.pick!=null?{pick:pred.pick,time:pred.time,score:pred.score}:{prediction:pred},live,room);
- let h=`<h2>${done?'🏆 최종 결과':'🎉 예측 제출 완료!'}</h2><p>${esc(p.icon)} ${esc(p.nick)}님 · 방장의 경기가 실시간으로 중계돼요.</p><div style="background:#02060c;border:1px solid #ffd75e88;border-radius:12px;padding:6px;margin:10px 0"><img id="tmPredictionFrame" alt="방장의 실시간 경기 화면" style="display:block;width:100%;max-height:58vh;min-height:180px;object-fit:contain;background:#000;border-radius:8px"><video id="tmPredictionVideo" autoplay playsinline webkit-playsinline muted controls style="display:none;width:100%;max-height:58vh;min-height:180px;object-fit:contain;background:#000;border-radius:8px"></video><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button id="tmPredPlay" type="button">▶ 영상 재생</button><button id="tmPredRetry" type="button">↻ 다시 연결</button></div><p id="tmPredictionStreamStatus" class="tmMuted">방장의 실제 경기 화면을 연결하고 있어요…</p></div>`;
+ let h=`<h2>${done?'🏆 최종 결과':'🎉 예측 제출 완료!'}</h2><p>${esc(p.icon)} ${esc(p.nick)}님 · 방장의 경기가 실시간으로 중계돼요.</p><div style="background:#02060c;border:1px solid #ffd75e88;border-radius:12px;padding:6px;margin:10px 0"><img id="tmPredictionFrame" alt="방장의 실시간 경기 화면" style="display:block;width:100%;max-height:58vh;min-height:180px;object-fit:contain;background:#000;border-radius:8px"><video id="tmPredictionVideo" autoplay playsinline webkit-playsinline muted controls style="display:none;width:100%;max-height:58vh;min-height:180px;object-fit:contain;background:#000;border-radius:8px"></video><div id="tmPredictionCheerRain" class="tmCheerRain watch"></div><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button id="tmPredPlay" type="button">▶ 영상 재생</button><button id="tmPredRetry" type="button">↻ 다시 연결</button></div><p id="tmPredictionStreamStatus" class="tmMuted">방장의 실제 경기 화면을 연결하고 있어요…</p></div>`;
  if(pred.pick!=null){h+=row('우승',pred.pick,live.winner);if(pred.score&&live.football){const idx=live.football.teams.indexOf(pred.pick),g=live.football.score||[],actual=idx>=0&&g.length===2?g[idx]+'-'+g[1-idx]:'미정';h+='<p class="tmRow">⚽ 스코어 예측 <b>'+esc(pred.score)+'</b> → 실제 <b>'+esc(actual)+'</b> · 스코어 보너스 <b>+'+(sc.scorePts||0)+'점</b></p>'}}else{const qw=live.qw||{},sw=live.sw||{};pred.q.forEach((n,i)=>{h+=row(`${'ABCD'[i]}${unit} 우승`,n,qw[i])});pred.s.forEach((n,i)=>{h+=row(`4강 ${i+1}경기 승자`,n,sw[i])});h+=row('🏆 월드 챔피언',pred.f,live.champ)}
  if(room.sport==='football'&&pred.scores&&live.scores){
   (sc.scoreRows||[]).forEach(x=>{h+='<p class="tmRow">⚽ '+x.label+' · '+esc(x.winner)+' 기준 예측 <b>'+esc(x.guess)+'</b> → 실제 <b>'+esc(x.actual)+'</b> · 보너스 <b>+'+x.points+'점</b></p>'});
@@ -2985,7 +2994,7 @@ function bootInfo(h){const b=document.getElementById('tmBoot');if(b)b.innerHTML=
  const timeGuesses=pred.times||pred.prediction&&pred.prediction.times;if(timeGuesses){const labels={Q0:'예선 A조',Q1:'예선 B조',Q2:'예선 C조',Q3:'예선 D조',S0:'4강 1경기',S1:'4강 2경기',F0:'결승'},durations=live.durations||{};Object.keys(timeGuesses).forEach(key=>{const actual=Number(durations[key]),guess=Number(timeGuesses[key]);if(Number.isFinite(actual)&&actual>0){const tr=durationBonus(guess,actual);h+=`<p class="tmRow">⏱️ ${labels[key]||key} · 예측 ${guess.toFixed(1)}초 → 실제 ${actual.toFixed(1)}초 · <b>+ ${tr.points}점</b></p>`}})}else{const timeGuess=pred.time!=null?pred.time:pred.prediction&&pred.prediction.time;if(timeGuess!=null&&Number.isFinite(Number(live.duration))){const tr=durationBonus(timeGuess,live.duration);h+=`<p class="tmRow">⏱️ 시간 예측 <b>${Number(timeGuess)}초</b> → 실제 <b>${Number(live.duration).toFixed(1)}초</b> · 차이 ${tr.diff.toFixed(1)}초 (${tr.errorPct.toFixed(1)}%) · <b>추가 +${tr.points}점</b></p>`}}
  h+=`<h3>내 점수 ${sc.pts}점</h3><h3>🏅 ${done?'최종 랭킹':'모두의 점수'}</h3>${boardHtml(rows,uid,done)}${r.closed?'<p class="tmMuted">방장이 경기를 마쳤어요. 1분 뒤 자동으로 종료돼요.</p>':''}${done?'<button onclick="TM_end()">✅ 종료하기</button>':''}<button id="tmPredWatch" type="button">📺 관전·응원 화면으로 이동</button><button onclick="TM_close()">닫기</button>`;
  const oldVideo=document.getElementById('tmPredictionVideo'),oldStream=oldVideo&&oldVideo.srcObject;last=h;if(box().style.display!=='none'){keep(()=>show(h));const nv=document.getElementById('tmPredictionVideo');if(nv&&oldStream){nv.srcObject=oldStream;nv.play().catch(()=>{})}}if((done||r.closed)&&!shown){shown=true;show(h)}if(r.closed&&!cdT){cdT=setTimeout(endProgram,60000)}const watchBtn=document.getElementById('tmPredWatch');if(watchBtn)watchBtn.onclick=()=>{try{liveOff()}catch(e){}rtcViewerStop();rtcFrameWatchStop();const scoreFab=document.getElementById('tmFab');if(scoreFab)scoreFab.style.display='none';watchSpectator(id,room,p,()=>watchLive(id,room,pred,p))};};
- view(null);const cb=x=>view(x.val()),rf=db.ref('tmRooms/'+id);rf.on('value',cb);liveOff=()=>rf.off('value',cb);document.getElementById('tmPredPlay').onclick=()=>{const v=document.getElementById('tmPredictionVideo');if(v){v.muted=true;v.play().then(()=>rtcSetStatus('tmPredictionStreamStatus','🔴 방장 경기 화면 재생 중')).catch(()=>rtcSetStatus('tmPredictionStreamStatus','브라우저에서 영상 재생을 허용해 주세요'))}};document.getElementById('tmPredRetry').onclick=()=>{rtcSetStatus('tmPredictionStreamStatus','영상 연결을 새로 시작하고 있어요…');rtcViewerConnect(rf,'tmPredictionVideo','tmPredictionStreamStatus')};rtcFrameWatch(rf,'tmPredictionFrame','tmPredictionStreamStatus');rtcViewerConnect(rf,'tmPredictionVideo','tmPredictionStreamStatus')}
+ view(null);const cb=x=>view(x.val()),rf=db.ref('tmRooms/'+id);rf.on('value',cb);const cf=rf.child('cheers'),cheerListenAt=Date.now(),cheerCb=snap=>{const v=snap.val()||{};if((v.at||0)>=cheerListenAt)window.TM_popCheer?.('tmPredictionCheerRain',v.nick||'친구')};cf.on('child_added',cheerCb);liveOff=()=>{rf.off('value',cb);cf.off('child_added',cheerCb)};document.getElementById('tmPredPlay').onclick=()=>{const v=document.getElementById('tmPredictionVideo');if(v){v.muted=true;v.play().then(()=>rtcSetStatus('tmPredictionStreamStatus','🔴 방장 경기 화면 재생 중')).catch(()=>rtcSetStatus('tmPredictionStreamStatus','브라우저에서 영상 재생을 허용해 주세요'))}};document.getElementById('tmPredRetry').onclick=()=>{rtcSetStatus('tmPredictionStreamStatus','영상 연결을 새로 시작하고 있어요…');rtcViewerConnect(rf,'tmPredictionVideo','tmPredictionStreamStatus')};rtcFrameWatch(rf,'tmPredictionFrame','tmPredictionStreamStatus');rtcViewerConnect(rf,'tmPredictionVideo','tmPredictionStreamStatus')}
  function renderFootballTournamentPred(id,room,p){
  const q=[null,null,null,null],s=[null,null],f={v:null},G=arr(room.groups).map(arr);
  const scores={},mvp={S0:null,S1:null,F0:null},keys=['Q0','Q1','Q2','Q3','S0','S1','F0'];
