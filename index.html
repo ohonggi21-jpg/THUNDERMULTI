@@ -82,7 +82,7 @@ h1{font:900 clamp(38px,10vw,110px)/.95 Impact,"Arial Black",sans-serif;letter-sp
 #acm i{background:#4a9eff}#ncm i{background:#ff2a85}
 #cb{position:fixed;bottom:max(90px,calc(env(safe-area-inset-bottom) + 80px));right:max(14px,env(safe-area-inset-right));z-index:4;display:none;width:60px;height:60px;border-radius:50%;border:3px solid #ffd75e;background:linear-gradient(#e63946,#9d0f24);color:#fff;font-size:26px;cursor:pointer;box-shadow:0 4px 0 #5a0713,0 8px 18px #000a;align-items:center;justify-content:center;transition:transform .1s}
 #cb:active{transform:translateY(3px) scale(.95)}
-.RACING #cb,.FINISH #cb,.A_BATTLE #cb,.A_FINISH #cb,.N_BATTLE #cb,.N_FINISH #cb,.F_MATCH #cb,.F_FINISH #cb{display:flex}
+.RACING #cb,.FINISH #cb,.A_BATTLE #cb,.A_FINISH #cb,.N_BATTLE #cb,.N_FINISH #cb,.F_MATCH #cb,.F_FINISH #cb,.B_MATCH #cb,.B_FINISH #cb{display:flex}
 .card{background:#0b1a12f2;border:2px solid #ffd75e;border-radius:16px;padding:16px;max-width:600px;width:100%;margin:auto}
 .card.arena{border-color:#4a9eff;background:#0a0f1ef2}
 .card.neon{border-color:#ff2a85;background:#1a0510f2}
@@ -198,7 +198,7 @@ h1{font:900 clamp(38px,10vw,110px)/.95 Impact,"Arial Black",sans-serif;letter-sp
 .br{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;font-size:12px;max-width:900px}.br div{background:#0008;border:1px solid #ffd75e55;border-radius:8px;padding:4px 8px}.br .w{color:#7dff9b;font-weight:800}
 .fw{position:fixed;inset:0;pointer-events:none;overflow:hidden}.fw s{position:absolute;left:var(--x);top:100%;width:9px;height:9px;border-radius:50%;background:var(--c);animation:fwa 2.2s ease-out var(--d) infinite}@keyframes fwa{0%{transform:translateY(0)}60%{transform:translateY(calc(var(--h)*-1vh))}100%{transform:translateY(calc(var(--h)*-1vh)) scale(5);opacity:0}}
 #pz{position:fixed;bottom:max(90px,calc(env(safe-area-inset-bottom) + 80px));left:max(14px,env(safe-area-inset-left));z-index:4;display:none;width:56px;height:56px;border-radius:50%;border:3px solid #ffd75e;background:#0b1a2ee6;color:#fff;font-size:24px;cursor:pointer;align-items:center;justify-content:center}
-.RACING #pz,.FINISH #pz,.A_BATTLE #pz,.A_FINISH #pz,.N_BATTLE #pz,.N_FINISH #pz,.F_MATCH #pz,.F_FINISH #pz{display:flex}
+.RACING #pz,.FINISH #pz,.A_BATTLE #pz,.A_FINISH #pz,.N_BATTLE #pz,.N_FINISH #pz,.F_MATCH #pz,.F_FINISH #pz,.B_MATCH #pz,.B_FINISH #pz{display:flex}
 #oP{z-index:12;background:#000c}#oP .b2{display:flex;flex-direction:column;gap:10px;margin-top:12px}.pause-keys{font-size:12px;color:#b9cbbf}
 .TN_M #pz{display:flex}
 #mv{position:fixed;inset:0;z-index:3;display:none;pointer-events:none}
@@ -289,7 +289,7 @@ kbd{display:inline-block;padding:1px 6px;border:1px solid #8ab6d9;border-radius:
 #tmHostFab,#tmFab{top:calc(62px + env(safe-area-inset-top))!important;bottom:auto!important;left:max(8px,env(safe-area-inset-left))!important;right:auto!important}
 
 #gameSpeed{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(154px,calc(env(safe-area-inset-bottom) + 145px));z-index:13;display:none;padding:9px 12px;border:2px solid #ffd75e;border-radius:12px;background:#0b1a2ee6;color:#fff;font-weight:900;font-size:13px;box-shadow:0 3px 12px #0008;cursor:pointer}
- .RACING #gameSpeed,.FINISH #gameSpeed,.A_BATTLE #gameSpeed,.A_FINISH #gameSpeed,.N_BATTLE #gameSpeed,.N_FINISH #gameSpeed,.TN_M #gameSpeed,.F_MATCH #gameSpeed,.F_FINISH #gameSpeed{display:block}
+ .RACING #gameSpeed,.FINISH #gameSpeed,.A_BATTLE #gameSpeed,.A_FINISH #gameSpeed,.N_BATTLE #gameSpeed,.N_FINISH #gameSpeed,.TN_M #gameSpeed,.F_MATCH #gameSpeed,.F_FINISH #gameSpeed,.B_MATCH #gameSpeed,.B_FINISH #gameSpeed{display:block}
 #txs{display:none}
 .T_MATCH #txs,.T_FINISH #txs{display:block}
 .T_MATCH #gameSpeed,.T_FINISH #gameSpeed{display:none}
@@ -314,7 +314,7 @@ kbd{display:inline-block;padding:1px 6px;border:1px solid #8ab6d9;border-radius:
   #oT h1 { font-size:clamp(27px,5.2vw,58px); line-height:.82; }
   #oT .kr { font-size:clamp(13px,2.2vw,24px); letter-spacing:.18em; }
   #oT .tag { font-size:clamp(9px,1.25vw,13px); min-height:1em; }
-  #oT .menu { display:grid!important; grid-template-columns:repeat(4,minmax(0,1fr))!important; grid-template-rows:repeat(2,auto); gap:clamp(4px,.8vw,9px); width:min(100%,1240px); }
+  #oT .menu { display:grid!important; grid-template-columns:repeat(3,minmax(0,1fr))!important; grid-template-rows:repeat(3,auto); gap:clamp(4px,.8vw,9px); width:min(100%,1240px); }
   #oTN .menu { grid-template-columns:repeat(3,minmax(0,1fr))!important; grid-template-rows:repeat(2,auto); }
   #oT .mode-btn { padding:clamp(5px,.8vw,10px); border-radius:12px; }
   #oT .mode-btn .mi { font-size:clamp(20px,3.4vw,38px); margin-bottom:1px; }
@@ -451,6 +451,7 @@ button,.btn,.mode-btn,.pc,a { -webkit-tap-highlight-color:transparent; }
 <button class="mode-btn neon" id="bN" type="button"><div class="mi">🌀</div><div class="mt">네온 팽이</div><div class="md">30가지 이벤트! 링아웃 배틀!</div></button>
 <button class="mode-btn tennis" id="bT" type="button"><div class="mi">🎾</div><div class="mt">TENNIS</div><div class="md">1게임 승부 · 초단기 테니스 스타 배틀!</div></button>
 <button class="mode-btn football" id="bF" type="button"><div class="mi">⚽</div><div class="mt">축구 경기</div><div class="md">12명의 선수 · 40초 풀타임 · 역동적인 카메라!</div></button>
+<button class="mode-btn baseball" id="bB" type="button"><div class="mi">⚾</div><div class="mt">야구 경기</div><div class="md">3이닝 초고속 승부 · 홈런 & 끝내기 역전극!</div></button>
 <button class="mode-btn wc" id="bW" type="button"><div class="mi">🏆</div><div class="mt">월드 챔피언십</div><div class="md">다섯 종목 중 하나를 선택하고 세계 챔피언에 도전하세요!</div></button>
 <button class="mode-btn random" id="bR" type="button"><div class="mi">🎲</div><div class="mt">랜덤 모드!</div><div class="md">여섯 모드 중 하나를 무작위로!</div></button>
 <button class="mode-btn news" id="bNews" type="button"><div class="mi">📰</div><div class="mt">THUNDER 신문</div><div class="md">경기 결과와 명장면 속보 아카이브!</div></button>
@@ -737,12 +738,16 @@ else if(s==='N_BATTLE'){MODE='neon';setM('g',160)}
 else if(s==='F_CONFIRM'){MODE='football';setM('',0)}
 else if(s==='F_READY'){MODE='football';setM('d',126,.3)}
 else if(s==='F_MATCH'||s==='F_FINISH'){MODE='football';setM('g',140,.35)}
+else if(s==='B_CONFIRM'){MODE='baseball';setM('',0)}
+else if(s==='B_READY'){MODE='baseball';setM('d',126,.3)}
+else if(s==='B_MATCH'||s==='B_FINISH'){MODE='baseball';setM('g',148,.35)}
+else if(s==='B_RESULT'){MODE='baseball';setM('',0)}
 else if(s==='RESULT'||s==='A_RESULT'||s==='N_RESULT'){setM('',0)}
-if(s==='RESULT')showRes();if(s==='A_RESULT')A_s.showRes();if(s==='N_RESULT')N_s.showRes()}
+if(s==='RESULT')showRes();if(s==='A_RESULT')A_s.showRes();if(s==='N_RESULT')N_s.showRes();if(s==='B_RESULT'&&window.Baseball&&window.Baseball.st&&!(TN&&TN.on))window.Baseball.showSoloResult()}
 
 function badgeHTML(label){return `<div class="mvp-badge">${label}</div>`}
-const SOLO_TIME_DEFAULTS={horse:30,arena:60,neon:60,tennis:35,football:40};
-const SOLO_TIME_NAMES={horse:'경마',arena:'프로게이머',neon:'네온 팽이',tennis:'테니스',football:'축구'};
+const SOLO_TIME_DEFAULTS={horse:30,arena:60,neon:60,tennis:35,football:40,baseball:32};
+const SOLO_TIME_NAMES={horse:'경마',arena:'프로게이머',neon:'네온 팽이',tennis:'테니스',football:'축구',baseball:'야구'};
 let soloTimeGuess=null,soloTimeDrafts={},soloStartLock=false;
 function soloTimePanelHTML(mode){
  const value=Number(soloTimeDrafts[mode]);
@@ -774,6 +779,7 @@ function soloTimeReadyCheck(mode){
  if(mode==='neon')return S==='N_READY'&&!!N_s&&!!N_s.st&&Array.isArray(N_s.st.tops)&&N_s.st.tops.length>=2;
  if(mode==='football')return S==='F_READY'&&!!Football.st&&Array.isArray(Football.st.players)&&Football.st.players.length>=2;
  if(mode==='tennis')return S==='T_READY'&&!!TX.st&&Array.isArray(TX.st.P)&&TX.st.P.length===2;
+ if(mode==='baseball')return S==='B_READY'&&!!window.Baseball&&!!window.Baseball.st&&window.Baseball.st.players.length>=2;
  return false;
 }
 function soloTimeButton(mode){
@@ -782,12 +788,13 @@ function soloTimeButton(mode){
  if(mode==='neon')return $('bNC');
  if(mode==='football')return document.querySelector('#oTX [data-fb="start"],#oTX [data-fb="skip"]');
  if(mode==='tennis')return document.querySelector('#oTX [data-tx="go"]');
+ if(mode==='baseball')return document.querySelector('#oTX [data-bb="start"]');
  return null;
 }
 function requestSoloTime(mode,onStart){
  if(soloStartLock)return false;
  const input=$('tmSoloTimeInput-'+mode),status=$('tmSoloTimeStatus-'+mode),button=soloTimeButton(mode);
- const before={horse:'HORSE_CONFIRM',arena:'A_CONFIRM',neon:'N_CONFIRM',football:'F_CONFIRM',tennis:'T_CONFIRM'}[mode];
+ const before={horse:'HORSE_CONFIRM',arena:'A_CONFIRM',neon:'N_CONFIRM',football:'F_CONFIRM',tennis:'T_CONFIRM',baseball:'B_CONFIRM'}[mode];
  const fail=message=>{if(status)status.textContent=message;else{const box=$('errBox');if(box){box.style.display='block';box.textContent=message}}return false};
  if(S!==before)return fail('현재 경기 준비 화면이 아닙니다. 타이틀에서 종목을 다시 선택해 주세요.');
  if(!input)return fail('시간 입력란을 찾지 못했습니다. 화면을 다시 열어 주세요.');
@@ -1248,13 +1255,14 @@ const N_s = (() => {
 function startRandom(){
   isRandom = true;
   aud();sfx('click');
-  const r=Math.floor(R()*6);
+  const r=Math.floor(R()*7);
   if(r===0){ startR(); }
   else if(r===1){ A_s.startRoulette(); }
   else if(r===2){ N_s.startRoulette(); }
   else if(r===3){ TN.rnd(); }
   else if(r===4){ TX.start(); }
-  else { startFootballSolo(); }
+  else if(r===5){ startFootballSolo(); }
+  else { window.startBaseballSolo(); }
 }
 
 /* ===== 메인 루프 & 입력 ===== */
@@ -1288,6 +1296,10 @@ function loop(n){if(paused){last=n;return}
   let dt=Math.min(.05,(n-last)/1e3); last=n; dt*=gameSpd; tt+=dt;
   if(typeof TX!=='undefined'&&TX.on){TX.frame(dt);scheduleLoop();return}
   if(TN&&TN.multi){TN.mf(dt);scheduleLoop();return}
+  if(MODE==='baseball'){
+    if(S==='B_READY'){window.Baseball.render()}else if(S==='B_MATCH'||S==='B_FINISH'){window.Baseball.update(dt);window.Baseball.render()}
+    if(flash>0)flash=Math.max(0,flash-dt*1.6);shk*=.9;updateCrowd(dt,S==='B_MATCH'?.42:S==='B_FINISH'?.82:.12);scheduleLoop();return;
+  }
   if(MODE==='football'){
     if(S==='F_READY'){Football.render();}else if(S==='F_MATCH'||S==='F_FINISH'){Football.update(dt);Football.render();Football.hud();}
     if(flash>0)flash=Math.max(0,flash-dt*1.6);shk*=.9;
@@ -1975,6 +1987,7 @@ function cheer(){
   if(S==='A_BATTLE'||S==='A_FINISH'){A_s.cheer();return}
   if(S==='N_BATTLE'||S==='N_FINISH'){N_s.cheer();return}
   if((S==='F_MATCH'||S==='F_FINISH')&&Football.st){const p=Football.st.players.filter(x=>x.active).sort((a,b)=>b.ratings-a.ratings)[0];if(p){shk=5;flash=Math.max(flash,.16);Football.st.cam.focus=p.id;Football.st.cam.mode='player';Football.st.cam.tz=1.62;say(`📣 ${p.name} 선수에게 응원을 보냅니다!`,1);for(let i=0;i<16;i++)PT.push({x:W/2+rr(-50,50),y:CH/2+rr(-30,30),vx:rr(-130,130),vy:rr(-220,-60),l:.8,m:.8,c:['#ffd75e','#7dff9b','#fff'][i%3],s:4,g:200})}return}
+  if((S==='B_MATCH'||S==='B_FINISH')&&window.Baseball&&window.Baseball.st){window.Baseball.cheer();return}
   if((S==='T_MATCH'||S==='T_FINISH')&&TX.st){[523,659,784,1047].forEach((fq,i)=>tone(fq,.16,'triangle',.14,i*.05));for(let i=0;i<18;i++)TX.cf.push({x:rr(0,W),y:rr(0,CH),vx:rr(-90,90),vy:rr(-180,-40),c:['#ffd75e','#4fc3f7','#7dff9b'][i%3]});say('📣 테니스 선수들에게 응원을 보냅니다!',1);return}
   if(S!=='RACING'||!HS.length)return;
   const h=cheerIdx>=0&&HS[cheerIdx]?HS[cheerIdx]:HS[0]; if(!h||h.out||h.fin)return;
@@ -2485,7 +2498,7 @@ $('mv').addEventListener('click',e=>{const q=e.target.closest('.mq');if(!q||!TN.
 $('tnw').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;aud();if(b.dataset.a.length>2)sfx('click');const f=A[b.dataset.a];if(f)f(b.dataset.v)});
 $('bW').onclick=()=>{if(S!=='TITLE')return;aud();sfx('click');A.menu()};
 /* 일시정지 */
-const BT=['RACING','FINISH','A_BATTLE','A_FINISH','N_BATTLE','N_FINISH','T_MATCH','T_FINISH','F_MATCH','F_FINISH'];
+const BT=['RACING','FINISH','A_BATTLE','A_FINISH','N_BATTLE','N_FINISH','T_MATCH','T_FINISH','F_MATCH','F_FINISH','B_MATCH','B_FINISH'];
 const hideP=()=>{$('oP').style.display='none';$('pauseMessage').textContent='게임 진행이 완전히 멈췄습니다.'};
 const pauseGame=source=>{if(paused||!BT.includes(S))return false;paused=1;$('pauseMessage').textContent=source==='hidden'?'다른 탭으로 이동해 자동으로 멈췄어요. 복귀 후 계속하기를 눌러 주세요.':'게임 진행이 완전히 멈췄습니다.';$('oP').style.display='block';if(AC&&AC.state==='running')AC.suspend().catch(()=>{});return true};
 $('pz').onclick=()=>{if(!pauseGame('manual'))return;aud();sfx('lock')};
@@ -2520,8 +2533,10 @@ $('pT').onclick=()=>ask('타이틀로 돌아갈까요? 진행 중인 경기'+(TN
 .tmSpin{width:46px;height:46px;border-radius:50%;border:5px solid #ffd75e55;border-top-color:#ffd75e;animation:tmsp 1s linear infinite}@keyframes tmsp{to{transform:rotate(360deg)}}
 .mode-btn.tennis{border-color:#c6ff4a;background:linear-gradient(160deg,#0f2a12,#25521e 55%,#0d1c10)}
 .mode-btn.football,.guide-card.football{border-color:#39d98a;background:linear-gradient(160deg,#082c20,#125b3a 55%,#071b17)}
+.mode-btn.baseball,.guide-card.baseball{border-color:#ff9f43;background:linear-gradient(160deg,#2c1608,#5b2c12 55%,#1b0d07)}
+.mode-btn.baseball .mt{color:#ffc078}
 #oTX{position:fixed;inset:0;z-index:22;display:none;overflow:auto;background:rgba(3,8,18,.82);padding:14px;text-align:center;flex-direction:column;align-items:center;justify-content:flex-start;gap:10px}
-.T_ROULETTE #oTX,.T_CONFIRM #oTX,.T_READY #oTX,.T_RESULT #oTX,.F_CONFIRM #oTX,.F_RESULT #oTX{display:flex}.T_READY #oTX{background:#0005;justify-content:center}.T_RESULT #oTX{background:#050a14d9}
+.T_ROULETTE #oTX,.T_CONFIRM #oTX,.T_READY #oTX,.T_RESULT #oTX,.F_CONFIRM #oTX,.F_RESULT #oTX,.B_CONFIRM #oTX,.B_RESULT #oTX{display:flex}.T_READY #oTX{background:#0005;justify-content:center}.T_RESULT #oTX{background:#050a14d9}
 .cnt3{font:900 clamp(60px,18vw,200px)/1 Impact,sans-serif;color:#fff;text-shadow:0 0 30px #c6ff4a,0 6px 0 #1d4a14;animation:tnp .5s both}
 .tcs{display:flex;gap:8px;align-items:stretch;justify-content:center;width:100%;max-width:760px}.vsx{align-self:center;font-weight:900;color:#ffd75e;font-size:clamp(16px,4vw,28px)}
 .tpc{flex:1;min-width:0;background:#0b1a2ee6;border:2px solid var(--c);border-radius:14px;padding:10px 8px;font-size:clamp(11px,2.4vw,14px)}.tpc .fl{font-size:clamp(28px,7vw,44px)}.tpc h3{font-size:clamp(14px,3.4vw,20px);margin:2px 0}.tpc .sm{color:#b9cbbf;font-size:.9em;margin:2px 0}
@@ -3783,5 +3798,164 @@ $('bHall').onclick=()=>{if(S!=='TITLE')return;sfx('click');showHall()};$('bNews'
 
 
 
+</script>
+<script>
+(function(){
+var pair=null;
+var Baseball=(function(){
+ var clubs=[
+ ['서울 썬더즈','#ffd75e',['강백호','윤태양','박민재','한도윤','최시우','서준혁']],
+ ['부산 갈매기','#4fc3f7',['김해준','이도겸','정우찬','오민석','차은호','배시온']],
+ ['대구 라이온즈','#7ab8ff',['장현우','임준서','신도현','문태양','조이안','백승우']],
+ ['광주 타이거즈','#ff6b6b',['유건우','노지환','전하준','송민규','권태윤','남시온']],
+ ['인천 와이번스','#7dff9b',['이준혁','박시온','김태윤','최도현','정민규','윤재하']],
+ ['대전 이글스','#ff9f43',['서이든','강주원','배준호','한지호','임시우','조현민']],
+ ['수원 위즈','#b58cff',['백도윤','문준서','오태민','김이안','장민호','유승현']],
+ ['창원 다이노스','#4de0c1',['차지훈','신우진','남도현','이현준','조민재','박건우']]
+ ];
+ var roles=['투수','포수','1루수','유격수','외야수','중견수'];
+ var spots=[{x:500,y:310},{x:500,y:520},{x:650,y:375},{x:500,y:230},{x:350,y:375},{x:280,y:150}];
+ var bases=[{x:500,y:520},{x:650,y:370},{x:500,y:220},{x:350,y:370}];
+ var st=null;
+ function pick(a){return a[Math.floor(R()*a.length)]}
+ function teams(){return clubs.map(function(c,i){return{name:c[0],col:c[1],players:c[2].map(function(n,j){return{id:'bb'+i+'_'+j,name:n,role:roles[j],rating:70+(i*7+j*11)%24}})}})}
+ function start(list,solo,tournament,defer){
+  var pair=list.slice(0,2).map(function(t){return{name:t.name,col:t.col||'#ffd75e',e:t.e||t}});
+  if(pair.length!==2)throw new Error('야구는 두 팀이 필요합니다.');
+  var players=[];
+  pair.forEach(function(t,side){
+   var roster=t.e.players&&t.e.players.length?t.e.players:teams()[side].players;
+   roster.slice(0,6).forEach(function(p,i){players.push(Object.assign({},p,{team:side,teamName:t.name,teamCol:t.col,balance:tmBalanceMultiplier('baseball',t.name),hits:0,hr:0,rbi:0,runs:0,k:0,ratings:0,x:side?1000-spots[i].x:spots[i].x,y:spots[i].y}))});
+  });
+  st={teams:pair,players:players,score:[0,0],hits:[0,0],hr:[0,0],inning:1,half:0,outs:0,bases:[null,null,null],batter:[0,0],t:0,next:.5,log:[],event:'플레이볼! 1회초 시작',eventType:'restart',evn:0,done:false,finT:0,resultShown:false,winner:null,solo:!!solo,tournament:!!tournament,extra:false,walkOff:false,ball:{x:500,y:310,tx:500,ty:520,fly:0,hr:false},hallSaved:0};
+  PT=[];MODE='baseball';
+  if(!tournament&&!defer){go('B_MATCH');setM('g',148,.35);sfx('gun');say('⚾ 플레이볼!',2);last=performance.now();scheduleLoop()}
+ }
+ function tell(msg,type,who,tail){
+  st.event=msg+(who?' · '+who.name:'')+(tail?' — '+tail:'');st.eventType=type;st.evn++;st.log.push({t:st.t,tx:st.event});if(st.log.length>80)st.log.shift();
+  if(!st.tournament){say(st.event,type==='hr'||type==='walkoff'?3:2);sfx(type==='hr'||type==='walkoff'?'fan':type==='out'?'down':'hit')}
+ }
+ function addRuns(team,n,batter,isHr){
+  if(n<=0)return;st.score[team]+=n;if(batter)batter.rbi+=n;
+  if(isHr){st.hr[team]++;flash=Math.max(flash,.3);shk=7;for(var i=0;i<28;i++)PT.push({x:W/2,y:CH*.3,vx:rr(-180,180),vy:rr(-150,90),l:1,m:1,c:['#ffd75e','#ff6b6b','#7dff9b','#fff'][i%4],s:4,g:90})}
+ }
+ function advance(team,batter,move,isHr){
+  var runs=0,next=[null,null,null];
+  for(var i=2;i>=0;i--){var runner=st.bases[i];if(!runner)continue;if(i+move>=3){runs++;runner.runs++}else next[i+move]=runner}
+  if(move>=4){runs++;batter.runs++;batter.hr++}else next[move-1]=batter;
+  st.bases=next;addRuns(team,runs,batter,isHr);return runs;
+ }
+ function walk(team,batter){
+  var runs=0;
+  if(st.bases[0]){if(st.bases[1]){if(st.bases[2])runs++;st.bases[2]=st.bases[1]}st.bases[1]=st.bases[0];st.bases[0]=batter}else st.bases[0]=batter;
+  if(runs)addRuns(team,runs,batter,false);return runs;
+ }
+ function extraBases(team){var line=st.players.filter(function(p){return p.team===team});st.bases=[line[1]||null,line[2]||null,null]}
+ function finish(){
+  if(st.done)return;st.done=true;if(st.winner==null)st.winner=st.score[0]===st.score[1]?(R()<.5?0:1):(st.score[0]>st.score[1]?0:1);
+  st.finT=0;flash=Math.max(flash,.35);shk=8;
+  if(!st.tournament){window.recordBaseballHall&&window.recordBaseballHall(st);window.TM_newsPublish&&window.TM_newsPublish('baseball',st.teams[st.winner].name,st.teams[0].name+' '+st.score[0]+' : '+st.score[1]+' '+st.teams[1].name+' · MVP '+(mvp()?mvp().name:'미정'),st.log.slice(-4).map(function(x){return x.tx}));go('B_FINISH')}
+  say('⚾ 경기 종료! '+st.teams[st.winner].name+' 승리!',3);
+ }
+ function changeHalf(){
+  var old=st.half;st.outs=0;st.bases=[null,null,null];
+  if(old===0){
+   if(st.inning>=3&&st.score[1]>st.score[0]){st.winner=1;finish();return}
+   st.half=1;if(st.inning>3)extraBases(1);tell(st.inning+'회말 공수교대','restart');
+  }else{
+   if(st.inning>=3&&st.score[0]!==st.score[1]){st.winner=st.score[0]>st.score[1]?0:1;finish();return}
+   st.inning++;st.half=0;
+   if(st.inning>3){st.extra=true;extraBases(0);tell('⚡ 연장 승부치기! 무사 1·2루','clutch')}
+   else tell(st.inning+'회초 공수교대','restart');
+  }
+ }
+ function play(){
+  if(st.done)return;
+  var team=st.half,def=1-team,line=st.players.filter(function(p){return p.team===team});
+  var batter=line[st.batter[team]++%line.length];
+  var pitcher=st.players.find(function(p){return p.team===def&&p.role==='투수'})||st.players.find(function(p){return p.team===def});
+  var attack=(batter.balance||1)*(.86+batter.rating/360),defence=(pitcher.balance||1)*(.88+pitcher.rating/360),roll=R()*attack/Math.max(.1,defence),runs=0;
+  if(roll>1.17){st.hits[team]++;batter.hits++;runs=advance(team,batter,4,true);st.ball={x:500,y:520,tx:rr(220,780),ty:28,fly:.75,hr:true};tell(st.bases.filter(Boolean).length===3?'💥 만루 홈런!!!':'💥 홈런!!!','hr',batter,runs+'득점')}
+  else if(roll>.91){st.hits[team]++;batter.hits++;runs=advance(team,batter,R()<.2?3:2,false);st.ball={x:500,y:520,tx:rr(230,770),ty:rr(80,180),fly:.48};tell('🔥 장타! 2루타/3루타','score',batter,runs+'득점')}
+  else if(roll>.64){st.hits[team]++;batter.hits++;runs=advance(team,batter,st.bases[1]&&R()<.4?2:1,false);st.ball={x:500,y:520,tx:rr(320,680),ty:rr(180,280),fly:.35};tell(pick(['깨끗한 안타!','좌중간 적시타!','우익수 앞 안타!','강습 타구!']),'hit',batter,runs+'득점')}
+  else if(roll>.54){var pushed=walk(team,batter);tell('볼넷 출루!','walk',batter,pushed?'밀어내기 득점':'1루 진루')}
+  else if(st.bases[0]&&st.outs<=1&&R()<.18){st.outs+=2;st.bases[0]=null;pitcher.ratings+=2;tell('유격수 병살타!','out',pitcher)}
+  else{st.outs++;pitcher.k++;pitcher.ratings+=1.5;tell(pick(['헛스윙 삼진!','내야 땅볼 아웃!','외야수 다이빙 캐치!','변화구에 당합니다!','뜬공 아웃!']),'out',pitcher,batter.name+' 아웃')}
+  if(st.inning>=3&&st.half===1&&st.score[1]>st.score[0]){st.winner=1;st.walkOff=true;tell('🎉 끝내기 승리!','walkoff',batter);finish();return}
+  if(st.outs>=3)changeHalf();
+ }
+ function update(dt){
+  if(!st)return;
+  PT=PT.filter(function(p){p.l-=dt;if(p.l<=0)return false;p.vy+=(p.g||0)*dt;p.x+=(p.vx||0)*dt;p.y+=(p.vy||0)*dt;return true});
+  if(st.done){st.finT+=dt;if(st.finT>2.1&&!st.resultShown&&!TN.multi){st.resultShown=true;go('B_RESULT')}return}
+  st.t+=dt;st.next-=dt;
+  if(st.ball.fly>0){var f=Math.min(1,dt/st.ball.fly);st.ball.x+=(st.ball.tx-st.ball.x)*f;st.ball.y+=(st.ball.ty-st.ball.y)*f;st.ball.fly=Math.max(0,st.ball.fly-dt)}
+  if(st.next<=0){st.next=rr(.42,.62);play()}
+ }
+ function render(){
+  if(!st)return;cx.save();if(shk>0)cx.translate(rr(-shk,shk),rr(-shk,shk));cx.fillStyle='#07140f';cx.fillRect(0,0,W,CH);
+  var sc=Math.max(.1,Math.min(W/1000,(CH-80)/620));cx.translate(W/2,CH/2);cx.scale(sc,sc);cx.translate(-500,-310);
+  var grad=cx.createRadialGradient(500,500,30,500,500,480);grad.addColorStop(0,'#247a42');grad.addColorStop(1,'#092f23');cx.fillStyle=grad;cx.fillRect(35,55,930,510);
+  cx.fillStyle='#98613c';cx.beginPath();cx.moveTo(bases[0].x,bases[0].y);cx.lineTo(bases[1].x,bases[1].y);cx.lineTo(bases[2].x,bases[2].y);cx.lineTo(bases[3].x,bases[3].y);cx.closePath();cx.fill();
+  cx.fillStyle='#277b43';cx.beginPath();cx.moveTo(bases[0].x,bases[0].y);cx.lineTo(bases[1].x,bases[1].y);cx.lineTo(bases[2].x,bases[2].y);cx.lineTo(bases[3].x,bases[3].y);cx.closePath();cx.fill();
+  cx.strokeStyle='#ffffffbd';cx.lineWidth=3;cx.beginPath();cx.moveTo(500,520);cx.lineTo(145,170);cx.moveTo(500,520);cx.lineTo(855,170);cx.stroke();
+  bases.forEach(function(p,i){cx.save();cx.translate(p.x,p.y);cx.rotate(Math.PI/4);cx.fillStyle=i&&st.bases[i-1]?'#ffd75e':'#fff';cx.fillRect(-11,-11,22,22);cx.restore()});
+  var defence=1-st.half;st.players.filter(function(p){return p.team===defence}).forEach(function(p){cx.fillStyle=p.teamCol;cx.beginPath();cx.arc(p.x,p.y,12,0,Math.PI*2);cx.fill();cx.strokeStyle='#08141b';cx.stroke();cx.fillStyle='#fff';cx.font='bold 10px sans-serif';cx.textAlign='center';cx.fillText(p.name.slice(0,4),p.x,p.y-18)});
+  var batting=st.teams[st.half].col;cx.fillStyle=batting;cx.beginPath();cx.arc(476,520,14,0,Math.PI*2);cx.fill();cx.strokeStyle='#fff';cx.stroke();
+  st.bases.forEach(function(runner,i){if(!runner)return;var p=bases[i+1];cx.fillStyle=batting;cx.beginPath();cx.arc(p.x,p.y-17,12,0,Math.PI*2);cx.fill();cx.strokeStyle='#fff';cx.stroke()});
+  cx.fillStyle='#fff';cx.shadowColor=st.ball.hr?'#ffd75e':'#fff';cx.shadowBlur=st.ball.hr?18:6;cx.beginPath();cx.arc(st.ball.x,st.ball.y,7,0,Math.PI*2);cx.fill();cx.shadowBlur=0;
+  cx.fillStyle='rgba(0,0,0,.88)';cx.fillRect(42,12,916,72);cx.strokeStyle='#ffd75e';cx.lineWidth=2;cx.strokeRect(42,12,916,72);
+  cx.fillStyle=st.teams[0].col;cx.fillRect(50,20,270,56);cx.fillStyle=st.teams[1].col;cx.fillRect(680,20,270,56);
+  cx.textBaseline='middle';cx.fillStyle='#08131d';cx.font='900 17px sans-serif';cx.textAlign='left';cx.fillText(st.teams[0].name,60,42,250);cx.textAlign='right';cx.fillText(st.teams[1].name,940,42,250);
+  cx.textAlign='center';cx.fillStyle='#fff';cx.font='1000 32px Impact';cx.fillText(st.score[0]+' : '+st.score[1],500,46);
+  cx.fillStyle='#ffd75e';cx.font='900 12px sans-serif';cx.fillText(st.done?'FINAL':st.inning+'회 '+(st.half?'말':'초')+' · '+st.outs+' OUT · 주자 '+st.bases.filter(Boolean).length,500,68);
+  cx.fillStyle='rgba(0,0,0,.86)';cx.fillRect(50,CH/sc-60,900,38);cx.fillStyle='#fff';cx.font='900 15px sans-serif';cx.fillText(st.event||'경기 진행 중',500,CH/sc-40,860);cx.restore();
+  PT.forEach(function(p){cx.save();cx.globalAlpha=Math.max(0,Math.min(1,p.l/(p.m||1)));cx.fillStyle=p.c||'#fff';cx.beginPath();cx.arc(p.x,p.y,p.s||3,0,Math.PI*2);cx.fill();cx.restore()});
+ }
+ function rate(p){return p.hr*9+p.rbi*4+p.hits*2.5+p.runs*2+p.k*2+p.ratings}
+ function mvp(){if(!st)return null;var p=st.players.slice().sort(function(a,b){return rate(b)-rate(a)})[0];return p?{id:p.id,name:p.name,team:p.teamName,role:p.role,reason:'안타 '+p.hits+' · 홈런 '+p.hr+' · 타점 '+p.rbi+' · 득점 '+p.runs+' · 삼진 '+p.k}:null}
+ function resultRows(){if(!st)return[];var i=st.winner==null?(st.score[0]>=st.score[1]?0:1):st.winner;return[{name:st.teams[i].name,m:st.score[i],tx:'승리 · '+st.score[0]+' : '+st.score[1]+(st.extra?' · 연장 승부치기':'')+(st.walkOff?' · 끝내기':'')},{name:st.teams[1-i].name,m:st.score[1-i],tx:'패배 · '+st.score[0]+' : '+st.score[1]}]}
+ function showSoloResult(){
+  if(!st)return;var best=mvp(),win=st.teams[st.winner];
+  $('oTX').innerHTML='<div class="tnh">⚾ FINAL INNING</div><h2 style="color:#ffd75e">'+win.name+' 승리!</h2><div class="tag" style="font-size:25px">'+st.score[0]+' : '+st.score[1]+'</div><div class="gc wide"><h3>🏅 경기 MVP · '+(best?best.name:'미정')+'</h3><p>'+(best?best.team+' · '+best.role:'')+'</p><p>'+(best?best.reason:'기록 없음')+'</p></div><p>안타 '+st.hits[0]+' : '+st.hits[1]+' · 홈런 '+st.hr[0]+' : '+st.hr[1]+' · 이벤트 '+st.evn+'회'+(st.extra?' · 연장 승부치기':'')+'</p>'+soloTimeResultHtml(st.t)+'<ul class="rl">'+st.log.slice(-10).map(function(e){return'<li>'+e.t.toFixed(1)+'초 · '+e.tx+'</li>'}).join('')+'</ul><div class="b2"><button class="btn" type="button" data-bb="again">⚾ 다시 경기</button><button class="btn s" type="button" data-bb="home">타이틀로</button></div>';
+  $('oTX').scrollTop=0;
+ }
+ function cheer(){if(!st)return;for(var i=0;i<18;i++)PT.push({x:W/2+rr(-75,75),y:CH*.5,vx:rr(-150,150),vy:rr(-220,-60),l:1,m:1,c:['#ffd75e','#ff6b6b','#7dff9b'][i%3],s:5,g:180});say('📣 야구 선수들을 응원합니다!',1);sfx('up')}
+ return{teams:teams,start:start,update:update,render:render,resultRows:resultRows,mvp:mvp,cheer:cheer,save:function(){return st},load:function(v){st=v},get st(){return st}};
+})();
+function startBaseballCountdown(list,solo,tournament){Baseball.start(list,!!solo,!!tournament,true);go('B_READY');scheduleLoop();runMatchCountdown('PLAY BALL!',function(){if(S!=='B_READY')return;go('B_MATCH');setM('g',148,.35);sfx('gun');last=performance.now();scheduleLoop()},'football')}
+function startBaseballMatch(list){startBaseballCountdown(list,false,true)}
+function baseballConfirm(reset){
+ if(reset){soloTimeDrafts.baseball=null;soloTimeGuess=null;soloStartLock=false}
+ if(!pair)pair=shuffle(Baseball.teams()).slice(0,2).map(function(e){return{name:e.name,col:e.col,e:e,sp:'baseball'}});
+ MODE='baseball';go('B_CONFIRM');
+ $('oTX').innerHTML='<div class="tnh">⚾ THUNDER BASEBALL</div><div class="tag">3이닝 · 동점이면 무사 1·2루 연장 승부치기</div><div class="tcs"><div class="tpc"><h3>'+pair[0].name+'</h3><p>'+pair[0].e.players.map(function(p){return p.name}).join(' · ')+'</p></div><div class="vsx">VS</div><div class="tpc"><h3>'+pair[1].name+'</h3><p>'+pair[1].e.players.map(function(p){return p.name}).join(' · ')+'</p></div></div>'+soloTimePanelHTML('baseball')+'<div class="b2"><button class="btn" data-bb="start">⚾ 플레이볼!</button><button class="btn s" data-bb="skip">⏭️ 시간 예측 건너뛰기</button><button class="btn s" data-bb="reroll">🔄 다른 두 팀</button><button class="btn s" onclick="TM_openHost(&quot;single&quot;)">📱 친구 예측 QR</button><button class="btn s" onclick="TM_openHost(&quot;live&quot;)">📺 관전·응원 QR</button><button class="btn s" onclick="TM_openHost(&quot;both&quot;)">🔗 통합 QR</button><div class="tmFriends"></div><button class="btn s" data-bb="home">타이틀로</button></div>';
+ bindSoloTimePanel('baseball');if(window.TM_paint)window.TM_paint();
+}
+function startBaseballSolo(){
+ soloTimeDrafts.baseball=null;soloTimeGuess=null;soloStartLock=false;if(window.TM_stopWcMulti)window.TM_stopWcMulti();TN.on=0;TN.sp=null;TN.multi=0;
+ pair=shuffle(Baseball.teams()).slice(0,2).map(function(e){return{name:e.name,col:e.col,e:e,sp:'baseball'}});
+ var items=pair.map(function(t){return{name:t.name,col:t.col,meta:'6명 선수단'}});
+ if(window.TM_runDrawBall)window.TM_runDrawBall(items,{title:'야구 구단 추첨',subtitle:'맞붙을 두 구단을 추첨합니다.',icon:'football'},function(){baseballConfirm(true)});else baseballConfirm(true);
+}
+window.Baseball=Baseball;window.startBaseballSolo=startBaseballSolo;window.startBaseballMatch=startBaseballMatch;window.startBaseballCountdown=startBaseballCountdown;
+window.recordBaseballHall=function(s){
+ if(!s||!s.done||s.hallSaved)return;s.hallSaved=1;
+ var best=s.players.slice().sort(function(a,b){return rateBaseball(b)-rateBaseball(a)})[0];
+ var rows=s.teams.map(function(team,i){return{name:team.name,place:i===s.winner?1:2,win:i===s.winner,points:Math.round((i===s.winner?1200:500)+(s.score[i]||0)*160+(s.hits[i]||0)*35+(s.hr[i]||0)*180+(best&&best.team===i?260:0))}});
+ hallRecord('baseball',rows);
+};
+function rateBaseball(p){return p.hr*9+p.rbi*4+p.hits*2.5+p.runs*2+p.k*2+p.ratings}
+$('bB').onclick=function(){if(S!=='TITLE')return;isRandom=false;aud();sfx('click');startBaseballSolo()};
+$('oTX').addEventListener('click',function(e){
+ var b=e.target.closest('[data-bb]');if(!b)return;var a=b.dataset.bb;
+ if(a==='start')requestSoloTime('baseball',function(){startBaseballCountdown(pair,true,false)});
+ else if(a==='skip'){soloTimeGuess=null;startBaseballCountdown(pair,true,false)}
+ else if(a==='reroll'){pair=shuffle(Baseball.teams()).slice(0,2).map(function(t){return{name:t.name,col:t.col,e:t,sp:'baseball'}});baseballConfirm(true)}
+ else if(a==='home')go('TITLE');else if(a==='again')startBaseballSolo();
+});
+var oldCheer=$('cb').onclick;$('cb').onclick=function(){if(S==='B_MATCH'||S==='B_FINISH'){Baseball.cheer();return}if(oldCheer)oldCheer()};
+document.addEventListener('keydown',function(e){if(e.code!=='Space'||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;var typing=e.target&&e.target.matches&&e.target.matches('input,textarea,select,[contenteditable="true"]');if(!typing&&(S==='B_MATCH'||S==='B_FINISH')){e.preventDefault();Baseball.cheer()}});
+})();
 </script>
 </body></html>
