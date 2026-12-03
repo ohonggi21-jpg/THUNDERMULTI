@@ -2124,7 +2124,7 @@ const NC=N_s.NCH,o=NC.slice();for(let i=0;i<8;i++){const n=NC[i%NC.length];o.pus
 A.menu=()=>scr(`<div class="tnh">🏆 WORLD CHAMPIONSHIP</div><div class="tag">여섯 종목 중 하나를 선택하세요! 예선 → 4강 → 결승</div><div class="menu">${Object.keys(SP).map(k=>`<button class="mode-btn wc" type="button" data-a="pick" data-v="${k}"><div class="mi">${SP[k].ic}</div><div class="mt">${SP[k].nm} 월드 챔피언십</div><div class="md">${SP[k].d}</div></button>`).join('')}<button class="mode-btn wc" type="button" data-a="rnd"><div class="mi">🎲</div><div class="mt">랜덤 종목</div><div class="md">여섯 종목 중 무작위로 개최!</div></button></div><button class="btn s" type="button" data-a="title">타이틀로</button>`);
 A.rnd=()=>A.pick(['horse','arena','neon','tennis','football','baseball'][R()*6|0]);TN.rnd=()=>{TN.on=1;A.rnd()};
 function tournamentDrawMeta(t,p){
- if(t.sp==='football')return (p.e?.players?.length||6)+'명 선수단';
+ if(t.sp==='football'||t.sp==='baseball')return (p.e?.players?.length||6)+'명 선수단';
  if(t.sp==='tennis')return '세계 '+(p.e?.rank||'?')+'위 · '+(p.e?.sty||'단식 선수');
  if(t.sp==='horse')return [p.e?.[2],p.e?.[3]].filter(Boolean).join(' · ')||'출전마';
  if(t.sp==='arena')return [p.e?.w,p.e?.ab].filter(Boolean).join(' · ')||'전투원';
@@ -2155,7 +2155,7 @@ function drawTournamentEntry(t,index){
  if(orb)orb.classList.add('spinning');sfx(index%2?'beep':'tick');
  footballDrawTimer=setTimeout(()=>{
   revealTournamentDrawSlot(t,index,true);
-  if(orb){orb.classList.remove('spinning');orb.textContent='⚽'}
+  if(orb){orb.classList.remove('spinning');orb.textContent=t.sp==='baseball'?'⚾':'⚽'}
   if(head)head.textContent=t.parts[index].name+' 공개 완료!';
   if(status)status.textContent=(index+1)+' / '+t.parts.length+'명 추첨 완료';
   const bar=$('tmDrawProgress');if(bar)bar.style.width=((index+1)/t.parts.length*100)+'%';
@@ -2361,6 +2361,7 @@ function res(){
  const status=t.stage==='F'?'🏆 월드 챔피언 확정!':t.stage==='S'?'결승 진출!':'4강 진출!';
  let detail='',extra='';
  if(t.sp==='football'&&Football.st){const f=Football.st;detail=f.teams[0].name+' '+f.score[0]+' : '+f.score[1]+' '+f.teams[1].name+(f.penalty?' · 승부차기 '+f.penalty:'')+' · '+f.t.toFixed(1)+'초';}
+ else if(t.sp==='baseball'&&Baseball.st){const b=Baseball.st,mv=Baseball.mvp();detail=b.teams[0].name+' '+b.score[0]+' : '+b.score[1]+' '+b.teams[1].name+' · '+b.inning+'회'+(b.extra?' · 연장 승부치기':'')+' · 안타 '+b.hits[0]+':'+b.hits[1]+' · 홈런 '+b.hr[0]+':'+b.hr[1]+' · '+b.t.toFixed(1)+'초';if(mv)extra='<div class="gc wide"><h4>🏅 경기 MVP</h4><b>'+mv.name+'</b> · '+mv.team+'<p>'+mv.reason+'</p></div>';}
  else if(t.sp==='tennis'&&TX.st){const z=TX.st;detail=z.P[0].name+' '+z.g[0]+' : '+z.g[1]+' '+z.P[1].name+' · '+TX.time.toFixed(1)+'초 · '+(z.S?.rally||0)+'구 최장 랠리';extra='<div class="gc wide"><h4>🎾 경기 세부 기록</h4><div class="tmWcSummary"><div class="tmWcPodium" style="--wc:#7dff9b"><strong>ACE</strong><b>'+(z.S?.ace?.[0]||0)+' : '+(z.S?.ace?.[1]||0)+'</b><small>양 선수 에이스</small></div><div class="tmWcPodium" style="--wc:#ff9d9d"><strong>더블폴트</strong><b>'+(z.S?.df?.[0]||0)+' : '+(z.S?.df?.[1]||0)+'</b><small>양 선수 더블폴트</small></div><div class="tmWcPodium" style="--wc:#ffd75e"><strong>이벤트</strong><b>'+(z.evn||0)+'회</b><small>경기 중 발생</small></div></div></div>';}
  else if(t.sp==='horse'&&G){detail='경기 시간 '+G.t.toFixed(1)+'초 · 이벤트 '+G.evn+'회'+(G.retired?' · 이탈 발생':'');}
  else if(t.sp==='arena'){detail='전투 시간 '+A_s.st.t.toFixed(1)+'초 · 이벤트 '+A_s.st.evn+'회 · 생존자 '+(A_s.st.fighters.filter(x=>x.alive).length)+'명';}
@@ -2368,7 +2369,7 @@ function res(){
  const scoreCard='<div class="gc wide" style="border:2px solid #ffd75e;background:linear-gradient(130deg,#2a210f,#0b1727);padding:14px"><div style="color:#ffd75e;font-size:10px;font-weight:1000;letter-spacing:2px">'+roundName.toUpperCase()+'</div><div style="display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);gap:8px;align-items:center;margin:10px 0"><div style="min-width:0;border-left:4px solid '+(winner.col||'#ffd75e')+';padding:8px;text-align:left"><small style="color:#7dff9b;font-weight:1000">WINNER</small><b style="display:block;overflow-wrap:anywhere;font-size:clamp(16px,3vw,25px);color:'+(winner.col||'#ffd75e')+'">'+winner.name+'</b></div><b style="color:#ffd75e;text-align:center">VS</b><div style="min-width:0;border-right:4px solid '+(runner?(by(runner.name)?.col||'#7ab8ff'):'#65758b')+';padding:8px;text-align:right"><small style="color:#aebbd0;font-weight:1000">RUNNER-UP</small><b style="display:block;overflow-wrap:anywhere;font-size:clamp(14px,2.5vw,21px)">'+(runner?runner.name:'경기 대기')+'</b></div></div><div class="tag" style="margin:4px 0;color:#fff;font-weight:900">'+status+'</div><p style="font-size:12px;color:#b7c9dc">'+(detail||rows.map(x=>x.tx).filter(Boolean).join(' · '))+'</p></div>';
  const mvp=L.mvp?'<div class="gc wide" style="border:1px solid #ffd75e"><h4>🏅 경기 MVP</h4><h2 style="color:#ffd75e">'+L.mvp.name+'</h2><p>'+L.mvp.team+' · '+L.mvp.role+'</p><p>'+L.mvp.reason+'</p><p>'+(L.mvpPred?(L.mvpHit?'🎯 MVP 예측 적중!':'예측 실패 · 선택한 선수: '+(Football.findPlayer(L.mvpPred)?.name||'')):'MVP 예측 미참여')+'</p></div>':'';
  const list='<div class="gc wide"><h4>📊 경기 결과와 순위</h4><ol class="rl" style="list-style:none">'+rows.map((x,i)=>{const p=by(x.name)||winner;return'<li class="'+(i?'':'win')+'" style="--c:'+(p.col||'#ffd75e')+'"><b>'+(i+1)+'위</b> '+x.name+'<small>'+(x.tx||'경기 결과')+'</small></li>'}).join('')+'</ol></div>';
- scr('<div class="tnh">'+(t.sp==='football'?'⚽':t.sp==='tennis'?'🎾':'🏆')+' '+L.m.title+' 결과</div>'+br()+scoreCard+mvp+extra+list+'<div class="gc wide"><h4>다음 단계</h4><p class="sm">'+(t.stage==='F'?'결승 결과를 확정했습니다. 최종 순위와 승부예측 결과를 확인하세요.':'진출자가 결정되었습니다. 다음 라운드 대진을 확인하세요.')+'</p></div>'+pl()+'<button class="btn" type="button" data-a="next">'+(t.stage==='F'?'📋 최종 순위와 예측 결과':'다음 단계 ▶')+'</button>');
+ scr('<div class="tnh">'+(t.sp==='football'?'⚽':t.sp==='baseball'?'⚾':t.sp==='tennis'?'🎾':'🏆')+' '+L.m.title+' 결과</div>'+br()+scoreCard+mvp+extra+list+'<div class="gc wide"><h4>다음 단계</h4><p class="sm">'+(t.stage==='F'?'결승 결과를 확정했습니다. 최종 순위와 승부예측 결과를 확인하세요.':'진출자가 결정되었습니다. 다음 라운드 대진을 확인하세요.')+'</p></div>'+pl()+'<button class="btn" type="button" data-a="next">'+(t.stage==='F'?'📋 최종 순위와 예측 결과':'다음 단계 ▶')+'</button>');
  sfx('fan');
 }
 const adv=(ti,tg,l,b)=>{
