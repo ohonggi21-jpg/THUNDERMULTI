@@ -4028,7 +4028,7 @@ function action(st,tv,entry,side,batter,before,after){
  else if(kind==='out'){x=clamp(430+(Math.random()-.5)*190,330,670);y=clamp(290+(Math.random()-.5)*90,240,355)}
  var dur=kind==='hr'||kind==='walkoff'?3.45:kind==='hit'?3.0:kind==='out'||kind==='dp'?2.6:2.45;
  tv.age=0;tv.phase='set';tv.kind=kind;tv.event=msg;tv.side=side;tv.duration=dur;tv.setup=.55;tv.windup=.48;tv.release=.24;tv.contact=tv.setup+tv.windup+tv.release;tv.flight=kind==='hr'||kind==='walkoff'?.98:kind==='hit'?.78:kind==='walk'?.12:.52;
- tv.batterId=batter&&batter.id;tv.pitcherId=null;tv.from={x:480,y:462};tv.to={x:x,y:y};tv.ball={x:500,y:350,z:0};tv.peak=kind==='hr'||kind==='walkoff'?142:kind==='hit'?62:18;tv.trail=[];tv.runnerTracks=[];st.players.forEach(function(p){p.bbReactDelay=0;p.bbReactClock=0});
+ tv.batterId=batter&&batter.id;tv.pitcherId=null;tv.from={x:480,y:442};tv.to={x:x,y:y};tv.ball={x:500,y:350,z:0};tv.peak=kind==='hr'||kind==='walkoff'?142:kind==='hit'?62:18;tv.trail=[];tv.runnerTracks=[];st.players.forEach(function(p){p.bbReactDelay=0;p.bbReactClock=0});
  var pitcher=st.players.find(function(p){return p.team===1-side&&p.role==='투수'});if(pitcher)tv.pitcherId=pitcher.id;
  runners(st,tv,side,batter,before,after,kind);
  var fielders=st.players.filter(function(p){return p.team===1-side&&p.role!=='포수'&&p.role!=='투수'});
@@ -4046,7 +4046,7 @@ function animate(st,dt){
   tv.phase=a<tv.setup?'set':a<pitchAt?'windup':a<contact?'pitch':a<contact+tv.flight?'flight':'follow';
   if(a<tv.setup)tv.ball={x:500,y:350,z:0};
   else if(a<pitchAt){var hold=ease01((a-tv.setup)/Math.max(.01,tv.windup));tv.ball={x:500,y:350+Math.sin(hold*Math.PI)*2,z:0}}
-  else if(a<contact){var pt=ease01((a-pitchAt)/Math.max(.01,tv.release));tv.ball={x:500,y:350+116*pt,z:Math.sin(pt*Math.PI)*13}}
+  else if(a<contact){var pt=ease01((a-pitchAt)/Math.max(.01,tv.release));tv.ball={x:500-20*pt,y:350+92*pt,z:Math.sin(pt*Math.PI)*13}}
   else if(tv.kind==='walk')tv.ball={x:480+Math.sin((a-contact)*5)*2,y:462,z:0};
   else{var t=ease01((a-contact)/Math.max(.01,tv.flight));tv.ball={x:tv.from.x+(tv.to.x-tv.from.x)*t,y:tv.from.y+(tv.to.y-tv.from.y)*t-tv.peak*4*t*(1-t),z:tv.peak*4*t*(1-t)}}
   if(a>=pitchAt){tv.trail.push({x:tv.ball.x,y:tv.ball.y,z:tv.ball.z});if(tv.trail.length>20)tv.trail.shift()}else tv.trail=[];
@@ -4085,7 +4085,7 @@ function drawPlayer(p,x,y,scale,st,isBatter,isRunner,runnerPhase){
  var speed=Math.hypot(p.bbVx||0,p.bbVy||0),moving=!!isRunner||speed>10;
  var pitcher=!!(tv.pitcherId&&p.id===tv.pitcherId);
  var runPhase=Number.isFinite(runnerPhase)?runnerPhase:(p.bbRun||tv.time*2);
- var stride=moving?Math.sin(runPhase*1.7):Math.sin((tv.time||0)*1.8)*.08;
+ var stride=moving?Math.sin(runPhase*1.7)*2.6:Math.sin((tv.time||0)*1.8)*.08;
  var lift=moving?Math.max(0,Math.cos(runPhase*1.7))*5:0;
  var lean=moving?clamp((p.bbVx||0)/700,-.26,.26):0,stance=Math.sin((tv.time||0)*1.25+p.team*2)*.025;
  var pWind=ease01((a-.55)/.38)*(1-ease01((a-.94)/.22)),pDrive=ease01((a-.94)/.18),pFinish=ease01((a-1.18)/.25),kneeLift=pitcher?Math.sin(pWind*Math.PI)*12:0;
@@ -4207,9 +4207,9 @@ function render(){
  if(tv.phase!=='idle'){
   tv.trail.forEach(function(p,i){cx.globalAlpha=(i+1)/tv.trail.length*.32;cx.fillStyle='#fff';cx.beginPath();cx.arc(p.x,p.y,2+i*.2,0,Math.PI*2);cx.fill()});cx.globalAlpha=1;
   cx.save();cx.translate(tv.ball.x,tv.ball.y-tv.ball.z*.18);cx.rotate(tv.age*17);cx.shadowColor='#fff';cx.shadowBlur=16;cx.fillStyle='#fff';cx.beginPath();cx.arc(0,0,7,0,Math.PI*2);cx.fill();cx.shadowBlur=0;cx.strokeStyle='#d93642';cx.lineWidth=1.5;cx.beginPath();cx.arc(-2,0,4,-1.25,1.25);cx.arc(2,0,4,1.9,4.5);cx.stroke();cx.restore();
-  if(tv.kind!=='walk'&&tv.phase==='flight'&&tv.age<tv.contact+.24){var impact=1-ease01((tv.age-tv.contact)/.24);cx.save();cx.translate(480,462);cx.globalAlpha=impact;cx.strokeStyle=tv.kind==='hr'||tv.kind==='walkoff'?'#ffd75e':'#ffffff';cx.lineWidth=3;cx.shadowColor=cx.strokeStyle;cx.shadowBlur=18;cx.beginPath();cx.arc(0,0,8+24*(1-impact),0,Math.PI*2);cx.stroke();for(var sp=0;sp<8;sp++){var ang=sp*Math.PI/4;cx.beginPath();cx.moveTo(Math.cos(ang)*10,Math.sin(ang)*10);cx.lineTo(Math.cos(ang)*21,Math.sin(ang)*21);cx.stroke()}cx.restore()}
+  if(tv.kind!=='walk'&&tv.phase==='flight'&&tv.age<tv.contact+.24){var impact=1-ease01((tv.age-tv.contact)/.24);cx.save();cx.translate(480,442);cx.globalAlpha=impact;cx.strokeStyle=tv.kind==='hr'||tv.kind==='walkoff'?'#ffd75e':'#ffffff';cx.lineWidth=3;cx.shadowColor=cx.strokeStyle;cx.shadowBlur=18;cx.beginPath();cx.arc(0,0,8+24*(1-impact),0,Math.PI*2);cx.stroke();for(var sp=0;sp<8;sp++){var ang=sp*Math.PI/4;cx.beginPath();cx.moveTo(Math.cos(ang)*10,Math.sin(ang)*10);cx.lineTo(Math.cos(ang)*21,Math.sin(ang)*21);cx.stroke()}cx.restore()}
  }
- if(tv.kind==='hr'||tv.kind==='walkoff'){if(tv.age<1.15){cx.save();cx.globalAlpha=Math.max(0,1-tv.age/1.15);cx.translate(500,145);cx.scale(1+tv.age*.12,1+tv.age*.12);cx.fillStyle='#080b16dd';cx.beginPath();cx.roundRect(-150,-28,300,56,14);cx.fill();cx.strokeStyle='#ffd75e';cx.lineWidth=3;cx.stroke();cx.fillStyle='#ffd75e';cx.textAlign='center';cx.textBaseline='middle';cx.font='1000 30px sans-serif';cx.fillText(tv.kind==='walkoff'?'WALK-OFF!':'HOME RUN!',0,1);cx.restore()}}
+ if(tv.kind==='hr'||tv.kind==='walkoff'){if(tv.age>=tv.contact&&tv.age<tv.contact+1.15){var bannerAge=tv.age-tv.contact;cx.save();cx.globalAlpha=Math.max(0,1-bannerAge/1.15);cx.translate(500,145);cx.scale(1+bannerAge*.12,1+bannerAge*.12);cx.fillStyle='#080b16dd';cx.beginPath();cx.roundRect(-150,-28,300,56,14);cx.fill();cx.strokeStyle='#ffd75e';cx.lineWidth=3;cx.stroke();cx.fillStyle='#ffd75e';cx.textAlign='center';cx.textBaseline='middle';cx.font='1000 30px sans-serif';cx.fillText(tv.kind==='walkoff'?'WALK-OFF!':'HOME RUN!',0,1);cx.restore()}}
  cx.restore();
  // Professional TV scoreboard and player attribution.
  cx.save();var sw=Math.min(W-16,968),sx=(W-sw)/2,sy=8,sh=76;cx.shadowColor='#000b';cx.shadowBlur=18;cx.fillStyle='#030913f5';cx.beginPath();cx.roundRect(sx,sy,sw,sh,12);cx.fill();cx.shadowBlur=0;cx.strokeStyle='#ffffff55';cx.stroke();
@@ -4221,7 +4221,7 @@ function render(){
  cx.textAlign='center';cx.fillStyle='#f7e6d1';cx.font='900 9px sans-serif';cx.fillText('BASES '+st.bases.filter(Boolean).length+'   ·   '+(st.t?'LIVE '+st.t.toFixed(1)+'s':'PLAY BALL'),W/2,sy+70,sw*.36);
  cx.restore();
  cx.save();var ew=Math.min(W-20,900),ex=(W-ew)/2,ey=CH-57,eh=42,accent=tv.kind==='hr'||tv.kind==='walkoff'?'#ffd75e':tv.kind==='out'||tv.kind==='dp'?'#ff8d75':tv.kind==='hit'?'#75dcff':'#fff';
- cx.shadowColor='#000';cx.shadowBlur=12;cx.fillStyle='#030912f2';cx.beginPath();cx.roundRect(ex,ey,ew,eh,10);cx.fill();cx.shadowBlur=0;cx.strokeStyle=accent;cx.lineWidth=2;cx.stroke();cx.fillStyle=accent;cx.beginPath();cx.arc(ex+17,ey+eh/2,4,0,Math.PI*2);cx.fill();cx.fillStyle='#fff';cx.font='1000 '+Math.max(11,Math.min(16,W*.034))+'px sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(st.event||'PLAY BALL!',W/2,ey+eh/2,ew-45);cx.restore();
+ cx.shadowColor='#000';cx.shadowBlur=12;cx.fillStyle='#030912f2';cx.beginPath();cx.roundRect(ex,ey,ew,eh,10);cx.fill();cx.shadowBlur=0;cx.strokeStyle=accent;cx.lineWidth=2;cx.stroke();cx.fillStyle=accent;cx.beginPath();cx.arc(ex+17,ey+eh/2,4,0,Math.PI*2);cx.fill();cx.fillStyle='#fff';cx.font='1000 '+Math.max(11,Math.min(16,W*.034))+'px sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(tv.phase==='set'?'플레이 준비 · 타자석 정비':tv.phase==='windup'?'투수 와인드업…':tv.phase==='pitch'?'투구! 승부의 순간':tv.phase==='flight'?(tv.kind==='walk'?'볼넷 출루 진행 중…':'타구가 날아갑니다…'):tv.phase==='follow'?'수비와 주루 플레이 진행 중…':st.event||'PLAY BALL!',W/2,ey+eh/2,ew-45);cx.restore();
  if(st.done){cx.save();cx.fillStyle='#0009';cx.fillRect(0,0,W,CH);cx.fillStyle='#ffd75e';cx.font='1000 32px Impact,sans-serif';cx.textAlign='center';cx.fillText('FINAL · '+st.teams[st.winner].name+' WIN',W/2,CH*.46);cx.fillStyle='#fff';cx.font='900 21px sans-serif';cx.fillText(st.score[0]+' : '+st.score[1],W/2,CH*.46+35);cx.restore()}
  PT.forEach(function(p){cx.save();cx.globalAlpha=Math.max(0,Math.min(1,p.l/(p.m||1)));cx.fillStyle=p.c||'#fff';cx.beginPath();cx.arc(p.x,p.y,p.s||4,0,Math.PI*2);cx.fill();cx.restore()});
 }
