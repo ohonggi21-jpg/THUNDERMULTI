@@ -4079,7 +4079,7 @@ B.update=function(dt){
  animate(st,dt);
 };
 function drawPlayer(p,x,y,scale,st,isBatter,isRunner,runnerPhase){
- var tv=st.tv||{},a=tv.age||0,team=p.teamCol||st.teams[p.team]?.col||'#ffd75e';
+ var tv=st.tv||{},a=tv.kind?(tv.age||0):0,team=p.teamCol||st.teams[p.team]?.col||'#ffd75e';
  var speed=Math.hypot(p.bbVx||0,p.bbVy||0),moving=!!isRunner||speed>10;
  var runPhase=Number.isFinite(runnerPhase)?runnerPhase:(p.bbRun||tv.time*2);
  var stride=moving?Math.sin(runPhase*1.7):Math.sin((tv.time||0)*1.8)*.08;
