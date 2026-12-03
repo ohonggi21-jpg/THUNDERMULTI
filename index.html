@@ -4015,7 +4015,7 @@ function pathPoint(points,t){
 }
 function runners(st,tv,side,batter,before,after,kind){
  tv.runnerTracks=[];
- function add(p,from,to){if(!p||to<=from)return;var pts=[];for(var i=from;i<=to;i++)pts.push(PATH[Math.min(4,i)]);if(pts.length>1)tv.runnerTracks.push({id:p.id,points:pts,t:0,duration:kind==='hr'?1.05:.78,col:st.teams[side].col})}
+ function add(p,from,to){if(!p||to<=from)return;var pts=[];for(var i=from;i<=to;i++)pts.push(PATH[Math.min(4,i)]);if(pts.length>1)tv.runnerTracks.push({id:p.id,points:pts,t:0,delay:from===0?.08:.10+from*.08,duration:kind==='hr'?1.12:.88,col:st.teams[side].col})}
  (before||[]).forEach(function(p,i){if(!p)return;var j=(after||[]).findIndex(function(x){return x&&x.id===p.id});var end=j<0?4:j+1;add(p,i+1,end)});
  if(batter){var j=(after||[]).findIndex(function(x){return x&&x.id===batter.id});if(j>=0)add(batter,0,j+1);else if(kind==='hr')add(batter,0,4)}
 }
@@ -4026,36 +4026,38 @@ function action(st,tv,entry,side,batter,before,after){
  else if(kind==='hit'){x=clamp(Number(ball.tx)||500,240,760);y=clamp(Number(ball.ty)||220,130,315)}
  else if(kind==='dp'){x=585;y=350}
  else if(kind==='out'){x=clamp(430+(Math.random()-.5)*190,330,670);y=clamp(290+(Math.random()-.5)*90,240,355)}
- var dur=kind==='hr'||kind==='walkoff'?1.28:kind==='hit'?1.02:kind==='out'||kind==='dp'?.88:.7;
- tv.age=0;tv.phase='windup';tv.kind=kind;tv.event=msg;tv.side=side;tv.duration=dur;tv.flight=kind==='hr'||kind==='walkoff'?.82:kind==='hit'?.62:.46;
- tv.batterId=batter&&batter.id;tv.pitcherId=null;tv.from={x:500,y:466};tv.to={x:x,y:y};tv.ball={x:500,y:350,z:0};tv.peak=kind==='hr'||kind==='walkoff'?142:kind==='hit'?62:18;tv.trail=[];tv.runnerTracks=[];
+ var dur=kind==='hr'||kind==='walkoff'?3.45:kind==='hit'?3.0:kind==='out'||kind==='dp'?2.6:2.45;
+ tv.age=0;tv.phase='set';tv.kind=kind;tv.event=msg;tv.side=side;tv.duration=dur;tv.setup=.55;tv.windup=.48;tv.release=.24;tv.contact=tv.setup+tv.windup+tv.release;tv.flight=kind==='hr'||kind==='walkoff'?.98:kind==='hit'?.78:kind==='walk'?.12:.52;
+ tv.batterId=batter&&batter.id;tv.pitcherId=null;tv.from={x:480,y:462};tv.to={x:x,y:y};tv.ball={x:500,y:350,z:0};tv.peak=kind==='hr'||kind==='walkoff'?142:kind==='hit'?62:18;tv.trail=[];tv.runnerTracks=[];st.players.forEach(function(p){p.bbReactDelay=0;p.bbReactClock=0});
  var pitcher=st.players.find(function(p){return p.team===1-side&&p.role==='투수'});if(pitcher)tv.pitcherId=pitcher.id;
  runners(st,tv,side,batter,before,after,kind);
  var fielders=st.players.filter(function(p){return p.team===1-side&&p.role!=='포수'&&p.role!=='투수'});
  if(kind==='hr'||kind==='walkoff'){
-  fielders.filter(function(p){return /외야수|좌익수|중견수|우익수/.test(p.role)}).forEach(function(p,i){p.tx=clamp(x+(i-1)*50,140,860);p.ty=clamp(y+26,65,230)});
+  fielders.filter(function(p){return /외야수|좌익수|중견수|우익수/.test(p.role)}).forEach(function(p,i){p.tx=clamp(x+(i-1)*50,140,860);p.ty=clamp(y+26,65,230);p.bbReactDelay=.14+i*.13;p.bbReactClock=0;p.bbVx=0;p.bbVy=0});
  }else if(kind==='hit'||kind==='out'||kind==='dp'){
-  fielders.sort(function(a,b){return Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y)}).slice(0,kind==='hit'?2:1).forEach(function(p,i){p.tx=x+i*12;p.ty=y+i*10});
+  fielders.sort(function(a,b){return Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y)}).slice(0,kind==='hit'?2:1).forEach(function(p,i){p.tx=x+i*12;p.ty=y+i*10;p.bbReactDelay=.12+i*.16;p.bbReactClock=0;p.bbVx=0;p.bbVy=0});
  }
- st.next=Math.max(st.next||0,dur+.12);
+ st.next=Math.max(st.next||0,dur+.82);
 }
 function animate(st,dt){
  var tv=st.tv;tv.time+=dt;
  if(tv.phase!=='idle'){
-  tv.age+=dt;var a=tv.age;
-  tv.phase=a<.20?'windup':a<.42?'pitch':a<.42+tv.flight?'flight':'follow';
-  if(a<.20)tv.ball={x:500,y:350,z:0};
-  else if(a<.42){var pt=ease01((a-.20)/.22);tv.ball={x:500,y:350+116*pt,z:Math.sin(pt*Math.PI)*13}}
-  else if(tv.kind==='walk')tv.ball={x:500+Math.sin(a*16)*5,y:466,z:0};
-  else{var t=ease01((a-.42)/Math.max(.01,tv.flight));tv.ball={x:tv.from.x+(tv.to.x-tv.from.x)*t,y:tv.from.y+(tv.to.y-tv.from.y)*t-tv.peak*4*t*(1-t),z:tv.peak*4*t*(1-t)}}
-  tv.trail.push({x:tv.ball.x,y:tv.ball.y,z:tv.ball.z});if(tv.trail.length>14)tv.trail.shift();
-  if(a>=tv.duration){tv.phase='idle';tv.kind='';tv.trail=[];tv.runnerTracks=[];st.players.forEach(function(p){p.tx=p.bbHomeX;p.ty=p.bbHomeY})}
+  tv.age+=dt;var a=tv.age,pitchAt=tv.setup+tv.windup,contact=tv.contact;
+  tv.phase=a<tv.setup?'set':a<pitchAt?'windup':a<contact?'pitch':a<contact+tv.flight?'flight':'follow';
+  if(a<tv.setup)tv.ball={x:500,y:350,z:0};
+  else if(a<pitchAt){var hold=ease01((a-tv.setup)/Math.max(.01,tv.windup));tv.ball={x:500,y:350+Math.sin(hold*Math.PI)*2,z:0}}
+  else if(a<contact){var pt=ease01((a-pitchAt)/Math.max(.01,tv.release));tv.ball={x:500,y:350+116*pt,z:Math.sin(pt*Math.PI)*13}}
+  else if(tv.kind==='walk')tv.ball={x:480+Math.sin((a-contact)*5)*2,y:462,z:0};
+  else{var t=ease01((a-contact)/Math.max(.01,tv.flight));tv.ball={x:tv.from.x+(tv.to.x-tv.from.x)*t,y:tv.from.y+(tv.to.y-tv.from.y)*t-tv.peak*4*t*(1-t),z:tv.peak*4*t*(1-t)}}
+  if(a>=pitchAt){tv.trail.push({x:tv.ball.x,y:tv.ball.y,z:tv.ball.z});if(tv.trail.length>20)tv.trail.shift()}else tv.trail=[];
+  if(a>=tv.duration){tv.phase='idle';tv.kind='';tv.batterId=null;tv.pitcherId=null;tv.trail=[];tv.runnerTracks=[];st.players.forEach(function(p){p.tx=p.bbHomeX;p.ty=p.bbHomeY;p.bbReactDelay=0;p.bbReactClock=0})}
  }
  st.players.forEach(function(p){
   var tx=Number.isFinite(p.tx)?p.tx:p.bbHomeX,ty=Number.isFinite(p.ty)?p.ty:p.bbHomeY;
   var ox=p.x,oy=p.y,dx=tx-p.x,dy=ty-p.y,dist=Math.hypot(dx,dy);
   if(!Number.isFinite(p.bbVx))p.bbVx=0;if(!Number.isFinite(p.bbVy))p.bbVy=0;
-  var wanted=dist>2?Math.min(265,dist*3.0):0;
+  var reactionLeft=Math.max(0,(p.bbReactDelay||0)-(p.bbReactClock||0));p.bbReactClock=(p.bbReactClock||0)+dt;
+  var wanted=reactionLeft<=0&&dist>2?Math.min(265,dist*3.0):0;
   var desiredX=dist>2?dx/dist*wanted:0,desiredY=dist>2?dy/dist*wanted:0;
   var accel=Math.min(1,dt*(dist>8?7.5:10));
   p.bbVx+=(desiredX-p.bbVx)*accel;p.bbVy+=(desiredY-p.bbVy)*accel;
@@ -4064,7 +4066,7 @@ function animate(st,dt){
   var speed=Math.hypot(p.bbVx,p.bbVy);
   p.bbRun=(p.bbRun||0)+dt*(speed>8?8+speed*.075:1.8);
  });
- tv.runnerTracks=tv.runnerTracks.filter(function(r){r.t+=dt;return r.t<r.duration});
+ tv.runnerTracks=tv.runnerTracks.filter(function(r){r.t+=dt;return r.t<r.duration+(r.delay||0)});
 }
 B.update=function(dt){
  var st=B.st;if(!st){oldUpdate(dt);return}ensure(st);
@@ -4081,35 +4083,38 @@ B.update=function(dt){
 function drawPlayer(p,x,y,scale,st,isBatter,isRunner,runnerPhase){
  var tv=st.tv||{},a=tv.kind?(tv.age||0):0,team=p.teamCol||st.teams[p.team]?.col||'#ffd75e';
  var speed=Math.hypot(p.bbVx||0,p.bbVy||0),moving=!!isRunner||speed>10;
+ var pitcher=!!(tv.pitcherId&&p.id===tv.pitcherId);
  var runPhase=Number.isFinite(runnerPhase)?runnerPhase:(p.bbRun||tv.time*2);
  var stride=moving?Math.sin(runPhase*1.7):Math.sin((tv.time||0)*1.8)*.08;
  var lift=moving?Math.max(0,Math.cos(runPhase*1.7))*5:0;
- var lean=moving?clamp((p.bbVx||0)/700,-.26,.26):0;
- var load=0,sw=0,follow=0,reset=0,hip=lean,torso=lean*.7,step=0,gripX=8,gripY=-15,batAngle=-.95;
- if(isBatter){
-  load=ease01((a-.08)/.25);
-  sw=ease01((a-.32)/.25);
-  follow=ease01((a-.52)/.27);
-  reset=ease01((a-.90)/.22);
-  hip=lean-.20*load+.57*sw+.16*follow-.1*reset;
-  torso=hip*.72;
-  step=ease01((a-.23)/.22)*(1-ease01((a-.73)/.25));
+ var lean=moving?clamp((p.bbVx||0)/700,-.26,.26):0,stance=Math.sin((tv.time||0)*1.25+p.team*2)*.025;
+ var pWind=ease01((a-.55)/.38)*(1-ease01((a-.94)/.22)),pDrive=ease01((a-.94)/.18),pFinish=ease01((a-1.18)/.25),kneeLift=pitcher?Math.sin(pWind*Math.PI)*12:0;
+ var load=0,sw=0,follow=0,reset=0,hip=lean+stance,torso=lean*.7+stance*.45,step=0,gripX=8,gripY=-15,batAngle=-.95;
+ if(isBatter&&tv.kind!=='walk'){
+  load=ease01((a-.73)/.30);
+  sw=ease01((a-1.19)/.13);
+  follow=ease01((a-1.32)/.24);
+  reset=ease01((a-2.25)/.48);
+  hip=lean+stance-.22*load+.59*sw+.19*follow-.10*reset;
+  torso=hip*.74;
+  step=ease01((a-1.10)/.18)*(1-ease01((a-1.72)/.30));
   gripX=8+load*2+sw*5-follow*2;
   gripY=-15-load*3+sw*2+follow*3;
-  batAngle=-.95+2.55*sw+.72*follow-.95*reset;
- }
- var pitcher=!!(tv.pitcherId&&p.id===tv.pitcherId),pitch=ease01((a-.03)/.36);
+  batAngle=-1.02-.32*load+2.70*sw+.60*follow-1.0*reset;
+ }else if(isBatter){load=.08;hip=stance;torso=stance*.7;batAngle=-.95;}
+ if(pitcher){hip+=-.22*pWind+.34*pDrive-.18*pFinish;torso+=-.17*pWind+.48*pDrive+.12*pFinish}
+ var pitch=pDrive;
  cx.save();cx.translate(x,y);cx.scale(scale||1,scale||1);
  // A soft ground shadow that follows the body rather than a fixed mechanical dot.
  cx.fillStyle='rgba(0,5,12,.34)';cx.beginPath();cx.ellipse(0,20,13+(moving?2:0),4,0,0,Math.PI*2);cx.fill();
  // Back leg and front leg: articulated hips, knees and cleats.
  cx.save();cx.translate(0,-16);
  var backX=-4+stride*3,frontX=4-stride*3;
- var frontStep=isBatter?step*8:0;
+ var frontStep=isBatter?step*8:(pitcher?pDrive*13:0);
  cx.strokeStyle='#e7edf4';cx.lineWidth=5.4;cx.lineCap='round';cx.lineJoin='round';
  cx.beginPath();
- cx.moveTo(-3,0);cx.lineTo(backX-1,8+lift*.25);cx.lineTo(backX-2+stride*2,18+lift);
- cx.moveTo(3,0);cx.lineTo(frontX+frontStep,8+lift*.18);cx.lineTo(frontX+frontStep+stride*2,18+lift);
+ cx.moveTo(-3,0);cx.lineTo(backX-1,8-kneeLift*.42+lift*.25);cx.lineTo(backX-2+stride*2,18-kneeLift+lift);
+ cx.moveTo(3,0);cx.lineTo(frontX+frontStep,8-kneeLift*.12+lift*.18);cx.lineTo(frontX+frontStep+stride*2,18+lift);
  cx.stroke();
  cx.strokeStyle='#172235';cx.lineWidth=4.5;cx.beginPath();
  cx.moveTo(backX-2+stride*2,18+lift);cx.lineTo(backX-8+stride*2,19+lift);
@@ -4131,8 +4136,9 @@ function drawPlayer(p,x,y,scale,st,isBatter,isRunner,runnerPhase){
   leftElbow={x:-11,y:-13-load*1.5+sw*2};leftHand={x:gripX-5,y:gripY+3};
   rightElbow={x:1,y:-17-load*1.2+sw*2};rightHand={x:gripX+2,y:gripY};
  }else if(pitcher){
-  leftElbow={x:-14,y:-8};leftHand={x:-17,y:-1};
-  rightElbow={x:10+pitch*5,y:-12-pitch*7};rightHand={x:15+pitch*8,y:-19-pitch*10};
+  leftElbow={x:-13+4*pWind,y:-10-3*pWind+4*pFinish};leftHand={x:-17+4*pWind,y:-3-6*pWind+3*pFinish};
+  rightElbow={x:10+7*pWind-10*pDrive+3*pFinish,y:-13-9*pWind+8*pDrive+6*pFinish};
+  rightHand={x:15+12*pWind-24*pDrive+7*pFinish,y:-20-12*pWind+18*pDrive+10*pFinish};
  }else{
   leftElbow={x:-12,y:-9+armSwing*.45};leftHand={x:-14+armSwing,y:-2+armSwing*.35};
   rightElbow={x:12,y:-9-armSwing*.45};rightHand={x:14-armSwing,y:-2-armSwing*.35};
@@ -4171,9 +4177,10 @@ function drawField(){
  cx.beginPath();cx.moveTo(64,490);cx.lineTo(138,240);cx.quadraticCurveTo(500,-34,862,240);cx.lineTo(936,490);cx.closePath();
 }
 function render(){
- var st=B.st;if(!st)return;ensure(st);var tv=st.tv,sc=Math.max(.2,Math.min(W/1000,(CH-40)/600));
+ var st=B.st;if(!st)return;ensure(st);var tv=st.tv,sc=Math.max(.2,Math.min(W/1000,(CH-40)/600)),cam=1;
+ if((tv.kind==='hr'||tv.kind==='walkoff')&&tv.phase==='flight')cam=1+ease01((tv.age-tv.contact)/Math.max(.01,tv.flight))*.055;
  cx.save();if(shk>0)cx.translate((Math.random()-.5)*shk,(Math.random()-.5)*shk);cx.fillStyle='#050a16';cx.fillRect(0,0,W,CH);
- cx.translate(W/2,CH/2);cx.scale(sc,sc);cx.translate(-500,-300);
+ cx.translate(W/2,CH/2);cx.scale(sc*cam,sc*cam);cx.translate(-500,-300);
  var bg=cx.createLinearGradient(0,0,0,600);bg.addColorStop(0,'#091426');bg.addColorStop(.55,'#102c3c');bg.addColorStop(1,'#061a20');cx.fillStyle=bg;cx.fillRect(0,0,1000,600);
  // Stadium bowl, light towers, crowd and stadium lighting.
  cx.fillStyle='#17243a';cx.beginPath();cx.ellipse(500,180,480,190,0,Math.PI,Math.PI*2);cx.fill();
@@ -4195,11 +4202,12 @@ function render(){
  var bats=st.players.filter(function(p){return p.team===st.half}),batter=st.players.find(function(p){return p.id===tv.batterId})||bats[(st.batter[st.half]||0)%Math.max(1,bats.length)];
  var batterRunning=!!(batter&&tv.runnerTracks.some(function(t){return t.id===batter.id}));
  if(batter&&!batterRunning)drawPlayer(batter,480,468,1.18,st,true,false);
- tv.runnerTracks.forEach(function(t){var q=pathPoint(t.points,clamp(t.t/t.duration,0,1)),runner=st.players.find(function(p){return p.id===t.id});if(!runner)return;cx.save();cx.shadowColor=t.col;cx.shadowBlur=11;cx.fillStyle=t.col;cx.globalAlpha=.22;cx.beginPath();cx.ellipse(q.x,q.y+1,15,5,0,0,Math.PI*2);cx.fill();cx.restore();drawPlayer(runner,q.x,q.y,1.02,st,false,true,t.t*18+tv.time*5)});
+ tv.runnerTracks.forEach(function(t){var q=pathPoint(t.points,clamp((t.t-(t.delay||0))/Math.max(.1,t.duration),0,1)),runner=st.players.find(function(p){return p.id===t.id});if(!runner)return;cx.save();cx.shadowColor=t.col;cx.shadowBlur=11;cx.fillStyle=t.col;cx.globalAlpha=.22;cx.beginPath();cx.ellipse(q.x,q.y+1,15,5,0,0,Math.PI*2);cx.fill();cx.restore();drawPlayer(runner,q.x,q.y,1.02,st,false,true,t.t*18+tv.time*5)});
  st.bases.forEach(function(p,i){if(!p||tv.runnerTracks.some(function(t){return t.id===p.id}))return;var q=PATH[i+1];cx.fillStyle=p.teamCol||'#ffd75e';cx.shadowColor=p.teamCol||'#ffd75e';cx.shadowBlur=12;cx.beginPath();cx.arc(q.x,q.y-13,9,0,Math.PI*2);cx.fill();cx.shadowBlur=0;cx.strokeStyle='#fff';cx.stroke()});
  if(tv.phase!=='idle'){
   tv.trail.forEach(function(p,i){cx.globalAlpha=(i+1)/tv.trail.length*.32;cx.fillStyle='#fff';cx.beginPath();cx.arc(p.x,p.y,2+i*.2,0,Math.PI*2);cx.fill()});cx.globalAlpha=1;
   cx.save();cx.translate(tv.ball.x,tv.ball.y-tv.ball.z*.18);cx.rotate(tv.age*17);cx.shadowColor='#fff';cx.shadowBlur=16;cx.fillStyle='#fff';cx.beginPath();cx.arc(0,0,7,0,Math.PI*2);cx.fill();cx.shadowBlur=0;cx.strokeStyle='#d93642';cx.lineWidth=1.5;cx.beginPath();cx.arc(-2,0,4,-1.25,1.25);cx.arc(2,0,4,1.9,4.5);cx.stroke();cx.restore();
+  if(tv.kind!=='walk'&&tv.phase==='flight'&&tv.age<tv.contact+.24){var impact=1-ease01((tv.age-tv.contact)/.24);cx.save();cx.translate(480,462);cx.globalAlpha=impact;cx.strokeStyle=tv.kind==='hr'||tv.kind==='walkoff'?'#ffd75e':'#ffffff';cx.lineWidth=3;cx.shadowColor=cx.strokeStyle;cx.shadowBlur=18;cx.beginPath();cx.arc(0,0,8+24*(1-impact),0,Math.PI*2);cx.stroke();for(var sp=0;sp<8;sp++){var ang=sp*Math.PI/4;cx.beginPath();cx.moveTo(Math.cos(ang)*10,Math.sin(ang)*10);cx.lineTo(Math.cos(ang)*21,Math.sin(ang)*21);cx.stroke()}cx.restore()}
  }
  if(tv.kind==='hr'||tv.kind==='walkoff'){if(tv.age<1.15){cx.save();cx.globalAlpha=Math.max(0,1-tv.age/1.15);cx.translate(500,145);cx.scale(1+tv.age*.12,1+tv.age*.12);cx.fillStyle='#080b16dd';cx.beginPath();cx.roundRect(-150,-28,300,56,14);cx.fill();cx.strokeStyle='#ffd75e';cx.lineWidth=3;cx.stroke();cx.fillStyle='#ffd75e';cx.textAlign='center';cx.textBaseline='middle';cx.font='1000 30px sans-serif';cx.fillText(tv.kind==='walkoff'?'WALK-OFF!':'HOME RUN!',0,1);cx.restore()}}
  cx.restore();
