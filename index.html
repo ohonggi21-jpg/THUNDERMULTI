@@ -4085,7 +4085,7 @@ function drawPlayer(p,x,y,scale,st,isBatter,isRunner,runnerPhase){
  var stride=moving?Math.sin(runPhase*1.7):Math.sin((tv.time||0)*1.8)*.08;
  var lift=moving?Math.max(0,Math.cos(runPhase*1.7))*5:0;
  var lean=moving?clamp((p.bbVx||0)/700,-.26,.26):0;
- var load=0,sw=0,follow=0,reset=0,hip=lean,torso=lean*.7,step=0,gripX=8,gripY=-15,batAngle=-2.12;
+ var load=0,sw=0,follow=0,reset=0,hip=lean,torso=lean*.7,step=0,gripX=8,gripY=-15,batAngle=-.95;
  if(isBatter){
   load=ease01((a-.08)/.25);
   sw=ease01((a-.32)/.25);
@@ -4096,12 +4096,12 @@ function drawPlayer(p,x,y,scale,st,isBatter,isRunner,runnerPhase){
   step=ease01((a-.23)/.22)*(1-ease01((a-.73)/.25));
   gripX=8+load*2+sw*5-follow*2;
   gripY=-15-load*3+sw*2+follow*3;
-  batAngle=-2.12+2.55*sw+.72*follow-.95*reset;
+  batAngle=-.95+2.55*sw+.72*follow-.95*reset;
  }
  var pitcher=!!(tv.pitcherId&&p.id===tv.pitcherId),pitch=ease01((a-.03)/.36);
  cx.save();cx.translate(x,y);cx.scale(scale||1,scale||1);
  // A soft ground shadow that follows the body rather than a fixed mechanical dot.
- cx.fillStyle='rgba(0,5,12,.34)';cx.beginPath();cx.ellipse(0,3,13+(moving?2:0),4,0,0,Math.PI*2);cx.fill();
+ cx.fillStyle='rgba(0,5,12,.34)';cx.beginPath();cx.ellipse(0,20,13+(moving?2:0),4,0,0,Math.PI*2);cx.fill();
  // Back leg and front leg: articulated hips, knees and cleats.
  cx.save();cx.translate(0,-16);
  var backX=-4+stride*3,frontX=4-stride*3;
@@ -4159,12 +4159,6 @@ function drawPlayer(p,x,y,scale,st,isBatter,isRunner,runnerPhase){
  cx.fillStyle='#f2c8a7';cx.beginPath();cx.arc(0,-48,7.2,0,Math.PI*2);cx.fill();
  cx.fillStyle=p.teamCol||'#172235';cx.beginPath();cx.arc(0,-51,7.5,Math.PI,Math.PI*2);cx.fill();cx.fillRect(-7.5,-51,15,2.4);
  cx.fillStyle='#101b29';cx.beginPath();cx.ellipse(2.8,-47.2,1.1,1.5,0,0,Math.PI*2);cx.fill();
- // Pitcher's delivery: shoulder, elbow and wrist move rather than a static straight arm.
- if(pitcher&&tv.phase!=='idle'){
-  cx.save();cx.translate(8,-31);cx.rotate(-.35-pitch*.95);
-  cx.strokeStyle=team;cx.lineWidth=4.8;cx.lineCap='round';cx.beginPath();cx.moveTo(0,0);cx.lineTo(7,-12);cx.lineTo(13,-23);cx.stroke();
-  cx.fillStyle='#fff';cx.beginPath();cx.arc(13,-23,2.2,0,Math.PI*2);cx.fill();cx.restore();
- }
  // Nameplate follows the head and remains legible in the split-screen view.
  cx.fillStyle='rgba(3,10,20,.86)';cx.beginPath();cx.roundRect(-24,-66,48,11,4);cx.fill();
  cx.fillStyle='#fff';cx.font='800 7.5px sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(p.name||'',0,-60,45);
