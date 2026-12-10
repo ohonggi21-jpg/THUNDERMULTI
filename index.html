@@ -2601,7 +2601,7 @@ $('pT').onclick=()=>ask('타이틀로 돌아갈까요? 진행 중인 경기'+(TN
 @keyframes matchGoPop{0%{transform:scale(.45);opacity:0}70%{transform:scale(1.08);opacity:1}100%{transform:scale(1);opacity:1}}
 </style>
 <div id="tmBoot"><div class="tmSpin"></div><h2>📱 예측 방 불러오는 중…</h2><p>잠시만 기다려 줘! 곧 승부 예측이 시작돼요.</p></div>
-<div id="bld">build v1102a</div>
+<div id="bld">build v1130j</div>
 <div id="tmShare"><div class="tmBox" id="tmShareContent"></div></div>
 <script>
 (function(){
@@ -2609,7 +2609,7 @@ $('pT').onclick=()=>ask('타이틀로 돌아갈까요? 진행 중인 경기'+(TN
  let db=null,uid=null,roomRef=null,PARTS={},panel=null,doneShown=false,lastSync='',authPromise=null;const BUILD='v1130j';const box=()=>document.getElementById('tmShare'),content=()=>document.getElementById('tmShareContent');
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const arr=x=>Array.isArray(x)?x:Object.values(x||{});
- const fbErr=e=>{const c=(e&&e.code)||'',m=(e&&e.message)||String(e);if(c==='auth/operation-not-allowed')return'Firebase 콘솔 > Authentication > 로그인 방법에서 "익명"을 사용 설정해 주세요.';if(c==='auth/unauthorized-domain')return'Firebase 콘솔 > Authentication > 설정 > 승인된 도메인에 이 사이트 주소(예: 아이디.github.io)를 추가해 주세요.';if(c==='PERMISSION_DENIED'||/PERMISSION_DENIED|permission_denied/.test(m))return'Realtime Database 규칙이 읽기/쓰기를 막고 있어요. database.rules.json 내용을 적용해 주세요.';if(c==='auth/network-request-failed')return'네트워크 연결을 확인해 주세요.';return c?'Firebase 오류: '+c+' · '+m:m};
+ const fbErr=e=>{const c=(e&&e.code)||'',m=(e&&e.message)||String(e);if(c==='auth/operation-not-allowed'||c==='auth/admin-restricted-operation')return'Firebase 콘솔 > Authentication > 로그인 방법에서 익명 로그인을 사용 설정해 주세요.';if(c==='auth/unauthorized-domain')return'Firebase 콘솔 > Authentication > 설정 > 승인된 도메인에 https://ohonggi21-jpg.github.io 를 추가해 주세요.';if(c==='PERMISSION_DENIED'||/PERMISSION_DENIED|permission_denied/.test(m))return'Firebase Realtime Database > Rules에서 인증된 사용자(auth != null)의 tmRooms 읽기·쓰기 권한을 확인해 주세요. 데이터베이스 전체 공개 규칙은 사용하지 마세요.';if(c==='auth/network-request-failed'||c==='database/network-error')return'네트워크가 불안정하거나 Firebase 연결이 차단됐어요. 인터넷 연결과 Firebase 상태를 확인해 주세요.';if(c==='auth/too-many-requests')return'로그인 요청이 잠시 제한됐어요. 잠시 후 다시 시도해 주세요.';return c?'Firebase 오류: '+c+' · '+m:m};
  function init(){if(db&&uid)return Promise.resolve(uid);if(authPromise)return authPromise;if(!window.firebase)return Promise.reject(Error('Firebase SDK를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.'));try{if(!firebase.apps.length)firebase.initializeApp(cfg);db=firebase.database()}catch(e){return Promise.reject(e)}const auth=firebase.auth();authPromise=new Promise((resolve,reject)=>{let off=null,settled=false;const stop=()=>{try{if(off)off()}catch(e){}off=null};const fail=e=>{if(settled)return;settled=true;stop();reject(e)};off=auth.onAuthStateChanged(user=>{if(settled)return;if(user){settled=true;stop();uid=user.uid;resolve(uid);return}settled=true;stop();auth.signInAnonymously().then(cred=>{if(!cred||!cred.user)throw Error('익명 로그인 사용자를 확인할 수 없습니다.');uid=cred.user.uid;resolve(uid)}).catch(reject)},fail)}).catch(e=>{authPromise=null;throw e});return authPromise}
  function hideBoot(){document.documentElement.classList.remove('tmj');const b=document.getElementById('tmBoot');if(b)b.style.display='none'}function show(html){hideBoot();content().innerHTML=html+'<p class="tmMuted" style="font-size:10px">build '+BUILD+'</p>';box().style.display='block'}function close(){hideBoot();try{liveOff()}catch(e){}liveOff=()=>{};try{predLockOff()}catch(e){}predLockOff=()=>{};box().style.display='none';panel=null}
  function getProfile(){try{const v=JSON.parse(localStorage.getItem('tmProfile')||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch(e){return{}}}
@@ -2719,6 +2719,7 @@ $('pT').onclick=()=>ask('타이틀로 돌아갈까요? 진행 중인 경기'+(TN
    profileForm('THUNDER MULTI 예측 참가',p=>(room.type==='single'||(!room.groups&&room.list))?renderSingle(id,room,p):renderPred(id,room,p));
   }).catch(e=>{hideBoot();show('<h2>접속할 수 없어</h2><p>'+esc(fbErr(e))+'</p><button onclick="TM_close()">닫기</button>')})
  }
+ function assertRoomOpenForPrediction(id,room){return db.ref('tmRooms/'+id).once('value').then(snap=>{if(!snap.exists())throw Error('예측방을 찾을 수 없어요. 방장에게 새 QR을 요청해 주세요.');const current=snap.val()||{},expected=Number(room&&room.roundNo)||1,actual=Number(current.roundNo)||1;if(current.closed)throw Error('방장이 예측방을 종료했어요. 새 QR을 요청해 주세요.');if(actual!==expected)throw Error('방장이 다음 경기로 방을 전환했어요. 새 QR을 다시 스캔해 주세요.');if(current.done)throw Error('이번 경기는 이미 종료됐어요. 방장이 다음 경기로 전환한 뒤 다시 참가해 주세요.');if(current.predictionLocked&&current.predictionLocked.locked)throw Error('방장이 경기를 시작해 예측 제출이 마감됐어요.');return current})}
  const card=(x,sel,a)=>`<button type="button" class="tmOpt${sel?' sel':''}" ${a} style="border-left:8px solid ${esc(x.col)}"><b>${esc(x.name)}</b><small>${esc(x.desc||'')}</small></button>`;
  const keep=f=>{const y=box().scrollTop;f();box().scrollTop=y};
  let ended=false,liveOff=()=>{},predLockOff=()=>{};
@@ -2751,10 +2752,7 @@ function watchPredictionResult(id,room,pred,p,onEdit){
   if(cancel)cancel.onclick=()=>{
    if(!canEdit)return;
    if(!window.confirm('현재 제출한 예측을 취소할까요? 경기 시작 전이면 다시 작성할 수 있어요.'))return;
-   lockRef.once('value').then(snap=>{
-    const v=snap.val();if(v&&v.locked)throw Error('방장이 경기를 시작해 취소할 수 없어요.');
-    return ref.child('participants/'+uid).update({submitted:false,pick:null,score:null,time:null,prediction:null,submittedAt:null,cancelledAt:Date.now()});
-   }).then(()=>{cleanup();if(onEdit)onEdit(null)}).catch(e=>alert(fbErr(e)));
+   assertRoomOpenForPrediction(id,room).then(()=>ref.child('participants/'+uid).update({submitted:false,pick:null,score:null,time:null,prediction:null,submittedAt:null,cancelledAt:Date.now()})).then(()=>{cleanup();if(onEdit)onEdit(null)}).catch(e=>alert(fbErr(e)));
   };
   const closeBtn=document.getElementById('tmPredClose');if(closeBtn)closeBtn.onclick=()=>{cleanup();close()};
  };
@@ -2868,10 +2866,7 @@ function renderFootballTournamentPred(id,room,p,initial){
    if(!withScores)details.push('스코어 예측 건너뜀');
    confirmPredictionDraft(room.sportName+' 월드 챔피언십 예측',details,()=>{
     if(predictionLocked||submitting)return;submitting=true;
-    lockRef.once('value').then(snap=>{
-     const v=snap.val();if(v&&v.locked)throw Error('방장이 이미 경기를 시작해 예측 제출이 마감됐어요.');
-     return db.ref('tmRooms/'+id+'/participants/'+uid).update({uid,nick:p.nick,icon:p.icon,prediction:prediction,submitted:true,submittedAt:Date.now()});
-    }).then(()=>{submitting=false;predLockOff();watchPredictionResult(id,room,prediction,p,next=>renderFootballTournamentPred(id,room,p,next))})
+    assertRoomOpenForPrediction(id,room).then(()=>db.ref('tmRooms/'+id+'/participants/'+uid).update({uid,nick:p.nick,icon:p.icon,prediction:prediction,submitted:true,submittedAt:Date.now()})).then(()=>{submitting=false;predLockOff();watchPredictionResult(id,room,prediction,p,next=>renderFootballTournamentPred(id,room,p,next))})
      .catch(e=>{submitting=false;showError('제출 실패: '+fbErr(e));draw()});
    },draw);
   };
@@ -2882,10 +2877,7 @@ function renderFootballTournamentPred(id,room,p,initial){
    const prediction={q:[null,null,null,null],s:[null,null],f:null,scores:{},mvp:{}};
    confirmPredictionDraft(room.sportName+' 월드 챔피언십',['승자·스코어·MVP 예측 없이 참가합니다.'],()=>{
     if(predictionLocked||submitting)return;submitting=true;
-    lockRef.once('value').then(snap=>{
-     const v=snap.val();if(v&&v.locked)throw Error('방장이 이미 경기를 시작해 예측 제출이 마감됐어요.');
-     return db.ref('tmRooms/'+id+'/participants/'+uid).update({uid,nick:p.nick,icon:p.icon,prediction:prediction,submitted:true,submittedAt:Date.now()});
-    }).then(()=>{submitting=false;predLockOff();watchPredictionResult(id,room,prediction,p,next=>renderFootballTournamentPred(id,room,p,next))})
+    assertRoomOpenForPrediction(id,room).then(()=>db.ref('tmRooms/'+id+'/participants/'+uid).update({uid,nick:p.nick,icon:p.icon,prediction:prediction,submitted:true,submittedAt:Date.now()})).then(()=>{submitting=false;predLockOff();watchPredictionResult(id,room,prediction,p,next=>renderFootballTournamentPred(id,room,p,next))})
      .catch(e=>{submitting=false;showError('제출 실패: '+fbErr(e));draw()});
    },draw);
   };
@@ -2941,10 +2933,7 @@ function renderPred(id,room,p,initial){
    if(!details.length)details.push('승자·시간 예측 없이 참가');
    confirmPredictionDraft(room.sportName+' 월드 챔피언십 예측',details,()=>{
     if(predictionLocked||submitting)return;submitting=true;
-    lockRef.once('value').then(snap=>{
-     const state=snap.val();if(state&&state.locked)throw Error('방장이 이미 경기를 시작해 예측 제출이 마감됐어요.');
-     return db.ref('tmRooms/'+id+'/participants/'+uid).update({uid,nick:p.nick,icon:p.icon,prediction:prediction,submitted:true,submittedAt:Date.now()});
-    }).then(()=>{submitting=false;predLockOff();watchPredictionResult(id,room,prediction,p,next=>renderPred(id,room,p,next))})
+    assertRoomOpenForPrediction(id,room).then(()=>db.ref('tmRooms/'+id+'/participants/'+uid).update({uid,nick:p.nick,icon:p.icon,prediction:prediction,submitted:true,submittedAt:Date.now()})).then(()=>{submitting=false;predLockOff();watchPredictionResult(id,room,prediction,p,next=>renderPred(id,room,p,next))})
      .catch(e=>{submitting=false;showError('제출 실패: '+fbErr(e));draw()});
    },draw);
   };
@@ -3010,10 +2999,7 @@ function renderSingle(id,room,p,initial){
    else{const raw=Number(timeRaw);if(!String(timeRaw).trim()||!Number.isFinite(raw)||raw<5||raw>300){errorText='경기 종료 시간은 5~300초 사이로 입력해 주세요.';draw();return}pred={pick:pick,time:Number(raw.toFixed(1))}}
    confirmPredictionDraft(room.sportName+' 예측 내용',['승리 예측: '+pred.pick,isFootball?'예상 스코어: '+pred.score:'예상 종료 시간: '+pred.time.toFixed(1)+'초'],()=>{
     if(submitting||predictionLocked)return;submitting=true;
-    lockRef.once('value').then(snap=>{
-     const v=snap.val();if(v&&v.locked)throw Error('방장이 이미 경기를 시작해 예측 제출이 마감됐어요.');
-     return db.ref('tmRooms/'+id+'/participants/'+uid).update({uid:uid,nick:p.nick,icon:p.icon,pick:pred.pick,score:pred.score||null,time:pred.time==null?null:pred.time,submitted:true,submittedAt:Date.now()});
-    }).then(()=>{submitting=false;predLockOff();watchPredictionResult(id,room,pred,p,next=>renderSingle(id,room,p,next))})
+    assertRoomOpenForPrediction(id,room).then(()=>db.ref('tmRooms/'+id+'/participants/'+uid).update({uid:uid,nick:p.nick,icon:p.icon,pick:pred.pick,score:pred.score||null,time:pred.time==null?null:pred.time,submitted:true,submittedAt:Date.now()})).then(()=>{submitting=false;predLockOff();watchPredictionResult(id,room,pred,p,next=>renderSingle(id,room,p,next))})
      .catch(e=>{submitting=false;errorText=fbErr(e);draw()});
    },draw);
   };
