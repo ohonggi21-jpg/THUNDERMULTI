@@ -2234,7 +2234,7 @@ A.pred=keep=>{
   h+='<div class="gc wide"><h4>⏱️ 대진표 7경기 시간 예측</h4><p class="sm">예선 4경기·4강 2경기·결승까지 한 번에 입력하세요. 첫 경기가 시작되는 순간 7개 입력란이 모두 잠깁니다. 각 경기 최대 +50점.</p>'+
    [['Q0','예선 A조'],['Q1','예선 B조'],['Q2','예선 C조'],['Q3','예선 D조'],['S0','4강 1경기'],['S1','4강 2경기'],['F0','결승']].map(([key,label])=>wcTimeField(key,label)).join('')+'</div>';
  }
- h+='</div><button class="btn s" type="button" onclick="TM_openHost()">📱 친구들과 예측 공유 · QR 만들기</button><button class="btn s" type="button" onclick="TM_openHost(\'live\')">📺  QR</button><button class="btn s" type="button" onclick="TM_openHost(\'both\')">🔗 </button><div class="tmFriends"></div>';
+ h+='</div><button class="btn s" type="button" onclick="TM_openHost()">📱 친구들과 예측 공유 · QR 만들기</button><div class="tmFriends"></div>';
  h+=p.f?'<button class="btn" type="button" data-a="lock">'+(isFootball?'🔒 승자·스코어 예측 확정하고 시작':'🔒 승자·시간 예측 확정하고 시작')+'</button>':'';
  if(!isFootball){h+='<button class="btn s" type="button" data-a="skip">⏭️ 승자 예측 건너뛰고 시간만 예측</button>';if(p.f)h+='<button class="btn s" type="button" data-a="skipTime">⏭️ 시간 예측 건너뛰고 시작</button>'}
  h+='<button class="btn s" type="button" data-a="noPred">⏭️ 예측 안 하고 시작</button><button class="btn s" type="button" data-a="title">타이틀로</button>';
