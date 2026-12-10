@@ -720,7 +720,7 @@ function sim(dt){G.t+=dt;if(S==='RACING'){G.condT-=dt;if(G.condT<=0){G.condT=rr(
 function win(h){G.won=h;if(!(typeof TN!=='undefined'&&TN.on&&TN.sp==='horse'))window.TM_newsPublish?.('horse',h.name,`${h.name}가 ${G.t.toFixed(1)}초의 레이스 끝에 가장 먼저 결승선을 통과했습니다.`,G.log.slice(-4).map(x=>x.tx));window.THUNDER_AI?.pushEvent({type:'finish',text:`${h.name} 결승선 통과! 경마 우승!`,source:'horse-finish',importance:'critical',data:{winner:h.name,time:G.t.toFixed(1)}});go('FINISH');G.ts=.5;G.finT=0;sfx('fin');after(500,()=>sfx('fan'));say(`결승선! ${h.name} 우승!`,3);flash=1;shk=8;for(let i=0;i<110;i++)PT.push({x:rr(0,W),y:rr(-40,ty0),vx:rr(-60,60),vy:rr(20,140),l:3,m:3,c:['#ffd75e','#e63946','#fff','#4f8bff','#3ddc84'][i%5],s:5,g:60});after(1500,()=>G.ts=1)}
 const after=(ms,f)=>{const k=tok;T.push(setTimeout(()=>{if(k==tok)f()},ms))};
 let matchCountdownToken=0;
-function go(s){const modal=document.getElementById('oTX');if(modal){modal.style.removeProperty('display');modal.style.removeProperty('z-index');modal.scrollTop=0;}if(s!=='F_READY'&&s!=='T_READY'){matchCountdownToken++;const mc=$('matchCountdown');if(mc){mc.className='';mc.replaceChildren()}}if(s==='RESULT'&&MODE==='horse'&&!(TN&&TN.on))window.recordHorseHall?.();if(s==='TITLE'&&typeof TX!=='undefined')TX.on=0;if(TN&&TN.on&&TN.cap&&TN.cap(s))return;S=s;if(['RACING','A_BATTLE','N_BATTLE','T_MATCH','F_MATCH'].includes(s))window.TM_lockPredictions?.();tok++;T.forEach(clearTimeout);T=[];document.body.className=s;
+function go(s){const modal=document.getElementById('oTX');if(modal){modal.style.removeProperty('display');modal.style.removeProperty('z-index');modal.scrollTop=0;}if(s!=='F_READY'&&s!=='T_READY'){matchCountdownToken++;const mc=$('matchCountdown');if(mc){mc.className='';mc.replaceChildren()}}if(s==='RESULT'&&MODE==='horse'&&!(TN&&TN.on))window.recordHorseHall?.();if(typeof TX!=='undefined'&&!['T_ROULETTE','T_CONFIRM','T_READY','T_MATCH','T_FINISH','T_RESULT'].includes(s))TX.on=0;if(TN&&TN.on&&TN.cap&&TN.cap(s))return;S=s;if(['RACING','A_BATTLE','N_BATTLE','T_MATCH','F_MATCH'].includes(s))window.TM_lockPredictions?.();tok++;T.forEach(clearTimeout);T=[];document.body.className=s;
 const OVS={oT:['TITLE'],oR:['ROULETTE','HORSE_CONFIRM'],oAR:['A_ROULETTE','A_CONFIRM'],oNR:['N_ROULETTE','N_CONFIRM'],oD:['READY'],oAD:['A_READY'],oND:['N_READY'],oX:['RESULT'],oAX:['A_RESULT'],oNX:['N_RESULT']};
 Object.keys(OVS).forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none'});
 Object.keys(OVS).forEach(id=>{if(OVS[id].includes(s)){const el=document.getElementById(id);if(el)el.style.display='block'}});
@@ -1247,6 +1247,8 @@ const N_s = (() => {
 /* ===== 랜덤 모드 ===== */
 function startRandom(){
   isRandom = true;
+  /* 이전 랜덤 경기가 테니스였더라도 다른 종목의 메인 루프를 가로채지 않게 종료 */
+  if(typeof TX!=='undefined')TX.on=0;
   aud();sfx('click');
   const r=Math.floor(R()*6);
   if(r===0){ startR(); }
@@ -1286,7 +1288,8 @@ const scheduleLoop=()=>{
 };
 function loop(n){if(paused){last=n;return}
   let dt=Math.min(.05,(n-last)/1e3); last=n; dt*=gameSpd; tt+=dt;
-  if(typeof TX!=='undefined'&&TX.on){TX.frame(dt);scheduleLoop();return}
+  if(typeof TX!=='undefined'&&TX.on&&['T_ROULETTE','T_CONFIRM','T_READY','T_MATCH','T_FINISH','T_RESULT'].includes(S)){TX.frame(dt);scheduleLoop();return}
+  if(typeof TX!=='undefined'&&TX.on)TX.on=0;
   if(TN&&TN.multi){TN.mf(dt);scheduleLoop();return}
   if(MODE==='football'){
     if(S==='F_READY'){Football.render();}else if(S==='F_MATCH'||S==='F_FINISH'){Football.update(dt);Football.render();Football.hud();}
@@ -1830,7 +1833,8 @@ function render(){if(!st)return;cx.save();if(shk>0)cx.translate(rr(-shk,shk),rr(
    '<div class="gc wide"><h3>🏅 경기 MVP · '+(best?.name||'미정')+'</h3><p>'+(best?.team||'')+' · '+(best?.role||'')+'</p><p>'+(best?.reason||'MVP 기록 없음')+'</p></div>'+
    '<p>'+lose.name+'도 멋진 경기를 펼쳤습니다.</p>'+
    '<ul class="rl">'+st.log.slice(-12).map(e=>'<li><small>'+e.t.toFixed(1)+'초 · '+e.tx+'</small></li>').join('')+'</ul>'+
-   '<div class="b2"><button class="btn" type="button" onclick="if(isRandom)startRandom();else startFootballSolo()">⚽ 다시 경기하기</button><button class="btn s" type="button" onclick="go(\'TITLE\')">타이틀로</button></div>';
+   '<div class="b2"><button class="btn" id="footballNextGame" type="button">⚽ 다시 경기하기</button><button class="btn s" type="button" onclick="go(\'TITLE\')">타이틀로</button></div>';
+  const nextButton=$('footballNextGame');if(nextButton)nextButton.onclick=()=>{if(S!=='F_RESULT'||nextButton.disabled)return;nextButton.disabled=true;if(isRandom)startRandom();else startFootballSolo()};
   $('oTX').scrollTop=0;
  }
  const api={teams,start,update,render,hud,resultRows,mvp,findPlayer,save:()=>st,load:v=>{if(v&&typeof v==='object')st=v},get st(){return st}};return api;
