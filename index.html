@@ -505,9 +505,9 @@ button,.btn,.mode-btn,.pc,a { -webkit-tap-highlight-color:transparent; }
   <div class="guide-footer"><p>준비됐나요? 가장 마음에 드는 종목을 선택하고 경기를 시작하세요!</p><button class="btn" id="hClose" type="button">⚡ 확인! 게임하러 가기</button></div>
  </div>
 </div>
-<div class="ov" id="oR"><div class="wrap"><div id="rt">출전마 추첨 중...</div><div class="cards" id="cd"></div><button class="btn" id="bC" type="button">확인하고 경주 준비!</button><button class="btn s QRB" type="button" onclick="TM_openHost('single')">📱 친구 예측 QR</button><button class="btn s QRB" type="button" onclick="TM_openHost('live')">📺 실시간 관전·응원 QR</button><button class="btn s QRB" type="button" onclick="TM_openHost('both')">🔗 통합 QR (예측+관전+응원)</button><div class="tmFriends"></div></div></div>
-<div class="ov" id="oAR"><div class="wrap"><div id="art">전투원 추첨 중...</div><div class="cards" id="acd"></div><button class="btn" id="bAC" type="button">전투원 확인!</button><button class="btn s QRB" type="button" onclick="TM_openHost('single')">📱 친구 예측 QR</button><button class="btn s QRB" type="button" onclick="TM_openHost('live')">📺 실시간 관전·응원 QR</button><button class="btn s QRB" type="button" onclick="TM_openHost('both')">🔗 통합 QR (예측+관전+응원)</button><div class="tmFriends"></div></div></div>
-<div class="ov" id="oNR"><div class="wrap"><div id="nrt">팽이 추첨 중...</div><div class="cards" id="ncd"></div><button class="btn" id="bNC" type="button">팽이 확인!</button><button class="btn s QRB" type="button" onclick="TM_openHost('single')">📱 친구 예측 QR</button><button class="btn s QRB" type="button" onclick="TM_openHost('live')">📺 실시간 관전·응원 QR</button><button class="btn s QRB" type="button" onclick="TM_openHost('both')">🔗 통합 QR (예측+관전+응원)</button><div class="tmFriends"></div></div></div>
+<div class="ov" id="oR"><div class="wrap"><div id="rt">출전마 추첨 중...</div><div class="cards" id="cd"></div><button class="btn" id="bC" type="button">확인하고 경주 준비!</button><button class="btn s QRB" type="button" onclick="TM_openHost('single')">📱 친구 예측 QR</button><div class="tmFriends"></div></div></div>
+<div class="ov" id="oAR"><div class="wrap"><div id="art">전투원 추첨 중...</div><div class="cards" id="acd"></div><button class="btn" id="bAC" type="button">전투원 확인!</button><button class="btn s QRB" type="button" onclick="TM_openHost('single')">📱 친구 예측 QR</button><div class="tmFriends"></div></div></div>
+<div class="ov" id="oNR"><div class="wrap"><div id="nrt">팽이 추첨 중...</div><div class="cards" id="ncd"></div><button class="btn" id="bNC" type="button">팽이 확인!</button><button class="btn s QRB" type="button" onclick="TM_openHost('single')">📱 친구 예측 QR</button><div class="tmFriends"></div></div></div>
 <div class="ov" id="oD"><div class="wrap"><div id="cnt"></div></div></div>
 <div class="ov" id="oAD"><div class="wrap"><div id="acnt"></div></div></div>
 <div class="ov" id="oND"><div class="wrap"><div id="ncnt"></div></div></div>
@@ -720,7 +720,7 @@ function sim(dt){G.t+=dt;if(S==='RACING'){G.condT-=dt;if(G.condT<=0){G.condT=rr(
 function win(h){G.won=h;if(!(typeof TN!=='undefined'&&TN.on&&TN.sp==='horse'))window.TM_newsPublish?.('horse',h.name,`${h.name}가 ${G.t.toFixed(1)}초의 레이스 끝에 가장 먼저 결승선을 통과했습니다.`,G.log.slice(-4).map(x=>x.tx));window.THUNDER_AI?.pushEvent({type:'finish',text:`${h.name} 결승선 통과! 경마 우승!`,source:'horse-finish',importance:'critical',data:{winner:h.name,time:G.t.toFixed(1)}});go('FINISH');G.ts=.5;G.finT=0;sfx('fin');after(500,()=>sfx('fan'));say(`결승선! ${h.name} 우승!`,3);flash=1;shk=8;for(let i=0;i<110;i++)PT.push({x:rr(0,W),y:rr(-40,ty0),vx:rr(-60,60),vy:rr(20,140),l:3,m:3,c:['#ffd75e','#e63946','#fff','#4f8bff','#3ddc84'][i%5],s:5,g:60});after(1500,()=>G.ts=1)}
 const after=(ms,f)=>{const k=tok;T.push(setTimeout(()=>{if(k==tok)f()},ms))};
 let matchCountdownToken=0;
-function go(s){const modal=document.getElementById('oTX');if(modal){modal.style.removeProperty('display');modal.style.removeProperty('z-index');modal.scrollTop=0;}if(s!=='F_READY'&&s!=='T_READY'){matchCountdownToken++;const mc=$('matchCountdown');if(mc){mc.className='';mc.replaceChildren()}}if(s==='RESULT'&&MODE==='horse'&&!(TN&&TN.on))window.recordHorseHall?.();if(s==='TITLE'&&typeof TX!=='undefined')TX.on=0;if(TN&&TN.on&&TN.cap&&TN.cap(s))return;S=s;tok++;T.forEach(clearTimeout);T=[];document.body.className=s;
+function go(s){const modal=document.getElementById('oTX');if(modal){modal.style.removeProperty('display');modal.style.removeProperty('z-index');modal.scrollTop=0;}if(s!=='F_READY'&&s!=='T_READY'){matchCountdownToken++;const mc=$('matchCountdown');if(mc){mc.className='';mc.replaceChildren()}}if(s==='RESULT'&&MODE==='horse'&&!(TN&&TN.on))window.recordHorseHall?.();if(s==='TITLE'&&typeof TX!=='undefined')TX.on=0;if(TN&&TN.on&&TN.cap&&TN.cap(s))return;S=s;if(['RACING','A_BATTLE','N_BATTLE','T_MATCH','F_MATCH'].includes(s))window.TM_lockPredictions?.();tok++;T.forEach(clearTimeout);T=[];document.body.className=s;
 const OVS={oT:['TITLE'],oR:['ROULETTE','HORSE_CONFIRM'],oAR:['A_ROULETTE','A_CONFIRM'],oNR:['N_ROULETTE','N_CONFIRM'],oD:['READY'],oAD:['A_READY'],oND:['N_READY'],oX:['RESULT'],oAX:['A_RESULT'],oNX:['N_RESULT']};
 Object.keys(OVS).forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none'});
 Object.keys(OVS).forEach(id=>{if(OVS[id].includes(s)){const el=document.getElementById(id);if(el)el.style.display='block'}});
@@ -1952,7 +1952,7 @@ function startFootballCountdown(list,solo){
  runMatchCountdown('KICK OFF!',()=>{if(S!=='F_READY'||!Football.st)return;go('F_MATCH');setM('g',140,.35);sfx('gun');shk=10;say('⚽ 킥오프! 40초 풀타임 경기가 시작됩니다!',2);last=performance.now();scheduleLoop()},'football');
 }
 function startFootballMatch(list){startFootballCountdown(list,false)}
-function footballConfirm(reset=false){if(reset){soloTimeDrafts.football=null;soloTimeGuess=null;soloStartLock=false}if(!FB_pair)FB_pair=shuffle(Football.teams()).slice(0,2).map(e=>({name:e.name,col:e.col,e,sp:'football'}));if(reset)FB_prediction={winner:null,score:null,locked:false};const scoreSide=FB_prediction.winner==null?0:FB_prediction.winner,scoreLeft=FB_pair[scoreSide].name,scoreRight=FB_pair[1-scoreSide].name;MODE='football';go('F_CONFIRM');$('oTX').innerHTML=`<div class="tnh">⚽ FOOTBALL MATCH</div><div class="tag">40초 풀타임 · 승부예측은 선택 사항이에요. 예측하지 않아도 바로 시작할 수 있어요!</div><div class="tcs"><div class="tpc" style="--c:${FB_pair[0].col}"><div class="fl">🛡️</div><h3>${FB_pair[0].name}</h3><p class="sm">${FB_pair[0].e.players.map(p=>p.name).join(' · ')}</p></div><div class="vsx">VS</div><div class="tpc" style="--c:${FB_pair[1].col}"><div class="fl">⚡</div><h3>${FB_pair[1].name}</h3><p class="sm">${FB_pair[1].e.players.map(p=>p.name).join(' · ')}</p></div></div><div class="gc wide"><h4>🎯 승리 팀 예측</h4><div class="vs">${FB_pair.map((t,i)=>`<button class="pc ${FB_prediction.winner===i?'sel':''}" type="button" data-fb="winner" data-v="${i}" style="--c:${t.col}"><i></i><b>${t.name} 승리</b></button>`).join('<em>OR</em>')}</div><h4 style="margin-top:10px">⚽ 예상 스코어 (선택한 승리 팀 기준)</h4><div class="vs" style="flex-wrap:wrap">${['1-0','2-0','2-1','3-0','3-1','3-2','승부차기 승'].map(sc=>`<button class="pc ${FB_prediction.score===sc?'sel':''}" type="button" data-fb="score" data-v="${sc}">${sc==='승부차기 승'?'🥅 '+scoreLeft+' 승부차기 승':scoreLeft+' '+sc.replace('-', ' : ')+' '+scoreRight}</button>`).join('')}</div><p id="fbPredMsg" class="sm" role="status" aria-live="polite">승부예측을 하고 싶다면 승리 팀과 예상 스코어를 선택하세요. 선택하지 않고 바로 시작해도 됩니다.</p></div><div class="gc wide"><p class="sm">⚽ 예측 점수: 승리 팀 적중 +100점 · 예상 스코어 보너스 최대 +50점. 40초 정규 시간 종료 시점의 스코어로 판정하며, 승부차기는 별도로 처리합니다.</p></div><div class="b2"><button class="btn" type="button" data-fb="start">⚽ 경기 시작!</button><button class="btn s" type="button" data-fb="reroll">🔄 다른 두 팀 뽑기</button><button class="btn s" type="button" onclick="TM_openHost('single')">📱 친구 예측 QR</button><button class="btn s" type="button" onclick="TM_openHost('live')">📺 실시간 관전·응원 QR</button><button class="btn s" type="button" onclick="TM_openHost('both')">🔗 통합 QR</button><div class="tmFriends"></div><button class="btn s tmScoreShortcut" type="button" onclick="window.TM_showBoard?window.TM_showBoard():alert('친구 점수판을 불러오는 중이에요.')">📊 친구 점수 보기</button><button class="btn s" type="button" data-fb="home">타이틀로</button></div>`;$('oTX').scrollTop=0;if(window.TM_paint)window.TM_paint();}
+function footballConfirm(reset=false){if(reset){soloTimeDrafts.football=null;soloTimeGuess=null;soloStartLock=false}if(!FB_pair)FB_pair=shuffle(Football.teams()).slice(0,2).map(e=>({name:e.name,col:e.col,e,sp:'football'}));if(reset)FB_prediction={winner:null,score:null,locked:false};const scoreSide=FB_prediction.winner==null?0:FB_prediction.winner,scoreLeft=FB_pair[scoreSide].name,scoreRight=FB_pair[1-scoreSide].name;MODE='football';go('F_CONFIRM');$('oTX').innerHTML=`<div class="tnh">⚽ FOOTBALL MATCH</div><div class="tag">40초 풀타임 · 승부예측은 선택 사항이에요. 예측하지 않아도 바로 시작할 수 있어요!</div><div class="tcs"><div class="tpc" style="--c:${FB_pair[0].col}"><div class="fl">🛡️</div><h3>${FB_pair[0].name}</h3><p class="sm">${FB_pair[0].e.players.map(p=>p.name).join(' · ')}</p></div><div class="vsx">VS</div><div class="tpc" style="--c:${FB_pair[1].col}"><div class="fl">⚡</div><h3>${FB_pair[1].name}</h3><p class="sm">${FB_pair[1].e.players.map(p=>p.name).join(' · ')}</p></div></div><div class="gc wide"><h4>🎯 승리 팀 예측</h4><div class="vs">${FB_pair.map((t,i)=>`<button class="pc ${FB_prediction.winner===i?'sel':''}" type="button" data-fb="winner" data-v="${i}" style="--c:${t.col}"><i></i><b>${t.name} 승리</b></button>`).join('<em>OR</em>')}</div><h4 style="margin-top:10px">⚽ 예상 스코어 (선택한 승리 팀 기준)</h4><div class="vs" style="flex-wrap:wrap">${['1-0','2-0','2-1','3-0','3-1','3-2','승부차기 승'].map(sc=>`<button class="pc ${FB_prediction.score===sc?'sel':''}" type="button" data-fb="score" data-v="${sc}">${sc==='승부차기 승'?'🥅 '+scoreLeft+' 승부차기 승':scoreLeft+' '+sc.replace('-', ' : ')+' '+scoreRight}</button>`).join('')}</div><p id="fbPredMsg" class="sm" role="status" aria-live="polite">승부예측을 하고 싶다면 승리 팀과 예상 스코어를 선택하세요. 선택하지 않고 바로 시작해도 됩니다.</p></div><div class="gc wide"><p class="sm">⚽ 예측 점수: 승리 팀 적중 +100점 · 예상 스코어 보너스 최대 +50점. 40초 정규 시간 종료 시점의 스코어로 판정하며, 승부차기는 별도로 처리합니다.</p></div><div class="b2"><button class="btn" type="button" data-fb="start">⚽ 경기 시작!</button><button class="btn s" type="button" data-fb="reroll">🔄 다른 두 팀 뽑기</button><button class="btn s" type="button" onclick="TM_openHost('single')">📱 친구 예측 QR</button><div class="tmFriends"></div><button class="btn s tmScoreShortcut" type="button" onclick="window.TM_showBoard?window.TM_showBoard():alert('친구 점수판을 불러오는 중이에요.')">📊 친구 점수 보기</button><button class="btn s" type="button" data-fb="home">타이틀로</button></div>`;$('oTX').scrollTop=0;if(window.TM_paint)window.TM_paint();}
 function startFootballSolo(){soloTimeDrafts.football=null;soloTimeGuess=null;soloStartLock=false;window.TM_stopWcMulti?.();TN.on=0;TN.sp=null;TN.multi=0;TN.zoom=-1;TN.matchCount=1;FB_pair=shuffle(Football.teams()).slice(0,2).map(e=>({name:e.name,col:e.col,e,sp:'football'}));window.TM_runDrawBall(FB_pair.map(t=>({name:t.name,col:t.col,meta:(t.e?.players?.length||6)+'명 선수단'})),{title:'축구 대진 추첨',subtitle:'두 팀을 추첨볼로 한 팀씩 공개합니다.',icon:'football'},()=>footballConfirm(true))}
 
 const prefs=(()=>{try{const v=JSON.parse(localStorage.getItem(PREF_KEY)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch(e){return {}}})();
@@ -2241,7 +2241,7 @@ A.pred=keep=>{
   h+='<div class="gc wide"><h4>⏱️ 대진표 7경기 시간 예측</h4><p class="sm">예선 4경기·4강 2경기·결승까지 한 번에 입력하세요. 첫 경기가 시작되는 순간 7개 입력란이 모두 잠깁니다. 각 경기 최대 +50점.</p>'+
    [['Q0','예선 A조'],['Q1','예선 B조'],['Q2','예선 C조'],['Q3','예선 D조'],['S0','4강 1경기'],['S1','4강 2경기'],['F0','결승']].map(([key,label])=>wcTimeField(key,label)).join('')+'</div>';
  }
- h+='</div><button class="btn s" type="button" onclick="TM_openHost()">📱 친구들과 예측 공유 · QR 만들기</button><button class="btn s" type="button" onclick="TM_openHost(\'live\')">📺 실시간 관전·응원 QR</button><button class="btn s" type="button" onclick="TM_openHost(\'both\')">🔗 통합 QR (예측+관전+응원)</button><div class="tmFriends"></div>';
+ h+='</div><button class="btn s" type="button" onclick="TM_openHost()">📱 친구들과 예측 공유 · QR 만들기</button><button class="btn s" type="button" onclick="TM_openHost(\'live\')">📺  QR</button><button class="btn s" type="button" onclick="TM_openHost(\'both\')">🔗 </button><div class="tmFriends"></div>';
  h+=p.f?'<button class="btn" type="button" data-a="lock">'+(isFootball?'🔒 승자·스코어 예측 확정하고 시작':'🔒 승자·시간 예측 확정하고 시작')+'</button>':'';
  if(!isFootball){h+='<button class="btn s" type="button" data-a="skip">⏭️ 승자 예측 건너뛰고 시간만 예측</button>';if(p.f)h+='<button class="btn s" type="button" data-a="skipTime">⏭️ 시간 예측 건너뛰고 시작</button>'}
  h+='<button class="btn s" type="button" data-a="noPred">⏭️ 예측 안 하고 시작</button><button class="btn s" type="button" data-a="title">타이틀로</button>';
@@ -2618,7 +2618,7 @@ $('pT').onclick=()=>ask('타이틀로 돌아갈까요? 진행 중인 경기'+(TN
  const arr=x=>Array.isArray(x)?x:Object.values(x||{});
  const fbErr=e=>{const c=(e&&e.code)||'',m=(e&&e.message)||String(e);if(c==='auth/operation-not-allowed')return'Firebase 콘솔 > Authentication > 로그인 방법에서 "익명"을 사용 설정해 주세요.';if(c==='auth/unauthorized-domain')return'Firebase 콘솔 > Authentication > 설정 > 승인된 도메인에 이 사이트 주소(예: 아이디.github.io)를 추가해 주세요.';if(c==='PERMISSION_DENIED'||/PERMISSION_DENIED|permission_denied/.test(m))return'Realtime Database 규칙이 읽기/쓰기를 막고 있어요. database.rules.json 내용을 적용해 주세요.';if(c==='auth/network-request-failed')return'네트워크 연결을 확인해 주세요.';return c?'Firebase 오류: '+c+' · '+m:m};
  function init(){if(db&&uid)return Promise.resolve(uid);if(!window.firebase)return Promise.reject(Error('Firebase SDK를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.'));try{if(!firebase.apps.length)firebase.initializeApp(cfg);db=firebase.database()}catch(e){return Promise.reject(e)}return firebase.auth().signInAnonymously().then(x=>{uid=x.user.uid;return uid})}
- function show(html){content().innerHTML=html+'<p class="tmMuted" style="font-size:10px">build '+BUILD+'</p>';box().style.display='block'}function close(){try{liveOff()}catch(e){}liveOff=()=>{};try{predLockOff()}catch(e){}predLockOff=()=>{};rtcViewerStop();rtcFrameWatchStop();box().style.display='none';panel=null}
+ function show(html){content().innerHTML=html+'<p class="tmMuted" style="font-size:10px">build '+BUILD+'</p>';box().style.display='block'}function close(){try{liveOff()}catch(e){}liveOff=()=>{};try{predLockOff()}catch(e){}predLockOff=()=>{};box().style.display='none';panel=null}
  function getProfile(){try{const v=JSON.parse(localStorage.getItem('tmProfile')||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch(e){return{}}}
  function profileForm(title,cb){const p=getProfile();show(`<h2>${title}</h2><p>실명 대신 게임 닉네임을 사용해 줘!</p><p><input id="tmNick" maxlength="14" placeholder="닉네임 (최대 14자)" value="${esc(p.nick||'')}" /></p><p><select id="tmIcon"><option>⚡</option><option>🐯</option><option>🐲</option><option>👑</option><option>🔥</option><option>🎮</option><option>🐱</option><option>🦊</option><option>🌟</option><option>💎</option></select></p><button id="tmProfileGo">확인</button><button onclick="TM_close()">닫기</button>`);document.getElementById('tmIcon').value=p.icon||'⚡';document.getElementById('tmProfileGo').onclick=()=>{const nick=document.getElementById('tmNick').value.trim(),icon=document.getElementById('tmIcon').value;if(!nick)return alert('닉네임을 입력해 줘!');try{localStorage.setItem('tmProfile',JSON.stringify({nick,icon}))}catch(e){console.warn('닉네임 저장 실패',e)}cb({nick,icon})}}
  window.TM_close=close;
@@ -2644,7 +2644,7 @@ $('pT').onclick=()=>ask('타이틀로 돌아갈까요? 진행 중인 경기'+(TN
    return Object.assign({},x,{status:status,statusLabel:label,odds:odds,awardPoints:awardPoints,desc:[x.desc,note].filter(Boolean).join(' · ')});
   });
  };
- function roomInfo(kind){const t=window.TN;if(kind==='both'){const base=roomInfo();if(!base)return null;base.type='both';base.list=base.list||arr(base.groups).flat();base.live={status:'대기 중',at:Date.now()};return base}if(kind==='live'){let list=[];try{if(MODE==='horse')list=(SEL||[]).map(e=>({name:e[0],col:e[1]}));else if(MODE==='arena')list=(A_s.st.sel||[]).map(e=>({name:e.n,col:e.c}));else if(MODE==='neon')list=(N_s.st.sel||[]).map(e=>({name:e.n,col:e.c}));else if(MODE==='tennis'&&TX.pl)list=TX.pl.map((e,i)=>({name:e.name,col:i?'#4fc3f7':'#ffd75e'}));else if(MODE==='football'&&S==='F_CONFIRM'&&FB_pair)list=FB_pair.flatMap(t=>t.e.players.map(p=>({name:p.name,col:t.col})));else if(MODE==='football'&&Football.st)list=Football.st.players.map(e=>({name:e.name,col:e.teamCol}));else if(t&&t.G)list=t.G.flat().map(e=>({name:e.name,col:e.col}))}catch(e){}return{type:'live',sport:(t&&t.sp)||MODE,sportName:SN[(t&&t.sp)||MODE]||'월드 챔피언십',list,live:{status:'대기 중',at:Date.now()}}}if(kind!=='single'&&t&&t.sp&&t.G)return{type:'tour',sport:t.sp,sportName:SN[t.sp],groups:t.G.map(g=>g.map(x=>({name:x.name,col:x.col,desc:dsc(x),players:(t.sp==='football'||t.sp==='baseball')?(x.e?.players||[]).map(p=>({id:p.id,name:p.name,role:p.role})):[]})))};
+ function roomInfo(kind){const t=window.TN;if(kind==='live'||kind==='both')return null;if(kind!=='single'&&t&&t.sp&&t.G)return{type:'tour',sport:t.sp,sportName:SN[t.sp],groups:t.G.map(g=>g.map(x=>({name:x.name,col:x.col,desc:dsc(x),players:(t.sp==='football'||t.sp==='baseball')?(x.e?.players||[]).map(p=>({id:p.id,name:p.name,role:p.role})):[]})))};
  let l=null;try{
   if(MODE==='horse'){
    const horses=SEL||[],items=horses.map(e=>({name:e[0],col:e[1],desc:String(e[2]||'')}));
@@ -2682,6 +2682,7 @@ $('pT').onclick=()=>ask('타이틀로 돌아갈까요? 진행 중인 경기'+(TN
  document.getElementById('tmHostedCp').onclick=()=>{const u=get();if(!u)return;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{msg.style.color='#7dff9b';msg.textContent='주소를 복사했어! 브라우저 주소창에 붙여넣어 열어 줘.'}).catch(()=>{inp.select();msg.style.color='#ffd75e';msg.textContent='주소를 길게 눌러 복사해 줘.'})};
  document.getElementById('tmHostedQr').onclick=()=>{const u=get();if(u)document.getElementById('tmHostedOut').innerHTML=`<p>폰으로 찍으면 온라인 버전이 열려요</p><img alt="사이트 QR" src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=10&data=${encodeURIComponent(u)}" onerror="this.outerHTML='<p>QR 이미지를 불러오지 못했어. 주소를 직접 열어 줘.</p>'">`}}
  window.TM_openHost=kind=>{
+ if(kind==='live'||kind==='both')return alert(' 기능은 제거됐어요. 친구 예측 QR만 만들 수 있습니다.');
  if(!/^https?:$/.test(location.protocol))return hostedHelp();
  const info=roomInfo(kind);if(!info)return alert('출전마/선수 추첨이 끝난 화면(또는 월드 챔피언십 예측 화면)에서 눌러 주세요.');
  init().then(()=>{profileForm('친구 초대 방 만들기',p=>{
@@ -2714,300 +2715,75 @@ $('pT').onclick=()=>ask('타이틀로 돌아갈까요? 진행 중인 경기'+(TN
   }
  })}).catch(e=>alert(fbErr(e)))
 };
- function joinRoom(id){init().then(()=>db.ref('tmRooms/'+id).once('value')).then(s=>{if(!s.exists())throw Error('초대 방을 찾을 수 없어. 링크를 다시 확인해 줘.');const room=s.val();if(!room||(!room.groups&&!room.list&&room.type!=='live'))throw Error('초대 방 정보가 올바르지 않아. 방장이 QR을 다시 만들어 줘.');if(room.closed)throw Error('이 예측방은 이미 종료됐어요. 방장에게 새 QR을 받아 줘!');if(room.type==='live'){bootInfo('<h2>📺 실시간 관전 모드</h2><p>경기를 지켜보고 응원할 수 있어요!</p>');profileForm('THUNDER MULTI 관전 참가',p=>watchSpectator(id,room,p));return}if(room.type==='both'){profileForm('통합 초대 참가',p=>chooseCombined(id,room,p));return}bootInfo('<h2>📱 친구 예측 모드</h2><p>예측을 제출하면 아래 📊 버튼으로 점수와 랭킹을 볼 수 있어요.</p>');profileForm('THUNDER MULTI 예측 참가',p=>(room.type==='single'||(!room.groups&&room.list))?renderSingle(id,room,p):renderPred(id,room,p))}).catch(e=>{bootInfo('<h2>접속할 수 없어</h2><p>'+esc(fbErr(e))+'</p>');show(`<h2>접속할 수 없어</h2><p>${esc(fbErr(e))}</p><button onclick="TM_close()">닫기</button>`)})}
+ function joinRoom(id){
+  init().then(()=>db.ref('tmRooms/'+id).once('value')).then(snap=>{
+   if(!snap.exists())throw Error('초대 방을 찾을 수 없어. 링크를 다시 확인해 줘.');
+   const room=snap.val()||{};
+   if(room.type==='live'||room.type==='both')throw Error('이 초대 링크는 이전  방식이에요. 방장에게 새 친구 예측 QR을 받아 주세요.');
+   if(!room.groups&&!room.list)throw Error('초대 방 정보가 올바르지 않아. 방장이 예측 QR을 다시 만들어 줘.');
+   if(room.closed)throw Error('이 예측방은 이미 종료됐어요. 방장에게 새 QR을 받아 줘!');
+   bootInfo('<h2>📱 친구 예측 모드</h2><p>예측 제출 후에도 방장이 경기를 시작하기 전까지 수정하거나 취소할 수 있어요.</p>');
+   profileForm('THUNDER MULTI 예측 참가',p=>(room.type==='single'||(!room.groups&&room.list))?renderSingle(id,room,p):renderPred(id,room,p));
+  }).catch(e=>{bootInfo('<h2>접속할 수 없어</h2><p>'+esc(fbErr(e))+'</p>');show('<h2>접속할 수 없어</h2><p>'+esc(fbErr(e))+'</p><button onclick="TM_close()">닫기</button>')})
+ }
  const card=(x,sel,a)=>`<button type="button" class="tmOpt${sel?' sel':''}" ${a} style="border-left:8px solid ${esc(x.col)}"><b>${esc(x.name)}</b><small>${esc(x.desc||'')}</small></button>`;
  const keep=f=>{const y=box().scrollTop;f();box().scrollTop=y};
  let ended=false,liveOff=()=>{},predLockOff=()=>{};
- // WebRTC 화면 송출: Firebase는 연결 신호만 전달하고 실제 게임 화면은 P2P 영상으로 보냅니다.
- const RTC_CFG={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}],iceCandidatePoolSize:6,bundlePolicy:'max-bundle'};
-let rtcHostStream=null,rtcHostRef=null,rtcHostAdded=null,rtcHostRemoved=null,rtcCaptureCanvas=null,rtcCaptureTimer=0;
-const rtcHostPeers=new Map();let rtcViewerPeer=null,rtcViewerRef=null,rtcViewerCallbacks=[];
-const rtcSetStatus=(id,msg)=>{const e=document.getElementById(id);if(e)e.textContent=msg};
-let rtcFrameTimer=0,rtcFrameCanvas=null,rtcFrameNode=null,rtcFrameWatchers=[],rtcFrameSendNow=null,rtcFrameViewerCount=0,rtcFrameViewerRef=null,rtcFrameViewerCb=null;
-function rtcFrameShouldRun(){
- if(rtcFrameViewerCount<=0)return false;
- if(rtcHostPeers.size<rtcFrameViewerCount)return true;
- let pending=false;rtcHostPeers.forEach(entry=>{if(!entry.peer||entry.peer.connectionState!=='connected')pending=true});
- return pending;
-}
-function rtcFrameSync(){
- if(!rtcFrameSendNow)return;
- if(rtcFrameShouldRun()){
-  if(!rtcFrameTimer){rtcFrameSendNow();rtcFrameTimer=setInterval(rtcFrameSendNow,700)}
- }else if(rtcFrameTimer){clearInterval(rtcFrameTimer);rtcFrameTimer=0}
-}
-function rtcFrameStop(){
- if(rtcFrameTimer){clearInterval(rtcFrameTimer);rtcFrameTimer=0}
- if(rtcFrameViewerRef&&rtcFrameViewerCb){try{rtcFrameViewerRef.off('value',rtcFrameViewerCb)}catch(e){}}
- rtcFrameViewerRef=null;rtcFrameViewerCb=null;rtcFrameViewerCount=0;
- rtcFrameSendNow=null;rtcFrameCanvas=null;rtcFrameNode=null;
-}
-function rtcFrameWatchStop(){
- rtcFrameWatchers.forEach(stop=>{try{stop()}catch(e){}});
- rtcFrameWatchers=[];
-}
-function rtcFrameStart(ref){
- rtcFrameStop();
- const source=document.getElementById('cv');if(!source)return;
- try{
-  const w=Math.max(2,Math.min(400,source.width||400));
-  const h=Math.max(2,Math.round(w*(source.height||600)/(source.width||1000)));
-  const frameCanvas=document.createElement('canvas');frameCanvas.width=w;frameCanvas.height=h;
-  const frameCtx=frameCanvas.getContext('2d',{alpha:false});if(!frameCtx)return;
-  rtcFrameCanvas=frameCanvas;rtcFrameNode=ref.child('liveFrame');
-  let busy=false,sequence=0;
-  const sendFrame=()=>{
-   if(busy||!rtcFrameCanvas||!source.width||!source.height||!rtcFrameShouldRun())return;
-   try{
-    frameCtx.fillStyle='#05080e';frameCtx.fillRect(0,0,w,h);frameCtx.drawImage(source,0,0,w,h);
-    let image=frameCanvas.toDataURL('image/jpeg',.34);
-    if(image.length>95000)image=frameCanvas.toDataURL('image/jpeg',.24);
-    busy=true;rtcFrameNode.set({image,at:Date.now(),seq:++sequence}).catch(e=>console.warn('THUNDER 프레임 전송 실패',e)).finally(()=>{busy=false});
-   }catch(e){console.warn('THUNDER 프레임 캡처 실패',e)}
-  };
-  rtcFrameSendNow=sendFrame;rtcFrameViewerRef=ref.child('viewers');
-  rtcFrameViewerCb=snap=>{let count=0;snap.forEach(()=>{count++});rtcFrameViewerCount=count;rtcFrameSync()};
-  rtcFrameViewerRef.on('value',rtcFrameViewerCb);
- }catch(e){console.warn('THUNDER 대체 화면 송출 시작 실패',e)}
-}
-function rtcVideoHasPicture(video){
- if(!video||video.readyState<2||video.videoWidth<2||video.paused)return false;
- try{
-  const probe=document.createElement('canvas');probe.width=12;probe.height=8;
-  const ctx=probe.getContext('2d',{willReadFrequently:true});ctx.drawImage(video,0,0,12,8);
-  const data=ctx.getImageData(0,0,12,8).data;let lit=0;
-  for(let i=0;i<data.length;i+=4)if(data[i]+data[i+1]+data[i+2]>65)lit++;
-  return lit>=4;
- }catch(e){return false}
-}
-function rtcFrameWatch(ref,imgId,statusId){
- const node=ref.child('liveFrame');
- const callback=snap=>{
-  const frame=snap.val(),img=document.getElementById(imgId),video=document.getElementById(imgId.replace('Frame','Video'));
-  if(!frame||!frame.image){rtcSetStatus(statusId,'방장의 경기 화면을 기다리고 있어요…');return}
-  if(img){
-   if(img.dataset.seq!==String(frame.seq)){img.src=frame.image;img.dataset.seq=String(frame.seq)}
-   const videoIsLive=rtcVideoHasPicture(video);
-   if(video)video.style.display=videoIsLive?'block':'none';
-   img.style.display=videoIsLive?'none':'block';
-   if(!videoIsLive)rtcSetStatus(statusId,'📡 실시간 경기 화면 중계 중 · 자동 호환 모드');
-  }
+function watchPredictionResult(id,room,pred,p,onEdit){
+ const ref=db.ref('tmRooms/'+id),lockRef=ref.child('predictionLocked');
+ let roomData={},locked=false;
+ const formatPrediction=()=>{
+  if(pred&&pred.pick)return '예상 승자: '+pred.pick+(pred.score?' · 예상 스코어: '+pred.score:'')+(pred.time!=null?' · 예상 시간: '+Number(pred.time).toFixed(1)+'초':'');
+  const items=[];arr(pred&&pred.q).forEach((n,i)=>{if(n)items.push(('ABCD'[i])+'조: '+n)});
+  arr(pred&&pred.s).forEach((n,i)=>{if(n)items.push('4강 '+(i+1)+'경기: '+n)});
+  if(pred&&pred.f)items.push('최종 우승: '+pred.f);
+  if(pred&&pred.scores)Object.keys(pred.scores).forEach(k=>items.push(k+' 스코어: '+pred.scores[k]));
+  if(pred&&pred.times)Object.keys(pred.times).forEach(k=>items.push(k+' 시간: '+Number(pred.times[k]).toFixed(1)+'초'));
+  return items.length?items.join(' · '):'예측 없이 참가';
  };
- node.on('value',callback);
- rtcFrameWatchers.push(()=>node.off('value',callback));
-}
-function rtcHostStop(){
- if(rtcCaptureTimer){clearInterval(rtcCaptureTimer);rtcCaptureTimer=0}
- rtcFrameStop();
- try{if(rtcHostRef&&rtcHostAdded)rtcHostRef.child('viewers').off('child_added',rtcHostAdded);if(rtcHostRef&&rtcHostRemoved)rtcHostRef.child('viewers').off('child_removed',rtcHostRemoved)}catch(e){}
- rtcHostPeers.forEach(v=>{v.offs.forEach(f=>{try{f()}catch(e){}});try{v.peer.close();v.viewerRef.remove()}catch(e){}});
- rtcHostPeers.clear();rtcHostAdded=rtcHostRemoved=null;rtcHostRef=null;
- if(rtcHostStream){rtcHostStream.getTracks().forEach(t=>t.stop());rtcHostStream=null}
- if(rtcCaptureCanvas&&rtcCaptureCanvas.parentNode)rtcCaptureCanvas.parentNode.removeChild(rtcCaptureCanvas);
- rtcCaptureCanvas=null;
-}
-function rtcViewerStop(){
- rtcViewerCallbacks.forEach(f=>{try{f()}catch(e){}});
- rtcViewerCallbacks=[];
- try{if(rtcViewerPeer)rtcViewerPeer.close();if(rtcViewerRef)rtcViewerRef.remove()}catch(e){}
- rtcViewerPeer=null;rtcViewerRef=null;
-}
-function rtcViewerConnect(roomRefNode,videoId,statusId){
- rtcViewerStop();
- if(typeof RTCPeerConnection==='undefined'){rtcSetStatus(statusId,'이 브라우저는 실시간 영상 재생을 지원하지 않습니다.');return}
- const video=document.getElementById(videoId);
- if(video){video.muted=true;video.defaultMuted=true;video.autoplay=true;video.playsInline=true;video.setAttribute('playsinline','');video.setAttribute('webkit-playsinline','')}
- const viewerRef=roomRefNode.child('viewers').push();rtcViewerRef=viewerRef;
- const peer=new RTCPeerConnection(RTC_CFG);rtcViewerPeer=peer;peer.addTransceiver('video',{direction:'recvonly'});
- let remoteReady=false,queued=[],gotTrack=false;
- const tryPlay=async()=>{
-  const v=document.getElementById(videoId);if(!v||!v.srcObject)return;
-  v.muted=true;v.playsInline=true;
-  try{await v.play();const hasPicture=rtcVideoHasPicture(v);if(hasPicture){v.style.display='block';const frame=document.getElementById(videoId.replace('Video','Frame'));if(frame)frame.style.display='none'}rtcSetStatus(statusId,hasPicture?'🔴 방장 경기 화면 실시간 중계 중':'영상 연결됨 · 첫 화면을 기다리는 중…')}
-  catch(e){rtcSetStatus(statusId,'영상 연결됨 · 아래 [영상 재생]을 눌러 주세요')}
- };
- peer.ontrack=e=>{
-  const v=document.getElementById(videoId);if(!v)return;
-  gotTrack=true;v.srcObject=e.streams&&e.streams[0]?e.streams[0]:new MediaStream([e.track]);
-  e.track.onunmute=()=>{rtcSetStatus(statusId,'영상 프레임 수신 중…');tryPlay()};
-  v.onloadedmetadata=()=>tryPlay();
-  v.onloadeddata=()=>{if(v.videoWidth>0)rtcSetStatus(statusId,'🔴 방장 경기 화면 실시간 중계 중')};
-  v.onplaying=()=>rtcSetStatus(statusId,'영상 재생 확인 중…');
-  v.onerror=()=>{v.style.display='none';const frame=document.getElementById(videoId.replace('Video','Frame'));if(frame)frame.style.display='block';rtcSetStatus(statusId,'대체 화면으로 중계 중…')};
-  tryPlay();
- };
- peer.onicecandidate=e=>{if(e.candidate)viewerRef.child('viewerCandidates').push(e.candidate.toJSON()).catch(()=>{})};
- peer.onconnectionstatechange=()=>{
-  const map={new:'방장의 경기 화면을 연결하고 있어요…',connecting:'영상 연결 협상 중…',connected:gotTrack?'영상 연결 완료 · 화면 수신 중…':'영상 연결 완료 · 화면 트랙 대기 중…',disconnected:'연결이 잠시 끊겼어요. 재접속을 시도해 주세요.',failed:'영상 연결 실패 · [다시 연결]을 눌러 주세요.',closed:'관전 연결이 종료됐어요.'};
-  rtcSetStatus(statusId,map[peer.connectionState]||'영상 연결 중…');
- };
- peer.oniceconnectionstatechange=()=>{if(peer.iceConnectionState==='failed')rtcSetStatus(statusId,'네트워크 연결 실패 · [다시 연결]을 눌러 주세요')};
- const answerCb=async snap=>{
-  const answer=snap.val();if(!answer||!answer.sdp||remoteReady)return;
-  try{await peer.setRemoteDescription(new RTCSessionDescription(answer));remoteReady=true;for(const candidate of queued)await peer.addIceCandidate(candidate).catch(()=>{});queued=[]}
-  catch(e){rtcSetStatus(statusId,'영상 응답을 처리하지 못했어요. 다시 연결해 주세요')}
- };
- const hostCandidates=viewerRef.child('hostCandidates'),hostCandidateCb=snap=>{
-  const candidate=snap.val();if(!candidate)return;
-  if(remoteReady)peer.addIceCandidate(candidate).catch(()=>{});else queued.push(candidate);
- };
- viewerRef.child('answer').on('value',answerCb);hostCandidates.on('child_added',hostCandidateCb);
- rtcViewerCallbacks.push(()=>viewerRef.child('answer').off('value',answerCb),()=>hostCandidates.off('child_added',hostCandidateCb));
- (async()=>{
-  try{await viewerRef.set({uid,nick:getProfile().nick||'관전자',createdAt:Date.now(),client:'viewer-v2'});
-   const offer=await peer.createOffer();await peer.setLocalDescription(offer);
-   await viewerRef.child('offer').set({type:peer.localDescription.type,sdp:peer.localDescription.sdp});
-  }catch(e){rtcSetStatus(statusId,'영상 연결 요청을 보내지 못했어요. [다시 연결]을 눌러 주세요');console.warn('THUNDER 관전자 연결 실패',e)}
- })();
-}
-function rtcHostStart(ref){
- rtcHostStop();
- rtcFrameStart(ref);
- const source=document.getElementById('cv');
- if(!source||!source.captureStream||typeof RTCPeerConnection==='undefined'){
-  ref.child('streamStatus').set({ok:false,message:'이 브라우저는 실시간 화면 송출을 지원하지 않습니다.'}).catch(()=>{});return
- }
- try{
-  const w=Math.max(2,Math.min(960,source.width||960)),h=Math.max(2,Math.round(w*(source.height||540)/(source.width||960)));
-  rtcCaptureCanvas=document.createElement('canvas');rtcCaptureCanvas.width=w;rtcCaptureCanvas.height=h;
-  rtcCaptureCanvas.setAttribute('aria-hidden','true');
-  rtcCaptureCanvas.style.cssText='position:fixed;left:-10000px;top:0;width:960px;height:540px;pointer-events:none;opacity:.01';
-  document.body.appendChild(rtcCaptureCanvas);
-  const streamCtx=rtcCaptureCanvas.getContext('2d',{alpha:false});
-  const paintFrame=()=>{if(!rtcCaptureCanvas||!source.width||!source.height)return;try{streamCtx.drawImage(source,0,0,w,h)}catch(e){}};
-  paintFrame();
-  // Safari/모바일에서 requestFrame 미지원이면 자동 15fps 캡처로 반드시 전환
-  let manualFrames=false,zeroStream=null;
-  try{zeroStream=rtcCaptureCanvas.captureStream(0);const t=zeroStream.getVideoTracks()[0];manualFrames=!!(t&&typeof t.requestFrame==='function');if(manualFrames)rtcHostStream=zeroStream;else zeroStream.getTracks().forEach(t=>t.stop())}catch(e){}
-  if(!manualFrames)rtcHostStream=rtcCaptureCanvas.captureStream(15);
-  const videoTrack=rtcHostStream.getVideoTracks()[0];
-  if(videoTrack){videoTrack.enabled=true;videoTrack.contentHint='motion'}
-  rtcCaptureTimer=setInterval(()=>{if(!rtcHostPeers.size)return;paintFrame();if(manualFrames&&videoTrack)try{videoTrack.requestFrame()}catch(e){}},1000/15);
-  rtcHostRef=ref;const viewers=ref.child('viewers');
-  rtcHostAdded=snap=>{
-   if(!snap.key||rtcHostPeers.has(snap.key))return;
-   const viewerRef=viewers.child(snap.key);
-   const offerCb=async offerSnap=>{
-    const offer=offerSnap.val();if(!offer||!offer.sdp||rtcHostPeers.has(snap.key))return;
-    viewerRef.child('offer').off('value',offerCb);
-    const peer=new RTCPeerConnection(RTC_CFG),entry={peer,viewerRef,offs:[]};rtcHostPeers.set(snap.key,entry);rtcFrameSync();
-    let remoteReady=false,queued=[];
-    peer.onicecandidate=e=>{if(e.candidate)viewerRef.child('hostCandidates').push(e.candidate.toJSON()).catch(()=>{})};
-    const viewerCandidates=viewerRef.child('viewerCandidates'),viewerCandidateCb=x=>{
-     const candidate=x.val();if(!candidate)return;
-     if(remoteReady)peer.addIceCandidate(candidate).catch(()=>{});else queued.push(candidate);
-    };
-    viewerCandidates.on('child_added',viewerCandidateCb);entry.offs.push(()=>viewerCandidates.off('child_added',viewerCandidateCb));
-    peer.onconnectionstatechange=()=>{viewerRef.child('status').set(peer.connectionState).catch(()=>{});rtcFrameSync()};
-    peer.oniceconnectionstatechange=()=>{viewerRef.child('iceStatus').set(peer.iceConnectionState).catch(()=>{});rtcFrameSync()};
-    try{
-     await peer.setRemoteDescription(new RTCSessionDescription(offer));
-     const transceiver=peer.getTransceivers().find(t=>t.receiver&&t.receiver.track&&t.receiver.track.kind==='video');
-     let sender;
-     if(transceiver){transceiver.direction='sendonly';sender=transceiver.sender;await sender.replaceTrack(videoTrack)}
-     else sender=peer.addTrack(videoTrack,rtcHostStream);
-     try{const params=sender.getParameters();params.encodings=params.encodings&&params.encodings.length?params.encodings:[{}];params.encodings[0].maxBitrate=1200000;await sender.setParameters(params)}catch(e){}
-     remoteReady=true;for(const candidate of queued)await peer.addIceCandidate(candidate).catch(()=>{});queued=[];
-     const answer=await peer.createAnswer();await peer.setLocalDescription(answer);
-     await viewerRef.child('answer').set({type:peer.localDescription.type,sdp:peer.localDescription.sdp});
-     viewerRef.child('status').set('connecting').catch(()=>{});
-    }catch(e){viewerRef.child('status').set('failed').catch(()=>{});console.warn('THUNDER 화면 송출 연결 실패',e)}
-   };
-   viewerRef.child('offer').on('value',offerCb);
-  };
-  rtcHostRemoved=snap=>{const entry=rtcHostPeers.get(snap.key);if(!entry)return;entry.offs.forEach(f=>{try{f()}catch(e){}});entry.peer.close();rtcHostPeers.delete(snap.key);rtcFrameSync()};
-  viewers.on('child_added',rtcHostAdded);viewers.on('child_removed',rtcHostRemoved);
-  ref.child('streamStatus').set({ok:true,message:'모바일 호환 캔버스 송출 준비 완료 · 15fps'}).catch(()=>{});
- }catch(e){
-  if(rtcCaptureTimer){clearInterval(rtcCaptureTimer);rtcCaptureTimer=0}
-  ref.child('streamStatus').set({ok:false,message:'화면 송출을 시작하지 못했습니다.'}).catch(()=>{});
-  console.warn('THUNDER 화면 캡처 실패',e)
- }
-}
-function bootInfo(h){const b=document.getElementById('tmBoot');if(b)b.innerHTML=h}
- function endProgram(){ended=true;try{liveOff()}catch(e){}rtcViewerStop();rtcFrameWatchStop();box().style.display='none';const f=document.getElementById('tmFab');if(f)f.remove();const b=document.getElementById('tmBoot');b.style.display='flex';b.innerHTML='<h2>✅ 예측이 모두 끝났어요</h2><p>수고했어요! 이 창은 닫아도 돼요.</p>';try{window.close()}catch(e){}}
- window.TM_end=endProgram;
- function popCheerRain(targetId,nick){
-  let style=document.getElementById('tmCheerRainStyle');
-  if(!style){
-   style=document.createElement('style');style.id='tmCheerRainStyle';
-   style.textContent='#tmHostCheerRain{position:fixed;inset:0;z-index:100100;overflow:hidden;pointer-events:none} .tmCheerRain.watch{position:absolute;inset:0;z-index:30;overflow:hidden;pointer-events:none} .tmCheerBubble{position:absolute;bottom:8%;max-width:72%;padding:7px 12px;border:1px solid #ffffff88;border-radius:22px;background:linear-gradient(135deg,#172a43ee,#07111eee);color:#fff;font:900 13px/1.2 system-ui,sans-serif;text-shadow:0 2px 6px #000;box-shadow:0 6px 22px #0008;white-space:nowrap;animation:tmCheerRise 2.65s cubic-bezier(.18,.7,.25,1) forwards} @keyframes tmCheerRise{0%{transform:translate3d(0,12px,0) scale(.75) rotate(0deg);opacity:0}12%{opacity:1;transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(var(--drift),-48vh,0) scale(.82) rotate(var(--rot));opacity:0}}';
-   document.head.appendChild(style);
-  }
-  let root=document.getElementById(targetId);
-  if(!root){root=document.createElement('div');root.id=targetId;root.className='tmCheerRain';document.body.appendChild(root)}
-  if(targetId==='tmHostCheerRain'){root.style.position='fixed';root.style.inset='0';root.style.zIndex='100100';root.style.overflow='hidden';root.style.pointerEvents='none'}
-  const name=String(nick||'친구').replace(/[<>]/g,'').slice(0,14)||'친구';
-  ['📣 '+name+' 응원!','🔥 '+name+' 화이팅!','⚡ LET’S GO!'].forEach((phrase,i)=>{
-   const bubble=document.createElement('div');bubble.className='tmCheerBubble';bubble.textContent=phrase;
-   bubble.style.left=(8+Math.random()*78)+'%';bubble.style.animationDelay=(i*.12)+'s';
-   bubble.style.setProperty('--drift',(Math.random()*90-45)+'px');bubble.style.setProperty('--rot',(Math.random()*16-8)+'deg');
-   bubble.style.borderColor=['#ffd75e','#ff72a8','#59dfff'][i];
-   root.appendChild(bubble);setTimeout(()=>bubble.remove(),2900);
-  });
- }
- window.TM_popCheer=popCheerRain;
- function watchSpectator(id,room,p,onBack){
-   const ref=db.ref('tmRooms/'+id),rf=ref.child('matchState'),cf=ref.child('cheers');let current=null,closed=false,off=()=>{},activeRound=Number(room.roundNo)||1;
-   const draw=v=>{current=v||{status:'방장이 경기를 시작하기를 기다리는 중',names:(room.list||arr(room.groups).flat()).map(x=>x.name)};const names=arr(current.names),stats=arr(current.stats);const activeVideo=document.getElementById('tmSpectatorVideo');if(activeVideo){rtcSetStatus('tmLiveStatus',current.status||'경기 대기 중');const te=document.getElementById('tmLiveTime');if(te)te.textContent='경기 시간 '+Number(current.time||0).toFixed(1)+'초';const ee=document.getElementById('tmLiveEvent');if(ee)ee.textContent=current.event||'';const we=document.getElementById('tmLiveWinner');if(we)we.textContent=current.winner?'🏆 우승: '+current.winner:'';return}let h=`<div class="live-card"><h2>📺 ${esc(room.sportName)} 실시간 관전</h2><p>${esc(p.icon)} ${esc(p.nick)}님 환영해요!</p><div style="position:relative;overflow:hidden;background:#02060c;border:1px solid #ffd75e88;border-radius:12px;padding:6px;margin:10px 0"><img id="tmSpectatorFrame" alt="방장의 실시간 경기 화면" style="display:block;width:100%;max-height:58vh;min-height:180px;object-fit:contain;background:#000;border-radius:8px"><video id="tmSpectatorVideo" autoplay playsinline webkit-playsinline muted controls style="display:none;width:100%;max-height:58vh;min-height:180px;object-fit:contain;background:#000;border-radius:8px"></video><div id="tmSpectatorCheerRain" class="tmCheerRain watch"></div><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button id="tmStartPlayback" type="button">▶ 영상 재생</button><button id="tmRetryVideo" type="button">↻ 다시 연결</button></div><p id="tmStreamStatus" class="tmMuted">방장의 실제 경기 화면을 연결하고 있어요…</p></div><h3 id="tmLiveStatus">${esc(current.status||'경기 대기 중')}</h3><p id="tmLiveTime">경기 시간 ${Number(current.time||0).toFixed(1)}초</p>`;
-     if(names.length)h+=`<div>${names.map((n,i)=>{const st=stats[i]||{};return `<div class="live-row"><b>${esc(n)}</b><span>${esc(st.label||'참가 중')}</span></div><div class="live-meter"><i style="width:${Math.max(0,Math.min(100,Number(st.progress)||0))}%"></i></div>`}).join('')}</div>`;
-     if(current.event)h+=`<p id="tmLiveEvent" style="color:#ffd75e;font-weight:900">${esc(current.event)}</p>`;else h+='<p id="tmLiveEvent"></p>';h+='<h2 id="tmLiveWinner">'+(current.winner?'🏆 우승: '+esc(current.winner):'')+'</h2>';
-     h+=`<button id="tmCheerNow">📣 응원 보내기</button><button id="tmLiveClose">${onBack?'↩ 예측 점수로 돌아가기':'관전 나가기'}</button><p class="tmMuted">경기 진행 정보는 Firebase를 통해 실시간 공유돼요. 응원은 경기 능력치에 영향을 주지 않아요.</p></div>`;
-     show(h);document.getElementById('tmCheerNow').onclick=()=>{cf.push({nick:p.nick,at:Date.now()}).catch(e=>alert(fbErr(e)));sfx('click')};document.getElementById('tmStartPlayback').onclick=()=>{const v=document.getElementById('tmSpectatorVideo');if(v){v.muted=true;v.play().then(()=>rtcSetStatus('tmStreamStatus','🔴 방장 경기 화면 재생 중')).catch(()=>rtcSetStatus('tmStreamStatus','브라우저에서 영상 재생을 허용해 주세요'))}};document.getElementById('tmRetryVideo').onclick=()=>{rtcSetStatus('tmStreamStatus','영상 연결을 새로 시작하고 있어요…');rtcViewerConnect(ref,'tmSpectatorVideo','tmStreamStatus')};document.getElementById('tmLiveClose').onclick=()=>{closed=true;off();rtcViewerStop();rtcFrameWatchStop();if(onBack)onBack();else close();};
-   };
-   const cb=s=>draw(s.val());rf.on('value',cb);
-   const cheerListenAt=Date.now(),cheerCb=snap=>{const v=snap.val()||{};if((v.at||0)>=cheerListenAt)window.TM_popCheer?.('tmSpectatorCheerRain',v.nick||'친구')};cf.on('child_added',cheerCb);
-   const roundRef=ref.child('roundNo'),roundCb=snap=>{
-    const nextRound=Number(snap.val())||1;if(nextRound<=activeRound)return;activeRound=nextRound;
-    ref.once('value').then(full=>{if(closed)return;const data=full.val();if(!data)return;room=data;
-     if(onBack&&data.type!=='live'){
-      closed=true;off();rtcViewerStop();rtcFrameWatchStop();
-      if(data.groups&&(data.type==='tour'||data.type==='both')){if(data.sport==='football')renderFootballTournamentPred(id,data,p);else renderPred(id,data,p)}
-      else if(data.list)renderSingle(id,data,p);
-      return;
-     }
-     current=data.matchState||{status:'새 경기 대기 중',names:[]};draw(current);
-    }).catch(e=>console.warn('다음 경기 관전 정보 갱신 실패',e));
-   };roundRef.on('value',roundCb);
-   off=()=>{rf.off('value',cb);roundRef.off('value',roundCb);cf.off('child_added',cheerCb)};liveOff=off;draw(room.live||null);
-   // 관전자별 WebRTC 수신 연결
-   rtcFrameWatch(ref,'tmSpectatorFrame','tmStreamStatus');
-   rtcViewerConnect(ref,'tmSpectatorVideo','tmStreamStatus');
- }
- function chooseCombined(id,room,p){show(`<h2>🔗 통합 초대에 참가했어요!</h2><p>${esc(p.icon)} ${esc(p.nick)}님, 원하는 참가 방식을 골라 주세요.</p><button id="tmChoosePred">📱 친구 예측 참여하기</button><button id="tmChooseWatch">📺 실시간 관전·응원하기</button><button onclick="TM_close()">닫기</button><p class="tmMuted">예측과 관전은 같은 경기 방을 사용해요. 두 기능 모두 이용하려면 한 가지를 마친 뒤 초대 링크를 다시 열어 다른 방식을 선택하면 돼요.</p>`);document.getElementById('tmChoosePred').onclick=()=>{bootInfo('<h2>📱 친구 예측 모드</h2><p>예측을 제출해 보세요!</p>');(room.type==='both'&&room.groups)?renderPred(id,room,p):renderSingle(id,room,p)};document.getElementById('tmChooseWatch').onclick=()=>watchSpectator(id,room,p)}
- function watchLive(id,room,pred,p){let last='',shown=false,cdT=null,activeRound=Number(room.roundNo)||1;const unit=room.sport==='horse'?'팀':'조';let fab=document.getElementById('tmFab');
- if(!fab){fab=document.createElement('button');fab.id='tmFab';fab.textContent='📊 점수·랭킹';fab.style.cssText=FAB;document.body.appendChild(fab)}
- fab.style.display='';fab.onclick=()=>show(last);
- const row=(l,m,r)=>`<p class="tmRow"><b>${esc(l)}</b><br>내 예측 <b>${esc(m)}</b> → 실제 ${r?'<b>'+esc(r)+'</b>':'?'} ${!r?'⏳':r===m?'✅ 적중':'❌ 빗나감'}</p>`;
- const view=r=>{
+ const render=()=>{
   if(ended)return;
-  r=r||{};
-  const observedRound=Number(r.roundNo)||activeRound;
-  if((r.keepOpen||room.keepOpen)&&observedRound>activeRound&&!r.closed){
-   activeRound=observedRound;shown=false;last='';
-   const nextRoom=Object.assign({},room,r);room=nextRoom;
-   try{liveOff()}catch(e){}liveOff=()=>{};
-   rtcViewerStop();rtcFrameWatchStop();predLockOff();
-   if(nextRoom.groups&&(nextRoom.type==='tour'||nextRoom.type==='both')){
-    if(nextRoom.sport==='football')renderFootballTournamentPred(id,nextRoom,p);
-    else renderPred(id,nextRoom,p);
-   }else if(nextRoom.list)renderSingle(id,nextRoom,p);
-   else watchSpectator(id,nextRoom,p);
+  const done=!!roomData.done,canEdit=!locked&&!done&&!roomData.closed;
+  const live=roomData.live||{},sc=scoreOf(pred&&pred.pick!=null?{pick:pred.pick,time:pred.time,score:pred.score}:{prediction:pred},live,room);
+  let h='<h2>'+(done?'🏆 예측 결과':'✅ 예측 내용 저장 완료')+'</h2>'+
+   '<p>'+esc(p.icon)+' '+esc(p.nick)+'님의 제출 내용</p><div class="gc wide"><p>'+esc(formatPrediction())+'</p></div>';
+  if(done)h+='<h3>🏁 최종 획득 점수: '+sc.pts+'점</h3>'+boardHtml(arr(roomData.board),uid,true);
+  else h+='<p class="tmMuted">'+(locked?'🔒 방장이 경기를 시작해 예측이 마감됐습니다.':'🛡️ 아직 경기 시작 전입니다. 예측은 수정하거나 취소할 수 있습니다.')+'</p>';
+  if(canEdit)h+='<p><button id="tmEditPrediction" type="button">✏️ 예측 수정</button> <button id="tmCancelPrediction" type="button">🗑️ 예측 취소</button></p>';
+  h+='<p><button id="tmPredClose" type="button">닫기</button></p>';
+  keep(()=>show(h));
+  const edit=document.getElementById('tmEditPrediction');
+  if(edit)edit.onclick=()=>{if(!canEdit)return;cleanup();if(onEdit)onEdit(pred)};
+  const cancel=document.getElementById('tmCancelPrediction');
+  if(cancel)cancel.onclick=()=>{
+   if(!canEdit)return;
+   if(!window.confirm('현재 제출한 예측을 취소할까요? 경기 시작 전이면 다시 작성할 수 있어요.'))return;
+   lockRef.once('value').then(snap=>{
+    const v=snap.val();if(v&&v.locked)throw Error('방장이 경기를 시작해 취소할 수 없어요.');
+    return ref.child('participants/'+uid).update({submitted:false,pick:null,score:null,time:null,prediction:null,submittedAt:null,cancelledAt:Date.now()});
+   }).then(()=>{cleanup();if(onEdit)onEdit(null)}).catch(e=>alert(fbErr(e)));
+  };
+  const closeBtn=document.getElementById('tmPredClose');if(closeBtn)closeBtn.onclick=()=>{cleanup();close()};
+ };
+ const lockCb=snap=>{const v=snap.val();locked=!!(v&&v.locked);render()};
+ const roomCb=snap=>{
+  roomData=snap.val()||{};
+  const nextRound=Number(roomData.roundNo)||1,prevRound=Number(room.roundNo)||1;
+  if(roomData.keepOpen&&nextRound>prevRound&&!roomData.closed){
+   cleanup();const nextRoom=Object.assign({},room,roomData);
+   if(nextRoom.groups){if(nextRoom.sport==='football')renderFootballTournamentPred(id,nextRoom,p,null);else renderPred(id,nextRoom,p,null)}
+   else if(nextRoom.list)renderSingle(id,nextRoom,p,null);
    return;
   }
-  const live=r.live||{},rows=arr(r.board),done=!!r.done,sc=scoreOf(pred.pick!=null?{pick:pred.pick,time:pred.time,score:pred.score}:{prediction:pred},live,room);
- let h=`<h2>${done?'🏆 최종 결과':'🎉 예측 제출 완료!'}</h2><p>${esc(p.icon)} ${esc(p.nick)}님 · 방장의 경기가 실시간으로 중계돼요.</p><div style="background:#02060c;border:1px solid #ffd75e88;border-radius:12px;padding:6px;margin:10px 0"><img id="tmPredictionFrame" alt="방장의 실시간 경기 화면" style="display:block;width:100%;max-height:58vh;min-height:180px;object-fit:contain;background:#000;border-radius:8px"><video id="tmPredictionVideo" autoplay playsinline webkit-playsinline muted controls style="display:none;width:100%;max-height:58vh;min-height:180px;object-fit:contain;background:#000;border-radius:8px"></video><div id="tmPredictionCheerRain" class="tmCheerRain watch"></div><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button id="tmPredPlay" type="button">▶ 영상 재생</button><button id="tmPredRetry" type="button">↻ 다시 연결</button></div><p id="tmPredictionStreamStatus" class="tmMuted">방장의 실제 경기 화면을 연결하고 있어요…</p></div>`;
- if(pred.pick!=null){h+=row('우승',pred.pick,live.winner);if(pred.score&&live.football){const idx=live.football.teams.indexOf(pred.pick),g=live.football.score||[],actual=idx>=0&&g.length===2?g[idx]+'-'+g[1-idx]:'미정';h+='<p class="tmRow">⚽ 스코어 예측 <b>'+esc(pred.score)+'</b> → 실제 <b>'+esc(actual)+'</b> · 스코어 보너스 <b>+'+(sc.scorePts||0)+'점</b></p>'}}else{const qw=live.qw||{},sw=live.sw||{};pred.q.forEach((n,i)=>{h+=row(`${'ABCD'[i]}${unit} 우승`,n,qw[i])});pred.s.forEach((n,i)=>{h+=row(`4강 ${i+1}경기 승자`,n,sw[i])});h+=row('🏆 월드 챔피언',pred.f,live.champ)}
- if(room.sport==='football'&&pred.scores&&live.scores){
-  (sc.scoreRows||[]).forEach(x=>{h+='<p class="tmRow">⚽ '+x.label+' · '+esc(x.winner)+' 기준 예측 <b>'+esc(x.guess)+'</b> → 실제 <b>'+esc(x.actual)+'</b> · 보너스 <b>+'+x.points+'점</b></p>'});
- }
- const timeGuesses=pred.times||pred.prediction&&pred.prediction.times;if(timeGuesses){const labels={Q0:'예선 A조',Q1:'예선 B조',Q2:'예선 C조',Q3:'예선 D조',S0:'4강 1경기',S1:'4강 2경기',F0:'결승'},durations=live.durations||{};Object.keys(timeGuesses).forEach(key=>{const actual=Number(durations[key]),guess=Number(timeGuesses[key]);if(Number.isFinite(actual)&&actual>0){const tr=durationBonus(guess,actual);h+=`<p class="tmRow">⏱️ ${labels[key]||key} · 예측 ${guess.toFixed(1)}초 → 실제 ${actual.toFixed(1)}초 · <b>+ ${tr.points}점</b></p>`}})}else{const timeGuess=pred.time!=null?pred.time:pred.prediction&&pred.prediction.time;if(timeGuess!=null&&Number.isFinite(Number(live.duration))){const tr=durationBonus(timeGuess,live.duration);h+=`<p class="tmRow">⏱️ 시간 예측 <b>${Number(timeGuess)}초</b> → 실제 <b>${Number(live.duration).toFixed(1)}초</b> · 차이 ${tr.diff.toFixed(1)}초 (${tr.errorPct.toFixed(1)}%) · <b>추가 +${tr.points}점</b></p>`}}
- h+=`<h3>내 점수 ${sc.pts}점</h3><h3>🏅 ${done?'최종 랭킹':'모두의 점수'}</h3>${boardHtml(rows,uid,done)}${r.closed?'<p class="tmMuted">방장이 경기를 마쳤어요. 1분 뒤 자동으로 종료돼요.</p>':''}${done?'<button onclick="TM_end()">✅ 종료하기</button>':''}<button id="tmPredWatch" type="button">📺 관전·응원 화면으로 이동</button><button onclick="TM_close()">닫기</button>`;
- const oldVideo=document.getElementById('tmPredictionVideo'),oldStream=oldVideo&&oldVideo.srcObject;last=h;if(box().style.display!=='none'){keep(()=>show(h));const nv=document.getElementById('tmPredictionVideo');if(nv&&oldStream){nv.srcObject=oldStream;nv.play().catch(()=>{})}}if((done||r.closed)&&!shown){shown=true;show(h)}if(r.closed&&!cdT){cdT=setTimeout(endProgram,60000)}const watchBtn=document.getElementById('tmPredWatch');if(watchBtn)watchBtn.onclick=()=>{try{liveOff()}catch(e){}rtcViewerStop();rtcFrameWatchStop();const scoreFab=document.getElementById('tmFab');if(scoreFab)scoreFab.style.display='none';watchSpectator(id,room,p,()=>watchLive(id,room,pred,p))};};
- view(null);const cb=x=>view(x.val()),rf=db.ref('tmRooms/'+id);rf.on('value',cb);const cf=rf.child('cheers'),cheerListenAt=Date.now(),cheerCb=snap=>{const v=snap.val()||{};if((v.at||0)>=cheerListenAt)window.TM_popCheer?.('tmPredictionCheerRain',v.nick||'친구')};cf.on('child_added',cheerCb);liveOff=()=>{rf.off('value',cb);cf.off('child_added',cheerCb)};document.getElementById('tmPredPlay').onclick=()=>{const v=document.getElementById('tmPredictionVideo');if(v){v.muted=true;v.play().then(()=>rtcSetStatus('tmPredictionStreamStatus','🔴 방장 경기 화면 재생 중')).catch(()=>rtcSetStatus('tmPredictionStreamStatus','브라우저에서 영상 재생을 허용해 주세요'))}};document.getElementById('tmPredRetry').onclick=()=>{rtcSetStatus('tmPredictionStreamStatus','영상 연결을 새로 시작하고 있어요…');rtcViewerConnect(rf,'tmPredictionVideo','tmPredictionStreamStatus')};rtcFrameWatch(rf,'tmPredictionFrame','tmPredictionStreamStatus');rtcViewerConnect(rf,'tmPredictionVideo','tmPredictionStreamStatus')}
- function renderFootballTournamentPred(id,room,p){
- const q=[null,null,null,null],s=[null,null],f={v:null},G=arr(room.groups).map(arr);
- const scores={},mvp={S0:null,S1:null,F0:null},keys=['Q0','Q1','Q2','Q3','S0','S1','F0'];
+  render();
+ };
+ const cleanup=()=>{try{ref.off('value',roomCb);lockRef.off('value',lockCb)}catch(e){}liveOff=()=>{};predLockOff=()=>{}};
+ ref.on('value',roomCb);lockRef.on('value',lockCb);
+ liveOff=cleanup;predLockOff=cleanup;
+}
+function renderFootballTournamentPred(id,room,p,initial){
+ const q=initial&&Array.isArray(initial.q)?initial.q.slice():[null,null,null,null],s=initial&&Array.isArray(initial.s)?initial.s.slice():[null,null],f={v:initial&&initial.f||null},G=arr(room.groups).map(arr);
+ const scores=Object.assign({},initial&&initial.scores||{}),mvp=Object.assign({S0:null,S1:null,F0:null},initial&&initial.mvp||{}),keys=['Q0','Q1','Q2','Q3','S0','S1','F0'];
  const scoreOptions=['1-0','2-0','2-1','3-0','3-1','3-2','승부차기 승'];
  let predictionLocked=false,submitting=false;
  const lockRef=db.ref('tmRooms/'+id+'/predictionLocked');
@@ -3015,7 +2791,7 @@ function bootInfo(h){const b=document.getElementById('tmBoot');if(b)b.innerHTML=
  const playersFor=name=>by(name).players||[];
  const applyPredictionLock=()=>{
   const root=content();if(!root)return;
-  root.querySelectorAll('.tmOpt,[data-tm-wc-score],[data-tm-wc-mvp],#tmWcScoreSubmit,#tmWcWinnerSubmit,#tmWcNoPred').forEach(el=>{el.disabled=predictionLocked});
+  root.querySelectorAll('.tmOpt,[data-tm-wc-score],[data-tm-wc-mvp],#tmWcScoreSubmit,#tmWcWinnerSubmit,#tmWcNoPred,#tmFinalSubmit').forEach(el=>{el.disabled=predictionLocked});
   const note=document.getElementById('tmPredictionLockNote');if(note)note.style.display=predictionLocked?'block':'none';
  };
  const lockCb=snap=>{const v=snap.val();if(v&&v.locked){predictionLocked=true;applyPredictionLock()}};
@@ -3089,37 +2865,50 @@ function bootInfo(h){const b=document.getElementById('tmBoot');if(b)b.innerHTML=
    if(!q.every(Boolean)||!s.every(Boolean)||!f.v)return showError('8강 4경기·4강 2경기·월드 챔피언 승리 팀을 모두 선택해 주세요.');
    const savedScores={};
    if(withScores)for(const key of keys){if(!scoreOptions.includes(scores[key]))return showError('7개 경기의 예상 스코어를 모두 선택해 주세요.');savedScores[key]=scores[key]}
-   lockRef.once('value').then(snap=>{
-    const v=snap.val();if(v&&v.locked){predictionLocked=true;applyPredictionLock();return false}
-    if(submitting)return false;submitting=true;
-    const prediction={q:q.slice(),s:s.slice(),f:f.v,scores:savedScores,mvp:Object.assign({},mvp)};
-    return db.ref('tmRooms/'+id+'/participants/'+uid).update({uid,nick:p.nick,icon:p.icon,prediction:prediction,submitted:true,submittedAt:Date.now()}).then(()=>prediction);
-   }).then(prediction=>{if(prediction){predLockOff();watchLive(id,room,prediction,p)}}).catch(e=>{submitting=false;showError('제출 실패: '+fbErr(e))});
+   const prediction={q:q.slice(),s:s.slice(),f:f.v,scores:savedScores,mvp:Object.assign({},mvp)};
+   const details=[];
+   prediction.q.forEach((n,i)=>details.push('8강 '+('ABCD'[i])+'경기 승자: '+n));
+   prediction.s.forEach((n,i)=>details.push('4강 '+(i+1)+'경기 승자: '+n));
+   details.push('세계 챔피언 예상: '+prediction.f);
+   if(withScores)keys.forEach((key,i)=>details.push(['8강 A','8강 B','8강 C','8강 D','4강 1','4강 2','결승'][i]+' 스코어: '+savedScores[key]));
+   Object.keys(prediction.mvp).forEach(key=>{if(prediction.mvp[key])details.push(key+' MVP 예측: '+prediction.mvp[key])});
+   if(!withScores)details.push('스코어 예측 건너뜀');
+   confirmPredictionDraft(room.sportName+' 월드 챔피언십 예측',details,()=>{
+    if(predictionLocked||submitting)return;submitting=true;
+    lockRef.once('value').then(snap=>{
+     const v=snap.val();if(v&&v.locked)throw Error('방장이 이미 경기를 시작해 예측 제출이 마감됐어요.');
+     return db.ref('tmRooms/'+id+'/participants/'+uid).update({uid,nick:p.nick,icon:p.icon,prediction:prediction,submitted:true,submittedAt:Date.now()});
+    }).then(()=>{submitting=false;predLockOff();watchPredictionResult(id,room,prediction,p,next=>renderFootballTournamentPred(id,room,p,next))})
+     .catch(e=>{submitting=false;showError('제출 실패: '+fbErr(e));draw()});
+   },draw);
   };
   document.getElementById('tmWcScoreSubmit').onclick=()=>submit(true);
   document.getElementById('tmWcWinnerSubmit').onclick=()=>submit(false);
   document.getElementById('tmWcNoPred').onclick=()=>{
    if(predictionLocked||submitting)return;
-   lockRef.once('value').then(snap=>{
-    const v=snap.val();if(v&&v.locked){predictionLocked=true;applyPredictionLock();return false}
-    if(submitting)return false;submitting=true;
-    const prediction={q:[null,null,null,null],s:[null,null],f:null,scores:{},mvp:{}};
-    return db.ref('tmRooms/'+id+'/participants/'+uid).update({uid,nick:p.nick,icon:p.icon,prediction:prediction,submitted:true,submittedAt:Date.now()}).then(()=>prediction);
-   }).then(prediction=>{if(prediction){predLockOff();watchLive(id,room,prediction,p)}}).catch(e=>{submitting=false;showError('제출 실패: '+fbErr(e))});
+   const prediction={q:[null,null,null,null],s:[null,null],f:null,scores:{},mvp:{}};
+   confirmPredictionDraft(room.sportName+' 월드 챔피언십',['승자·스코어·MVP 예측 없이 참가합니다.'],()=>{
+    if(predictionLocked||submitting)return;submitting=true;
+    lockRef.once('value').then(snap=>{
+     const v=snap.val();if(v&&v.locked)throw Error('방장이 이미 경기를 시작해 예측 제출이 마감됐어요.');
+     return db.ref('tmRooms/'+id+'/participants/'+uid).update({uid,nick:p.nick,icon:p.icon,prediction:prediction,submitted:true,submittedAt:Date.now()});
+    }).then(()=>{submitting=false;predLockOff();watchPredictionResult(id,room,prediction,p,next=>renderFootballTournamentPred(id,room,p,next))})
+     .catch(e=>{submitting=false;showError('제출 실패: '+fbErr(e));draw()});
+   },draw);
   };
  };
  draw();
 }
-function renderPred(id,room,p){
- if(room.sport==='football'){renderFootballTournamentPred(id,room,p);return}
- const q=[null,null,null,null],s=[null,null],f={v:null},G=arr(room.groups).map(arr),unit=room.sport==='horse'?'팀':'조';
+function renderPred(id,room,p,initial){
+ if(room.sport==='football'){renderFootballTournamentPred(id,room,p,initial);return}
+ const q=initial&&Array.isArray(initial.q)?initial.q.slice():[null,null,null,null],s=initial&&Array.isArray(initial.s)?initial.s.slice():[null,null],f={v:initial&&initial.f||null},G=arr(room.groups).map(arr),unit=room.sport==='horse'?'팀':'조';
  const timeKeys=['Q0','Q1','Q2','Q3','S0','S1','F0'];
  const timeLabels=['예선 A'+unit,'예선 B'+unit,'예선 C'+unit,'예선 D'+unit,'4강 1경기','4강 2경기','결승'];
- const times={};let predictionLocked=false,submitting=false;
+ const times=Object.assign({},initial&&initial.times||{});let predictionLocked=false,submitting=false;
  const lockRef=db.ref('tmRooms/'+id+'/predictionLocked');
  const applyPredictionLock=()=>{
   const root=content();if(!root)return;
-  root.querySelectorAll('.tmOpt,[data-tm-tour-time],#tmSubmit,#tmSubmitTimeOnly,#tmSubmitWinnerOnly,#tmSubmitNoPrediction').forEach(el=>{el.disabled=predictionLocked});
+  root.querySelectorAll('.tmOpt,[data-tm-tour-time],#tmSubmit,#tmSubmitTimeOnly,#tmSubmitWinnerOnly,#tmSubmitNoPrediction,#tmFinalSubmit').forEach(el=>{el.disabled=predictionLocked});
   const note=document.getElementById('tmPredictionLockNote');if(note)note.style.display=predictionLocked?'block':'none';
  };
  const lockCb=snap=>{const value=snap.val();if(value&&value.locked){predictionLocked=true;applyPredictionLock()}};
@@ -3153,11 +2942,18 @@ function renderPred(id,room,p){
    const savedTimes={};
    if(!skipTimes)for(const key of timeKeys){const raw=times[key],value=raw==null||String(raw).trim()===''?NaN:Number(raw);if(!Number.isFinite(value)||value<5||value>300)return showError('7경기 시간을 모두 5~300초 사이로 입력해 주세요. 소수점도 입력할 수 있어요.');savedTimes[key]=Number(value.toFixed(1))}
    const prediction={q:skipWinners?[null,null,null,null]:q.slice(),s:skipWinners?[null,null]:s.slice(),f:skipWinners?null:f.v,times:savedTimes};
-   lockRef.once('value').then(snap=>{
-    const state=snap.val();if(state&&state.locked){predictionLocked=true;draw();return false}
-    if(submitting)return false;submitting=true;
-    return db.ref('tmRooms/'+id+'/participants/'+uid).update({uid,nick:p.nick,icon:p.icon,prediction:prediction,submitted:true,submittedAt:Date.now()}).then(()=>true);
-   }).then(ok=>{if(ok){predLockOff();watchLive(id,room,prediction,p)}}).catch(e=>{submitting=false;showError('제출 실패: '+fbErr(e))});
+   const details=[];
+   if(!skipWinners){prediction.q.forEach((n,i)=>details.push(('ABCD'[i])+'조 예상 우승: '+n));prediction.s.forEach((n,i)=>details.push('4강 '+(i+1)+'경기 승자: '+n));details.push('최종 우승: '+prediction.f)}
+   if(!skipTimes)timeKeys.forEach((key,i)=>details.push(timeLabels[i]+': '+prediction.times[key].toFixed(1)+'초'));
+   if(!details.length)details.push('승자·시간 예측 없이 참가');
+   confirmPredictionDraft(room.sportName+' 월드 챔피언십 예측',details,()=>{
+    if(predictionLocked||submitting)return;submitting=true;
+    lockRef.once('value').then(snap=>{
+     const state=snap.val();if(state&&state.locked)throw Error('방장이 이미 경기를 시작해 예측 제출이 마감됐어요.');
+     return db.ref('tmRooms/'+id+'/participants/'+uid).update({uid,nick:p.nick,icon:p.icon,prediction:prediction,submitted:true,submittedAt:Date.now()});
+    }).then(()=>{submitting=false;predLockOff();watchPredictionResult(id,room,prediction,p,next=>renderPred(id,room,p,next))})
+     .catch(e=>{submitting=false;showError('제출 실패: '+fbErr(e));draw()});
+   },draw);
   };
   document.getElementById('tmSubmit').onclick=()=>submitPrediction('full');
   document.getElementById('tmSubmitTimeOnly').onclick=()=>submitPrediction('time');
@@ -3165,53 +2961,73 @@ function renderPred(id,room,p){
   document.getElementById('tmSubmitNoPrediction').onclick=()=>submitPrediction('none');
  };draw();
 }
-function renderSingle(id,room,p){
- let pick=null,scoreGuess=null;
+
+ function confirmPredictionDraft(title,details,onConfirm,onBack){
+  const rows=(details||[]).map(x=>'<p class="tmRow">'+esc(x)+'</p>').join('');
+  keep(()=>show('<h2>🔎 제출 전 최종 확인</h2><p><b>'+esc(title)+'</b></p>'+rows+
+   '<p class="tmMuted">아직 저장되지 않았어요. 아래 최종 제출을 눌러야 예측이 저장됩니다. 방장이 경기를 시작하기 전에는 제출 후에도 수정·취소할 수 있어요.</p>'+
+   '<p><button id="tmFinalSubmit" type="button">✅ 이 내용으로 최종 제출</button></p>'+
+   '<p><button id="tmBackToEdit" type="button">✏️ 돌아가서 수정</button> <button id="tmAbortReview" type="button">제출 취소</button></p>'));
+  const final=document.getElementById('tmFinalSubmit'),back=document.getElementById('tmBackToEdit'),abort=document.getElementById('tmAbortReview');
+  if(final)final.onclick=()=>{if(final.disabled)return;final.disabled=true;final.textContent='저장 중…';onConfirm()};
+  if(back)back.onclick=onBack;
+  if(abort)abort.onclick=()=>close();
+ }
+function renderSingle(id,room,p,initial){
+ let pick=initial&&initial.pick||null,scoreGuess=initial&&initial.score||null;
  const isFootball=room.sport==='football',L=arr(room.list);
- const defaultTime=({horse:30,arena:40,neon:40,tennis:35,baseball:32})[room.sport]||40;
- let timeGuess=defaultTime;
+ const defaultTime=({horse:30,arena:40,neon:40,tennis:35})[room.sport]||40;
+ let timeRaw=initial&&initial.time!=null?String(initial.time):String(defaultTime);
+ let predictionLocked=false,submitting=false,errorText='';
  const scoreOptions=['1-0','2-0','2-1','3-0','3-1','3-2','승부차기 승'];
+ const lockRef=db.ref('tmRooms/'+id+'/predictionLocked');
+ const setLock=snap=>{const v=snap.val();predictionLocked=!!(v&&v.locked);if(predictionLocked){const b=document.getElementById('tmFinalSubmit');if(b)b.disabled=true;const m=document.getElementById('tmPredLockMsg');if(m)m.textContent='방장이 경기를 시작해 예측이 마감됐어요.'}};
+ lockRef.on('value',setLock);
+ predLockOff=()=>{try{lockRef.off('value',setLock)}catch(e){}predLockOff=()=>{}};
  const draw=()=>{
   const chosen=L.find(x=>x.name===pick),other=L.find(x=>x.name!==pick);
   let predictionInput='';
   if(isFootball){
    const scoreButtons=scoreOptions.map(sc=>{
     const label=sc==='승부차기 승'?'승부차기 승':(chosen?chosen.name:'선택한 팀')+' '+sc.replace('-', ' : ')+' '+(other?other.name:'상대 팀');
-    return '<button type="button" class="tmOpt'+(scoreGuess===sc?' sel':'')+'" data-score="'+esc(sc)+'"><b>'+esc(label)+'</b></button>';
+    return '<button type="button" class="tmOpt'+(scoreGuess===sc?' sel':'')+'" data-score="'+esc(sc)+'" '+(predictionLocked?'disabled':'')+'><b>'+esc(label)+'</b></button>';
    }).join('');
    predictionInput='<div class="gc wide" style="margin-top:12px"><h3>⚽ 예상 스코어 선택</h3><p class="tmMuted">선택한 팀을 왼쪽에 놓고 점수를 골라 줘. 정확한 스코어 +50점, 골 득실 차 적중 +30점, 1골 차이 +15점!</p><div class="tmPick">'+scoreButtons+'</div></div>';
   }else{
-   predictionInput='<div class="gc wide" style="margin-top:12px"><h3>⏱️ 경기 종료 시간 예측</h3><p class="tmMuted">경기 시간이 몇 초일까? 실제 시간에 가까울수록 최대 +50점!</p><input id="tmTimeGuess" type="number" min="5" max="300" step="0.1" value="'+timeGuess+'" style="width:100%;max-width:200px;padding:10px;border-radius:9px;font-size:18px"><span class="tmMuted"> 초</span></div>';
+   predictionInput='<div class="gc wide" style="margin-top:12px"><h3>⏱️ 경기 종료 시간 예측</h3><p class="tmMuted">경기 시간이 몇 초일까? 실제 시간에 가까울수록 최대 +50점!</p><input id="tmTimeGuess" type="number" min="5" max="300" step="0.1" value="'+esc(timeRaw)+'" '+(predictionLocked?'disabled':'')+' style="width:100%;max-width:200px;padding:10px;border-radius:9px;font-size:18px"><span class="tmMuted"> 초</span></div>';
   }
-  keep(()=>show('<h2>'+esc(room.sportName)+' 우승 예측</h2><p>'+esc(p.icon)+' '+esc(p.nick)+'님, 누가 승리할까?</p>'+L.map((x,i)=>card(x,pick===x.name,'data-i="'+i+'"')).join('')+predictionInput+'<p><button id="tmSubmit">예측 제출</button><button onclick="TM_close()">닫기</button></p><p class="tmMuted">제출하면 경기가 끝나는 순간 정답과 점수가 공개돼!</p>'));
+  keep(()=>show('<h2>'+esc(room.sportName)+' 우승 예측</h2><p>'+esc(p.icon)+' '+esc(p.nick)+'님, 누가 승리할까?</p>'+
+   L.map((x,i)=>card(x,pick===x.name,'data-i="'+i+'" '+(predictionLocked?'disabled':''))).join('')+
+   predictionInput+'<p id="tmPredError" class="tmErr" style="color:#ff9d9d">'+esc(errorText)+'</p>'+
+   '<p><button id="tmSubmit" type="button" '+(predictionLocked?'disabled':'')+'>내용 확인하기</button> <button id="tmCancelEdit" type="button">닫기</button></p>'+
+   '<p id="tmPredLockMsg" class="tmMuted">'+(predictionLocked?'🔒 방장이 경기를 시작해 예측이 마감됐어요.':'제출 전에는 언제든 선택을 바꿀 수 있어요.')+'</p>'));
   document.querySelectorAll('#tmShare [data-i]').forEach(b=>b.onclick=()=>{
-   if(!isFootball){const el=document.getElementById('tmTimeGuess');if(el&&Number.isFinite(Number(el.value)))timeGuess=Math.max(5,Math.min(300,Number(Number(el.value).toFixed(1))))}
-   pick=L[+b.dataset.i].name;draw();
+   if(predictionLocked)return;const next=L[Number(b.dataset.i)];if(!next)return;
+   if(pick!==next.name)scoreGuess=null;pick=next.name;draw();
   });
-  if(isFootball){
-   document.querySelectorAll('#tmShare [data-score]').forEach(b=>b.onclick=()=>{scoreGuess=b.dataset.score;draw()});
-  }else{
-   const input=document.getElementById('tmTimeGuess');
-   if(input)input.oninput=e=>{const v=Number(e.target.value);if(Number.isFinite(v))timeGuess=Math.max(5,Math.min(300,Number(v.toFixed(1))))};
-  }
-  document.getElementById('tmSubmit').onclick=()=>{
-   if(!pick)return show('<h2>승리 팀을 골라 줘</h2><p>먼저 승리할 팀을 선택해 줘.</p><button onclick="TM_close()">닫기</button>');
-   if(isFootball){
-    if(!scoreGuess)return show('<h2>예상 스코어를 골라 줘</h2><p>선택한 팀 기준 예상 스코어를 선택해 줘.</p><button onclick="TM_close()">닫기</button>');
-    const pred={pick:pick,score:scoreGuess};
-    db.ref('tmRooms/'+id+'/participants/'+uid).update({uid:uid,nick:p.nick,icon:p.icon,pick:pick,score:scoreGuess,submitted:true,submittedAt:Date.now()}).then(()=>watchLive(id,room,pred,p)).catch(e=>show('<h2>제출 실패</h2><p>'+esc(fbErr(e))+'</p><button onclick="TM_close()">닫기</button>'));
-    return;
-   }
-   const raw=Number(document.getElementById('tmTimeGuess').value);
-   if(!Number.isFinite(raw)||raw<5||raw>300)return show('<h2>시간을 확인해 줘</h2><p>5초에서 300초 사이로 입력해 줘.</p><button onclick="TM_close()">닫기</button>');
-   timeGuess=Number(raw.toFixed(1));
-   const pred={pick:pick,time:timeGuess};
-   db.ref('tmRooms/'+id+'/participants/'+uid).update({uid:uid,nick:p.nick,icon:p.icon,pick:pick,time:timeGuess,submitted:true,submittedAt:Date.now()}).then(()=>watchLive(id,room,pred,p)).catch(e=>show('<h2>제출 실패</h2><p>'+esc(fbErr(e))+'</p><button onclick="TM_close()">닫기</button>'));
+  if(isFootball)document.querySelectorAll('#tmShare [data-score]').forEach(b=>b.onclick=()=>{if(!predictionLocked){scoreGuess=b.dataset.score;draw()}});
+  else{const input=document.getElementById('tmTimeGuess');if(input)input.oninput=e=>{timeRaw=e.target.value}}
+  const submit=document.getElementById('tmSubmit');
+  if(submit)submit.onclick=()=>{
+   if(predictionLocked)return;
+   if(!pick){errorText='승리할 팀을 먼저 선택해 주세요.';draw();return}
+   let pred;
+   if(isFootball){if(!scoreGuess){errorText='예상 스코어를 선택해 주세요.';draw();return}pred={pick:pick,score:scoreGuess}}
+   else{const raw=Number(timeRaw);if(!String(timeRaw).trim()||!Number.isFinite(raw)||raw<5||raw>300){errorText='경기 종료 시간은 5~300초 사이로 입력해 주세요.';draw();return}pred={pick:pick,time:Number(raw.toFixed(1))}}
+   confirmPredictionDraft(room.sportName+' 예측 내용',['승리 예측: '+pred.pick,isFootball?'예상 스코어: '+pred.score:'예상 종료 시간: '+pred.time.toFixed(1)+'초'],()=>{
+    if(submitting||predictionLocked)return;submitting=true;
+    lockRef.once('value').then(snap=>{
+     const v=snap.val();if(v&&v.locked)throw Error('방장이 이미 경기를 시작해 예측 제출이 마감됐어요.');
+     return db.ref('tmRooms/'+id+'/participants/'+uid).update({uid:uid,nick:p.nick,icon:p.icon,pick:pred.pick,score:pred.score||null,time:pred.time==null?null:pred.time,submitted:true,submittedAt:Date.now()});
+    }).then(()=>{submitting=false;predLockOff();watchPredictionResult(id,room,pred,p,next=>renderSingle(id,room,p,next))})
+     .catch(e=>{submitting=false;errorText=fbErr(e);draw()});
+   },draw);
   };
  };
  draw();
 }
- /* ===== 방장: 친구 목록 유지 · 점수 계산 · 랭킹 공유 ===== */
+
+/* ===== 방장: 친구 목록 유지 · 점수 계산 · 랭킹 공유 ===== */
  const FAB='position:fixed;left:8px;bottom:8px;z-index:9999;padding:8px 12px;border-radius:12px;border:2px solid #ffd75e;background:#8d1a2c;color:#fff;font-weight:800;font-size:13px';
  const isTour=()=>!!(window.TN&&window.TN.on&&window.TN.G);
  function durationBonus(guess,actual){const g=Number(guess),a=Number(actual);if(!Number.isFinite(g)||g<1||!Number.isFinite(a)||a<=0)return{points:0,diff:null,errorPct:null,hit:0};const diff=Math.abs(g-a),errorPct=diff/a*100,points=Math.max(0,Math.min(50,Math.round(50*(1-errorPct/50))));return{points,diff:Math.round(diff*10)/10,errorPct:Math.round(errorPct*10)/10,hit:errorPct<=5?1:0}}
@@ -3294,9 +3110,9 @@ function renderSingle(id,room,p){
  window.TM_getPredictionHall=()=>init().then(()=>db.ref('tmRooms/_predictionHall').once('value')).then(s=>arr(s.val()).filter(x=>x&&x.uid));
  function boardHtml(rows,me,done){const M=['🥇','🥈','🥉'];if(!rows.length)return'<p>아직 예측을 제출한 친구가 없어.</p>';return rows.map((r,i)=>`<p class="tmRow" style="${r.uid===me?'background:#3a2a05;border-radius:8px;padding:4px':''}">${M[i]||(i+1)+'위'} ${esc(r.icon)} <b>${esc(r.nick)}</b> · <b>${r.pts}점</b>${r.roundPts!=null&&r.roundPts>0?'<small> · 이번 경기 +'+r.roundPts+'점</small>':''}${r.tot===1?(r.pts?' ✅ 정답':done?' ❌ 오답':''):' ('+r.hit+'/'+r.tot+')'}<br><small class="tmMuted">예측: ${esc(r.pick||'-')}${r.scorePts!=null?' · ⚽ 스코어 +'+r.scorePts+'점':''}${r.mvpPts?' · 🏅 MVP +'+r.mvpPts+'점':''}${r.timePts!=null?' · ⏱️ 시간 +'+r.timePts+'점':''}</small></p>`).join('')}
  let hostInfo=null,hostPredKey='',predictionLockSent=false,hostRound=1,keepRoomEnabled=false;
- window.TM_lockPredictions=()=>{if(!roomRef||!db||!hostInfo||!['tour','both'].includes(hostInfo.type)||predictionLockSent)return;predictionLockSent=true;roomRef.child('predictionLocked').set({locked:true,at:Date.now(),sport:hostInfo.sport||''}).catch(e=>{predictionLockSent=false;console.warn('친구 예측 잠금 전송 실패',e)})};
+ window.TM_lockPredictions=()=>{if(!roomRef||!db||!hostInfo||!['tour','single'].includes(hostInfo.type)||predictionLockSent)return;predictionLockSent=true;roomRef.child('predictionLocked').set({locked:true,at:Date.now(),sport:hostInfo.sport||''}).catch(e=>{predictionLockSent=false;console.warn('친구 예측 잠금 전송 실패',e)})};
  function showInvite(){const ref=roomRef,info=hostInfo;if(!ref||!info)return;const url=location.origin+location.pathname+'?tmjoin='+ref.key;
-  show(`<h2>${info.type==='both'?'🔗':'📱'} ${esc(info.sportName)} ${info.type==='both'?'통합 초대 QR':'초대 QR 코드'}</h2><p>${info.type==='both'?'QR 하나로 친구 예측 또는 실시간 관전·응원을 선택할 수 있어!':'친구들이 카메라로 QR을 찍으면 참가할 수 있어!'}</p>${keepRoomEnabled?'<p class="tmMuted">🔁 같은 QR 유지 중 · 다음 경기에서 이 QR을 다시 사용해 주세요.</p>':''}<img alt="초대 QR" src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=10&data=${encodeURIComponent(url)}" onerror="this.outerHTML='<p>QR 이미지를 불러오지 못했어. 아래 링크를 공유해 줘.</p>'"><p><input id="tmInviteUrl" readonly value="${esc(url)}" style="width:95%"></p><button id="tmCopy">초대 링크 복사</button><button onclick="TM_close()">닫기</button><hr><h3>참가자 현황</h3><div id="tmPeople">참가자를 기다리는 중...</div><p class="tmMuted">방 코드: ${esc(ref.key)}</p>`);
+  show(`<h2>${info.type==='both'?'🔗':'📱'} ${esc(info.sportName)} ${'친구 예측 QR 코드'}</h2><p>${'친구들이 카메라로 QR을 찍으면 승부예측에 참가할 수 있어!'}</p>${keepRoomEnabled?'<p class="tmMuted">🔁 같은 QR 유지 중 · 다음 경기에서 이 QR을 다시 사용해 주세요.</p>':''}<img alt="초대 QR" src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=10&data=${encodeURIComponent(url)}" onerror="this.outerHTML='<p>QR 이미지를 불러오지 못했어. 아래 링크를 공유해 줘.</p>'"><p><input id="tmInviteUrl" readonly value="${esc(url)}" style="width:95%"></p><button id="tmCopy">초대 링크 복사</button><button onclick="TM_close()">닫기</button><hr><h3>참가자 현황</h3><div id="tmPeople">참가자를 기다리는 중...</div><p class="tmMuted">방 코드: ${esc(ref.key)}</p>`);
   document.getElementById('tmCopy').onclick=()=>{const v=document.getElementById('tmInviteUrl').value;navigator.clipboard?.writeText(v).then(()=>alert('링크를 복사했어!')).catch(()=>{document.getElementById('tmInviteUrl').select();alert('링크를 길게 눌러 복사해 줘.')})};
   paintPeople()}
  window.TM_keepRoom=()=>{if(!roomRef||!db)return;keepRoomEnabled=true;roomRef.update({keepOpen:true,closed:false}).then(()=>showInvite()).catch(e=>alert(fbErr(e)))};
@@ -3313,12 +3129,12 @@ function renderSingle(id,room,p){
  function sync(){try{if(!roomRef||!db)return;syncHostPred();const live=curLive(),rows=board(live),done=isDone(),firstDone=done&&!wasDone;if(done)wasDone=true;else if(wasDone){if(keepRoomEnabled){wasDone=false;lastSync=''}else{closeRoom();return}}if(firstDone){const roundKey=String(hostRound||1);settleRoomPoints(rows,roundKey);savePredictionHall(rows,roomRef.key+':'+roundKey)}const payload={live:live||null,board:rows.length?rows:null,done:!!done},j=JSON.stringify(payload);if(j===lastSync)return;const targetRef=roomRef;lastSync=j;targetRef.update(payload).catch(e=>{if(roomRef===targetRef&&lastSync===j)lastSync='';console.warn('THUNDER 방 동기화 실패 · 다음 주기에 재시도합니다',e)});
  if(panel==='board'&&box().style.display!=='none')showBoard();if(done&&!doneShown){doneShown=true;setTimeout(showBoard,1200)}else if(!done)doneShown=false}catch(e){}}
  let partsRef=null,partsCb=null,cheersRef=null,cheersCb=null,liveTimer=null,syncTimer=null,wasDone=false;
- function detachHostResources(){try{if(partsRef&&partsCb)partsRef.off('value',partsCb);if(cheersRef&&cheersCb)cheersRef.off('child_added',cheersCb)}catch(e){}if(syncTimer){clearInterval(syncTimer);syncTimer=null}if(liveTimer){clearInterval(liveTimer);liveTimer=null}rtcHostStop();partsRef=partsCb=cheersRef=cheersCb=null;}
+ function detachHostResources(){try{if(partsRef&&partsCb)partsRef.off('value',partsCb);if(cheersRef&&cheersCb)cheersRef.off('child_added',cheersCb)}catch(e){}if(syncTimer){clearInterval(syncTimer);syncTimer=null}if(liveTimer){clearInterval(liveTimer);liveTimer=null}partsRef=partsCb=cheersRef=cheersCb=null;}
  function closeRoom(){if(roomRef){try{roomRef.update({closed:true,done:true,keepOpen:false}).catch(e=>console.warn('THUNDER 방 종료 알림 실패',e))}catch(e){}}detachHostResources();roomRef=null;hostInfo=null;hostPredKey='';hostRound=1;keepRoomEnabled=false;PARTS={};panel=null;lastSync='';doneShown=false;wasDone=false;try{localStorage.removeItem('tmHostRoom')}catch(e){}const f=document.getElementById('tmHostFab');if(f)f.remove();paintPeople()}
  window.TM_endRoom=()=>{closeRoom();close()};
  function hostAttach(ref){detachHostResources();roomRef=ref;PARTS={};lastSync='';wasDone=false;predictionLockSent=false;try{localStorage.setItem('tmHostRoom',ref.key)}catch(e){}
  let f=document.getElementById('tmHostFab');if(!f){f=document.createElement('button');f.id='tmHostFab';f.textContent='📊 친구 점수';f.style.cssText=FAB;document.body.appendChild(f)}f.onclick=showBoard;
- if(hostInfo&&(hostInfo.type==='live'||hostInfo.type==='both')){cheersRef=ref.child('cheers').limitToLast(20);const cheerListenAt=Date.now();let lastCheer='';cheersCb=snap=>{if(snap.key===lastCheer)return;lastCheer=snap.key;const v=snap.val()||{};if((v.at||0)>=cheerListenAt)window.TM_remoteCheer?.(v.nick||'친구')};cheersRef.on('child_added',cheersCb)}rtcHostStart(ref);if(hostInfo&&(hostInfo.type==='live'||hostInfo.type==='both')){liveTimer=setInterval(()=>{if(roomRef!==ref){clearInterval(liveTimer);liveTimer=null;return}try{ref.child('matchState').set(window.TM_liveSnapshot?window.TM_liveSnapshot():{status:'경기 대기 중',at:Date.now()})}catch(e){}},1000)}syncTimer=setInterval(sync,1500);partsRef=ref.child('participants');partsCb=snap=>{const o={};snap.forEach(x=>{o[x.key]=x.val()||{}});PARTS=o;paintPeople();sync()};partsRef.on('value',partsCb)}
+ syncTimer=setInterval(sync,1500);partsRef=ref.child('participants');partsCb=snap=>{const o={};snap.forEach(x=>{o[x.key]=x.val()||{}});PARTS=o;paintPeople();sync()};partsRef.on('value',partsCb)}
  window.TM_paint=paintPeople;
  window.addEventListener('load',()=>{if(new URLSearchParams(location.search).has('tmjoin')||!/^https?:$/.test(location.protocol))return;let id='';try{id=localStorage.getItem('tmHostRoom')||''}catch(e){}if(!id)return;init().then(()=>db.ref('tmRooms/'+id).once('value')).then(x=>{const r=x.val();if(r&&r.host===uid&&Date.now()-(r.createdAt||0)<432e5&&!r.closed){hostInfo=r;hostRound=Math.max(1,Number(r.roundNo)||1);keepRoomEnabled=!!r.keepOpen;hostAttach(db.ref('tmRooms/'+id))}}).catch(()=>{})});
  const params=new URLSearchParams(location.search);if(params.has('tmjoin')){(document.readyState==='loading'?document.addEventListener('DOMContentLoaded',()=>joinRoom(params.get('tmjoin'))):joinRoom(params.get('tmjoin')))}
@@ -3483,7 +3299,7 @@ function pcard(i,hide){const p=TX.pl[i],r=rec()[p.name]||{w:0,l:0};if(hide)retur
 return`<div class="tpc" style="--c:${i?C1:C0}"><div class="fl">${FL[p.cc]}</div><h3>${p.name}</h3><p class="sm">${p.cc} · ${p.age}세 · 세계 ${p.rank}위</p><p class="sm">${STL[p.sty]} · 주력 ${SUN[p.fav]}</p><p class="cd ${p.cond>=0?'up':'dn'}">컨디션 ${p.cond>0?'+':''}${p.cond}</p>${[['서브',p.sv],['포핸드',p.fh],['백핸드',p.bh],['발리',p.vo],['스피드',p.sp],['체력',p.st],['집중력',p.fo],['멘탈',p.me],['경험',p.ex]].map(x=>bar(x[0],x[1])).join('')}<p class="sm">전적 ${r.w}승 ${r.l}패</p><div class="odd">배당 <b>${TX.odds[i].toFixed(2)}</b>배 · 승률 ${Math.round(TX.prob[i]*100)}%</div></div>`}
 function start(){soloTimeDrafts.tennis=null;soloTimeGuess=null;soloStartLock=false;TX.on=1;aud();go('T_ROULETTE');MODE='tennis';setM('r',150);newMatch();ov('<div class="tnh">🎾 TENNIS</div><div class="tag">추첨볼로 선수 대진을 공개합니다.</div>');window.TM_runDrawBall(TX.pl.map((p,i)=>({name:p.name,col:i?C1:C0,meta:p.cc+' · 세계 '+p.rank+'위'})),{title:'테니스 선수 추첨',subtitle:'두 선수를 차례로 추첨해 대진을 확정합니다.',icon:'racket'},()=>{sfx('big');flash=.7;confirmUI()})}
 function confirmUI(){go('T_CONFIRM');MODE='tennis';const sx=TX.sex=='M'?'남자':'여자';if(!TX.prediction||TX.prediction.locked)TX.prediction={winner:null,score:null,locked:false};
-ov(`<div class="tnh">🎾 TENNIS</div><div class="tag">${sx} 단식 · ${SUN[TX.surf]} · ${TX.st.pace?.label||'정석 플레이'} · 1게임 승부 · 노애드</div><div class="tcs">${pcard(0)}<div class="vsx">VS</div>${pcard(1)}</div><div class="gc wide" style="margin:12px auto;max-width:900px"><h4>🎯 경기 결과 예측</h4><p class="sm">경기 시작 버튼을 누르면 예측이 마감돼요. 승리할 선수를 선택하세요.</p><div class="vs">${[0,1].map(i=>`<button class="pc ${TX.prediction.winner===i?'sel':''}" type="button" data-tx="pred" data-v="${i}|1-0">${TX.pl[i].name} 승리 · 단판</button>`).join('')}</div></div>${soloTimePanelHTML('tennis')}<div class="tbt"><button class="btn" type="button" data-tx="go">🎾 경기 시작! · 예측 마감</button><button class="btn s QRB" type="button" onclick="TM_openHost('single')">📱 친구 예측 QR</button><button class="btn s QRB" type="button" onclick="TM_openHost('live')">📺 실시간 관전·응원 QR</button><button class="btn s QRB" type="button" onclick="TM_openHost('both')">🔗 통합 QR (예측+관전+응원)</button><div class="tmFriends"></div><button class="btn s" type="button" data-tx="re">🔄 선수 다시 뽑기</button><button class="btn s" type="button" data-tx="home">타이틀로</button></div>`);bindSoloTimePanel('tennis');if(window.TM_paint)window.TM_paint()}
+ov(`<div class="tnh">🎾 TENNIS</div><div class="tag">${sx} 단식 · ${SUN[TX.surf]} · ${TX.st.pace?.label||'정석 플레이'} · 1게임 승부 · 노애드</div><div class="tcs">${pcard(0)}<div class="vsx">VS</div>${pcard(1)}</div><div class="gc wide" style="margin:12px auto;max-width:900px"><h4>🎯 경기 결과 예측</h4><p class="sm">경기 시작 버튼을 누르면 예측이 마감돼요. 승리할 선수를 선택하세요.</p><div class="vs">${[0,1].map(i=>`<button class="pc ${TX.prediction.winner===i?'sel':''}" type="button" data-tx="pred" data-v="${i}|1-0">${TX.pl[i].name} 승리 · 단판</button>`).join('')}</div></div>${soloTimePanelHTML('tennis')}<div class="tbt"><button class="btn" type="button" data-tx="go">🎾 경기 시작! · 예측 마감</button><button class="btn s QRB" type="button" onclick="TM_openHost('single')">📱 친구 예측 QR</button><div class="tmFriends"></div><button class="btn s" type="button" data-tx="re">🔄 선수 다시 뽑기</button><button class="btn s" type="button" data-tx="home">타이틀로</button></div>`);bindSoloTimePanel('tennis');if(window.TM_paint)window.TM_paint()}
 function ready(){if(TX.prediction)TX.prediction.locked=true;go('T_READY');MODE='tennis';setM('d',126,.3);const matchPace=TX.st&&TX.st.pace?TX.st.pace:rollTennisPace();TX.st=mk(TX.pl[0],TX.pl[1],TX.surf);TX.st.pace=matchPace;resetView();hud();ov('');say('코트 위에 선수들이 입장합니다!');runMatchCountdown('PLAY!',begin,'tennis')}
 function begin(){go('T_MATCH');MODE='tennis';$('oTX').innerHTML='';setM('g',140,.55);sfx('gun');shk=6;say('경기 시작! 1게임 승부');TX.gap=.4}
 TX.restart=ready;TX.start=start;
