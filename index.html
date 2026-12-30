@@ -13645,20 +13645,35 @@ window.TM_SPORT_VFX = (() => {
   isOpen(){return false}, startPoll(){return false}, castHostVote(){return false}
  };
  window.TM_drawAugmentAura=()=>{};
- // Disable simulated AI crowd posts and all danmaku display/submission.
- window.TM_spawnDanmaku=()=>false;
+ // Disable only automatic AI-crowd chatter. Human/manual and friend danmaku remain enabled.
+ try{tmAiCrowdOn=false}catch(e){}
  window.TM_emitCrowdReaction=()=>{};
- window.TM_sendSoloDanmaku=()=>false;
- try{tmAiCrowdOn=false;tmDanmakuHidden=true;tmAiCrowdClock=3600}catch(e){}
- // Remove only the related UI; preserve the regular cheer button and sound effects.
- ['tmDanmakuLayer','tmDanmakuToggle','tmDanmakuDock',
-  'tmIvFab','tmIvBackdrop','tmIvTeaser','tmInterveneHud'].forEach(id=>{
-   const el=document.getElementById(id);if(el)el.remove();
-  });
- // Hide text-only commentary panels; keep event banners and match logs.
+ // Keep TM_spawnDanmaku, TM_sendSoloDanmaku, the visual layer, dock, and input intact.
+ // Remove only controls that start augment votes or toggle AI crowd automation.
+ ['tmIvFab','tmIvBackdrop','tmIvTeaser','tmInterveneHud','tmFireIvBtn','tmAiCrowdBtn'].forEach(id=>{
+  const el=document.getElementById(id);if(el)el.remove();
+ });
+ // Stop spoken AI caster; preserve the match's text commentary panels.
+ const voiceToggle=document.getElementById('vo');
+ if(voiceToggle){
+  voiceToggle.checked=false;
+  try{voiceToggle.dispatchEvent(new Event('change',{bubbles:true}))}catch(e){}
+ }
+ try{window.TM_saveSetting?.('voice',false)}catch(e){}
+ try{window.TM_CASTER?.stop?.()}catch(e){}
+ try{window.speechSynthesis?.cancel?.()}catch(e){}
+ ['tmCasterOnAir','tmAiVoiceModal','tmCasterDebug'].forEach(id=>{
+  const el=document.getElementById(id);if(el)el.remove();
+ });
+ // Remove only voice-specific settings rows; keep BGM, SFX, and other settings.
+ ['vo','voTest','voStyle','voVoice','voPitch','voRate','voDiag','voAi','voAiCfg','voDbgBtn'].forEach(id=>{
+  const el=document.getElementById(id);
+  const row=el?.closest?.('.voice-row');
+  if(row)row.remove();else if(el)el.remove();
+ });
  const style=document.createElement('style');
  style.id='tmRemovedSystemsStyle';
- style.textContent='#cm,#acm,#ncm,#txh #txc{display:none!important}';
+ style.textContent='#tmCasterOnAir{display:none!important}';
  document.head.appendChild(style);
 })();
 </script>
